@@ -10,8 +10,8 @@ theorem testBit721 (k : ℕ) :
     Nat.testBit 721 k = decide (k = 0 ∨ k = 4 ∨ k = 6 ∨ k = 7 ∨ k = 9) := by
   rcases Nat.lt_or_ge k 10 with h | h
   · interval_cases k <;> decide
-  · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (by norm_num : 721 < 2 ^ 10)
-      (Nat.pow_le_pow_right (by norm_num) h))]
+  · have h2 : 2 ^ 10 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h
+    rw [Nat.testBit_eq_false_of_lt (by omega)]
     simp; omega
 
 /-- The general step, for stages described by predicates. -/
@@ -104,10 +104,6 @@ theorem on_ge (t : ℕ) (ht : 4 ≤ t) : on t = (2 * t + 1) ^ 2 - 1 := by
 theorem on_small : on 0 = 1 ∧ on 1 = 4 ∧ on 2 = 21 ∧ on 3 = 41 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-/-- Control: the first eight terms. -/
-theorem first_terms : (List.range 8).map on = [1, 4, 21, 41, 80, 120, 168, 224] := by
-  obtain ⟨h0, h1, h2, h3⟩ := on_small
-  simp [List.range_succ, h0, h1, h2, h3, on_ge]
 
 /-- Barker's formula `a(n) = 4n(1+n)` for `n > 3`. -/
 theorem closed_form (n : ℕ) (hn : 3 < n) : on n = 4 * n * (1 + n) := by
@@ -130,29 +126,18 @@ theorem recurrence (n : ℕ) (hn : 6 < n) :
 theorem gf : mk (fun n => (on n : ℤ)) * (1 - X) ^ 3 =
     (1 + X + 12 * X ^ 2 - 11 * X ^ 3 + 16 * X ^ 4 - 18 * X ^ 5 + 7 * X ^ 6 : PowerSeries ℤ) := by
   set A : PowerSeries ℤ := mk (fun n => (on n : ℤ)) with hA
-  have h3 : (C (3 : ℤ) : PowerSeries ℤ) = 3 := map_ofNat C 3
-  have h12 : (C (12 : ℤ) : PowerSeries ℤ) = 12 := map_ofNat C 12
-  have h11 : (C (11 : ℤ) : PowerSeries ℤ) = 11 := map_ofNat C 11
-  have h16 : (C (16 : ℤ) : PowerSeries ℤ) = 16 := map_ofNat C 16
-  have h18 : (C (18 : ℤ) : PowerSeries ℤ) = 18 := map_ofNat C 18
-  have h7 : (C (7 : ℤ) : PowerSeries ℤ) = 7 := map_ofNat C 7
   have hD : A * (1 - X) ^ 3 = A - C 3 * (A * X ^ 1) + C 3 * (A * X ^ 2) - A * X ^ 3 := by
-    rw [h3]; ring
+    rw [map_ofNat C 3]; ring
   have hN : (1 + X + 12 * X ^ 2 - 11 * X ^ 3 + 16 * X ^ 4 - 18 * X ^ 5 + 7 * X ^ 6 :
       PowerSeries ℤ) = 1 + X ^ 1 + C 12 * X ^ 2 - C 11 * X ^ 3 + C 16 * X ^ 4 - C 18 * X ^ 5
         + C 7 * X ^ 6 := by
-    rw [h12, h11, h16, h18, h7]; ring
+    rw [map_ofNat C 12, map_ofNat C 11, map_ofNat C 16, map_ofNat C 18, map_ofNat C 7]; ring
   rw [hD, hN]
   ext n
   simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', hA, coeff_mk, coeff_one,
     coeff_X_pow, coeff_C]
   rcases Nat.lt_or_ge n 7 with h | h
-  · obtain ⟨h0, h1, h2, h3⟩ := on_small
-    have h4 := closed_form 4 (by norm_num)
-    have h5 := closed_form 5 (by norm_num)
-    have h6 := closed_form 6 (by norm_num)
-    norm_num at h4 h5 h6
-    interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6]
+  · interval_cases n <;> simp [on_small, on_ge]
   · have r := recurrence n (by omega)
     simp (disch := omega) only [if_true, if_false, if_pos, if_neg]
     linear_combination r

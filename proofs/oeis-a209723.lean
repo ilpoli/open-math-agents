@@ -15,6 +15,9 @@ private def ok2 (a b d c : Fin 3) : Prop := distinctClockwise a b d c
 private lemma ok2_transpose : ∀ a b d c : Fin 3, ok2 a b d c → ok2 a d b c := by
   unfold ok2 distinctClockwise; decide
 
+private lemma ok2_flip : ∀ a b d c : Fin 3, ok2 a b d c → ok2 d c a b := by
+  unfold ok2 distinctClockwise; decide
+
 private lemma ok2_xor_row02 : ∀ a b d c : Fin 3, ok2 a b d c →
     (((a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0)) ∧ ¬ ((d = 0 ∧ c = 2) ∨ (d = 2 ∧ c = 0))) ∨
     (¬ ((a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0)) ∧ ((d = 0 ∧ c = 2) ∨ (d = 2 ∧ c = 0))) := by
@@ -222,70 +225,9 @@ private lemma row_from_alt02 {W : ℕ} (hW : 2 ≤ W) {q : Fin 2} {r1 r2 : Fin W
 private lemma row_above_alt02 {W : ℕ} (hW : 2 ≤ W) {q : Fin 2} {r1 r2 : Fin W → Fin 3}
     (h2 : alt02 q r2)
     (hstrip : ∀ (j : Fin W) (hj : j.1 + 1 < W), ok2 (r1 j) (r1 ⟨j.1 + 1, hj⟩) (r2 j) (r2 ⟨j.1 + 1, hj⟩)) :
-    alt10 q r1 ∨ alt21 q r1 := by
-  have h01 := hstrip ⟨0, by omega⟩ (by dsimp only; omega)
-  have hr20 := h2 ⟨0, by omega⟩
-  have hr21 := h2 ⟨1, by omega⟩
-  have hbranch : (r1 ⟨0, by omega⟩ = if (0 + q.1) % 2 = 0 then 1 else 0) ∨
-                 (r1 ⟨0, by omega⟩ = if (0 + q.1) % 2 = 0 then 2 else 1) := by
-    have hq := q.2
-    by_cases hq0 : q.1 = 0
-    · simp only [hq0, Nat.add_zero, Nat.zero_mod, ↓reduceIte] at hr20 ⊢
-      simp only [hq0, Nat.add_zero, show (1 : ℕ) % 2 ≠ 0 by omega, ↓reduceIte] at hr21
-      rcases (ok2_bot02 _ _ _ _ h01).1 ⟨hr20, hr21⟩ with ⟨h, _⟩ | ⟨h, _⟩
-      · exact Or.inl h
-      · exact Or.inr h
-    · have hq1 : q.1 = 1 := by omega
-      simp only [hq1, Nat.zero_add, show (1 : ℕ) % 2 ≠ 0 by omega, ↓reduceIte] at hr20 ⊢
-      simp only [hq1, show (1 + 1) % 2 = 0 by omega, ↓reduceIte] at hr21
-      rcases (ok2_bot02 _ _ _ _ h01).2 ⟨hr20, hr21⟩ with ⟨h, _⟩ | ⟨h, _⟩
-      · exact Or.inl h
-      · exact Or.inr h
-  rcases hbranch with hb10 | hb21
-  · left
-    intro j; rcases j with ⟨k, hk⟩
-    induction k with
-    | zero => exact hb10
-    | succ k ih =>
-      have hprev := ih (by omega)
-      have hst := hstrip ⟨k, by omega⟩ (by dsimp only; omega)
-      have hrk := h2 ⟨k, by omega⟩
-      have hrk1 := h2 ⟨k + 1, hk⟩
-      by_cases hp : (k + q.1) % 2 = 0
-      · have hp1 : ¬ (k + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at hrk hprev
-        simp only [hp1, ↓reduceIte] at hrk1 ⊢
-        rcases (ok2_bot02 _ _ _ _ hst).1 ⟨hrk, hrk1⟩ with ⟨_, h⟩ | ⟨h, _⟩
-        · exact h
-        · rw [hprev] at h; exact absurd h (by decide)
-      · have hp1 : (k + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at hrk hprev
-        simp only [hp1, ↓reduceIte] at hrk1 ⊢
-        rcases (ok2_bot02 _ _ _ _ hst).2 ⟨hrk, hrk1⟩ with ⟨_, h⟩ | ⟨h, _⟩
-        · exact h
-        · rw [hprev] at h; exact absurd h (by decide)
-  · right
-    intro j; rcases j with ⟨k, hk⟩
-    induction k with
-    | zero => exact hb21
-    | succ k ih =>
-      have hprev := ih (by omega)
-      have hst := hstrip ⟨k, by omega⟩ (by dsimp only; omega)
-      have hrk := h2 ⟨k, by omega⟩
-      have hrk1 := h2 ⟨k + 1, hk⟩
-      by_cases hp : (k + q.1) % 2 = 0
-      · have hp1 : ¬ (k + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at hrk hprev
-        simp only [hp1, ↓reduceIte] at hrk1 ⊢
-        rcases (ok2_bot02 _ _ _ _ hst).1 ⟨hrk, hrk1⟩ with ⟨h, _⟩ | ⟨_, h⟩
-        · rw [hprev] at h; exact absurd h (by decide)
-        · exact h
-      · have hp1 : (k + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at hrk hprev
-        simp only [hp1, ↓reduceIte] at hrk1 ⊢
-        rcases (ok2_bot02 _ _ _ _ hst).2 ⟨hrk, hrk1⟩ with ⟨h, _⟩ | ⟨_, h⟩
-        · rw [hprev] at h; exact absurd h (by decide)
-        · exact h
+    alt10 q r1 ∨ alt21 q r1 :=
+  row_from_alt02 hW h2 fun j hj => ok2_flip _ _ _ _ (hstrip j hj)
+
 
 -- Row below/above an alt10 or alt21 row is forced to be alt02
 private lemma row_from_non02 {W : ℕ} (hW : 2 ≤ W) {q : Fin 2} {r1 r2 : Fin W → Fin 3}
@@ -337,48 +279,9 @@ private lemma row_from_non02 {W : ℕ} (hW : 2 ≤ W) {q : Fin 2} {r1 r2 : Fin W
 private lemma row_above_non02 {W : ℕ} (hW : 2 ≤ W) {q : Fin 2} {r1 r2 : Fin W → Fin 3}
     (h2 : alt10 q r2 ∨ alt21 q r2)
     (hstrip : ∀ (j : Fin W) (hj : j.1 + 1 < W), ok2 (r1 j) (r1 ⟨j.1 + 1, hj⟩) (r2 j) (r2 ⟨j.1 + 1, hj⟩)) :
-    alt02 q r1 := by
-  intro j
-  by_cases hj : j.1 + 1 < W
-  · have hst := hstrip j hj
-    rcases h2 with h10 | h21
-    · have a1 := h10 j; have a2 := h10 ⟨j.1 + 1, hj⟩
-      by_cases hp : (j.1 + q.1) % 2 = 0
-      · have hp1 : ¬ (j.1 + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a1 ⊢; simp only [hp1, ↓reduceIte] at a2
-        exact ((ok2_bot_non02 _ _ _ _ hst).1 ⟨a1, a2⟩).1
-      · have hp1 : (j.1 + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a1 ⊢; simp only [hp1, ↓reduceIte] at a2
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.1 ⟨a1, a2⟩).1
-    · have a1 := h21 j; have a2 := h21 ⟨j.1 + 1, hj⟩
-      by_cases hp : (j.1 + q.1) % 2 = 0
-      · have hp1 : ¬ (j.1 + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a1 ⊢; simp only [hp1, ↓reduceIte] at a2
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.2.1 ⟨a1, a2⟩).1
-      · have hp1 : (j.1 + 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a1 ⊢; simp only [hp1, ↓reduceIte] at a2
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.2.2 ⟨a1, a2⟩).1
-  · have hjm : j.1 - 1 + 1 < W := by omega
-    have hst := hstrip ⟨j.1 - 1, by omega⟩ hjm
-    have heq : (⟨(⟨j.1 - 1, by omega⟩ : Fin W).1 + 1, hjm⟩ : Fin W) = j := Fin.ext (by dsimp only; omega)
-    rw [heq] at hst
-    rcases h2 with h10 | h21
-    · have a1 := h10 ⟨j.1 - 1, by omega⟩; have a2 := h10 j
-      by_cases hp : (j.1 + q.1) % 2 = 0
-      · have hp1 : ¬ (j.1 - 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a2 ⊢; simp only [hp1, ↓reduceIte] at a1
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.1 ⟨a1, a2⟩).2
-      · have hp1 : (j.1 - 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a2 ⊢; simp only [hp1, ↓reduceIte] at a1
-        exact ((ok2_bot_non02 _ _ _ _ hst).1 ⟨a1, a2⟩).2
-    · have a1 := h21 ⟨j.1 - 1, by omega⟩; have a2 := h21 j
-      by_cases hp : (j.1 + q.1) % 2 = 0
-      · have hp1 : ¬ (j.1 - 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a2 ⊢; simp only [hp1, ↓reduceIte] at a1
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.2.2 ⟨a1, a2⟩).2
-      · have hp1 : (j.1 - 1 + q.1) % 2 = 0 := by omega
-        simp only [hp, ↓reduceIte] at a2 ⊢; simp only [hp1, ↓reduceIte] at a1
-        exact ((ok2_bot_non02 _ _ _ _ hst).2.2.1 ⟨a1, a2⟩).2
+    alt02 q r1 :=
+  row_from_non02 hW h2 fun j hj => ok2_flip _ _ _ _ (hstrip j hj)
+
 
 -- If ANY row of a valid grid (W >= 2) is alt02, then the entire grid is HStar!
 private lemma isHStar_of_alt02_row {M W : ℕ} (hW : 2 ≤ W) {A : Fin M → Fin W → Fin 3}

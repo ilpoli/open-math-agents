@@ -16,9 +16,7 @@ m < 2 s and s ≤ m with p dividing k + s = a p, which the hypothesis forbids. H
 /-- Legendre's formula below the square of the prime. -/
 theorem padicValNat_factorial_of_lt_sq {p N : ℕ} [Fact p.Prime] (h : N < p ^ 2) :
     padicValNat p N.factorial = N / p := by
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp
-  rw [padicValNat_factorial (b := 2) (Nat.log_lt_of_lt_pow (by omega) h)]
+  rw [padicValNat_factorial (b := 2) (Nat.log_lt_of_lt_pow' two_ne_zero h)]
   simp
 
 /-- The valuation of a product of consecutive integers as a difference of factorial valuations. -/
@@ -27,7 +25,7 @@ theorem padicValNat_prod_range {p : ℕ} [Fact p.Prime] (m k : ℕ) :
       padicValNat p (m + k).factorial := by
   rw [← Nat.ascFactorial_eq_prod_range, ← Nat.factorial_mul_ascFactorial,
     padicValNat.mul (Nat.factorial_ne_zero m)
-      (by rw [Nat.ascFactorial_eq_prod_range]; exact Finset.prod_ne_zero_iff.mpr fun i _ => by omega),
+      (Nat.ascFactorial_pos m k).ne',
     add_comm]
 
 

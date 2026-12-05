@@ -31,9 +31,7 @@ private lemma one_add_pow_rpow_ge {c : ℝ} (hc : 1 ≤ c) (p q : ℕ) {s : ℝ}
   have hc0 : 0 ≤ c := by linarith
   have hcp1 : 1 ≤ c ^ p := one_le_pow₀ hc
   have hs0 : 0 ≤ s := by
-    have hq0 : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
-    have hp0 : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr hp
-    nlinarith
+    nlinarith [Nat.cast_nonneg' (α := ℝ) q, Nat.cast_pos' (α := ℝ).mpr hp]
   calc c ^ q
       = c ^ (q : ℝ) := (Real.rpow_natCast c q).symm
     _ ≤ c ^ ((p : ℝ) * s) := Real.rpow_le_rpow_of_exponent_le hc hqs
@@ -129,76 +127,46 @@ private lemma harmonic_step_bound {m : ℕ} {c : ℝ} (hc : 1 ≤ c) (hm : c ≤
       = 8 / (Real.pi * (2 * ((m : ℝ) + 1))) := by field_simp [hpi.ne']; ring
     _ ≤ 8 / (Real.pi * c) := by gcongr
 
+/-- Both spectral series fail to be summable: a coefficient decaying like `c ^ -(k)` against a
+weight `(1 + c ^ p) ^ s` with `c = 2m+1` swamps the harmonic lower bound `c / (m+1)` whenever
+`(k-1) ≤ p * s`. -/
+private lemma not_summable_weighted {w : ℕ → ℝ} {f : ℕ → ℝ → ℝ} {k p : ℕ} {s : ℝ}
+    (hcoef : ∀ m : ℕ, (∫ x in (0 : ℝ)..Real.pi, f (2 * m) x) ^ 2 =
+      8 / (Real.pi * (((2 * m : ℕ) : ℝ) + 1) ^ k))
+    (hw : ∀ m : ℕ, w (2 * m) = (1 + (((2 * m : ℕ) : ℝ) + 1) ^ p) ^ s)
+    (hk : k = 2 ∨ k = 4) (hp : p = 2 ∨ p = 4)
+    (hs : ((k - 1 : ℕ) : ℝ) ≤ (p : ℝ) * s) :
+    ¬ Summable (fun k : ℕ => w k * (∫ x in (0 : ℝ)..Real.pi, f k x) ^ 2) := by
+  refine not_summable_of_even_harmonic_lb four_div_pi_pos (fun m => ?_)
+  set c : ℝ := (((2 * m : ℕ) : ℝ) + 1)
+  have hc1 : 1 ≤ c := by simp [c]
+  have hcm : c ≤ 2 * ((m : ℝ) + 1) := by simp [c, Nat.cast_mul]; linarith
+  have hpow : c ^ (k - 1) ≤ (1 + c ^ p) ^ s :=
+    one_add_pow_rpow_ge hc1 p (k - 1) (by omega) hs
+  rw [hw m, hcoef m]
+  have hc0 : c ≠ 0 := by linarith
+  calc (4 / Real.pi) / ((m : ℝ) + 1)
+      ≤ 8 / (Real.pi * c) := harmonic_step_bound hc1 hcm
+    _ = c ^ (k - 1) * (8 / (Real.pi * c ^ k)) := by
+        rw [← show c ^ (k - 1) * c ^ 1 = c ^ k from pow_sub_mul_pow c (by omega), pow_one]
+        field_simp [hc0, pow_ne_zero _ hc0]
+    _ ≤ (1 + c ^ p) ^ s * (8 / (Real.pi * c ^ k)) := by
+        gcongr
+
 end OMA.P_mo_219014
 
 open OMA.S_mo_219014 OMA.P_mo_219014 in
 theorem OMA.solution : type_of% @OMA.S_mo_219014.main := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro s hs
-    refine not_summable_of_even_harmonic_lb four_div_pi_pos (fun m => ?_)
-    set c : ℝ := (((2 * m : ℕ) : ℝ) + 1)
-    have hc1 : 1 ≤ c := by simp [c]
-    have hcm : c ≤ 2 * ((m : ℝ) + 1) := by simp [c, Nat.cast_mul]; linarith
-    have hpow : c ^ 1 ≤ (1 + c ^ 4) ^ s :=
-      one_add_pow_rpow_ge hc1 4 1 (by decide) (by norm_num; linarith)
-    have hlam : (1 + (lam_D (2 * m)) ^ 2) ^ s = (1 + c ^ 4) ^ s := by
-      simp [lam_D, c]; ring_nf
-    rw [dirichlet_coeff_sq_even m, hlam]
-    calc (4 / Real.pi) / ((m : ℝ) + 1)
-        ≤ 8 / (Real.pi * c) := harmonic_step_bound hc1 hcm
-      _ = c ^ 1 * (8 / (Real.pi * c ^ 2)) := by
-          have hc0 : c ≠ 0 := by linarith
-          field_simp [hc0]
-      _ ≤ (1 + c ^ 4) ^ s * (8 / (Real.pi * c ^ 2)) := by
-          gcongr
+    exact not_summable_weighted (f := fun k x => (1 : ℝ) * ψ_D k x) dirichlet_coeff_sq_even (k := 2) (p := 4) (s := s)
+      (fun m => by simp [lam_D]; ring_nf) (Or.inl rfl) (Or.inr rfl) (by norm_num; linarith)
   · intro s hs
-    refine not_summable_of_even_harmonic_lb four_div_pi_pos (fun m => ?_)
-    set c : ℝ := (((2 * m : ℕ) : ℝ) + 1)
-    have hc1 : 1 ≤ c := by simp [c]
-    have hcm : c ≤ 2 * ((m : ℝ) + 1) := by simp [c, Nat.cast_mul]; linarith
-    have hpow : c ^ 1 ≤ (1 + c ^ 2) ^ s :=
-      one_add_pow_rpow_ge hc1 2 1 (by decide) (by norm_num; linarith)
-    have hlam : (1 + lam_D (2 * m)) ^ s = (1 + c ^ 2) ^ s := by
-      simp [lam_D, c]
-    rw [dirichlet_coeff_sq_even m, hlam]
-    calc (4 / Real.pi) / ((m : ℝ) + 1)
-        ≤ 8 / (Real.pi * c) := harmonic_step_bound hc1 hcm
-      _ = c ^ 1 * (8 / (Real.pi * c ^ 2)) := by
-          have hc0 : c ≠ 0 := by linarith
-          field_simp [hc0]
-      _ ≤ (1 + c ^ 2) ^ s * (8 / (Real.pi * c ^ 2)) := by
-          gcongr
+    exact not_summable_weighted (f := fun k x => (1 : ℝ) * ψ_D k x) dirichlet_coeff_sq_even (k := 2) (p := 2) (s := s)
+      (fun m => by simp [lam_D]) (Or.inl rfl) (Or.inl rfl) (by norm_num; linarith)
   · intro s hs
-    refine not_summable_of_even_harmonic_lb four_div_pi_pos (fun m => ?_)
-    set c : ℝ := (((2 * m : ℕ) : ℝ) + 1)
-    have hc1 : 1 ≤ c := by simp [c]
-    have hcm : c ≤ 2 * ((m : ℝ) + 1) := by simp [c, Nat.cast_mul]; linarith
-    have hpow : c ^ 3 ≤ (1 + c ^ 4) ^ s :=
-      one_add_pow_rpow_ge hc1 4 3 (by decide) (by norm_num; linarith)
-    have hlam : (1 + (lam_N (2 * m)) ^ 2) ^ s = (1 + c ^ 4) ^ s := by
-      simp [lam_N, c]; ring_nf
-    rw [neumann_coeff_sq_even m, hlam]
-    calc (4 / Real.pi) / ((m : ℝ) + 1)
-        ≤ 8 / (Real.pi * c) := harmonic_step_bound hc1 hcm
-      _ = c ^ 3 * (8 / (Real.pi * c ^ 4)) := by
-          have hc0 : c ≠ 0 := by linarith
-          field_simp [hc0]
-      _ ≤ (1 + c ^ 4) ^ s * (8 / (Real.pi * c ^ 4)) := by
-          gcongr
+    exact not_summable_weighted (f := fun k x => x * ψ_N k x) neumann_coeff_sq_even (k := 4) (p := 4) (s := s)
+      (fun m => by simp [lam_N]; ring_nf) (Or.inr rfl) (Or.inr rfl) (by norm_num; linarith)
   · intro s hs
-    refine not_summable_of_even_harmonic_lb four_div_pi_pos (fun m => ?_)
-    set c : ℝ := (((2 * m : ℕ) : ℝ) + 1)
-    have hc1 : 1 ≤ c := by simp [c]
-    have hcm : c ≤ 2 * ((m : ℝ) + 1) := by simp [c, Nat.cast_mul]; linarith
-    have hpow : c ^ 3 ≤ (1 + c ^ 2) ^ s :=
-      one_add_pow_rpow_ge hc1 2 3 (by decide) (by norm_num; linarith)
-    have hlam : (1 + lam_N (2 * m)) ^ s = (1 + c ^ 2) ^ s := by
-      simp [lam_N, c]
-    rw [neumann_coeff_sq_even m, hlam]
-    calc (4 / Real.pi) / ((m : ℝ) + 1)
-        ≤ 8 / (Real.pi * c) := harmonic_step_bound hc1 hcm
-      _ = c ^ 3 * (8 / (Real.pi * c ^ 4)) := by
-          have hc0 : c ≠ 0 := by linarith
-          field_simp [hc0]
-      _ ≤ (1 + c ^ 2) ^ s * (8 / (Real.pi * c ^ 4)) := by
-          gcongr
+    exact not_summable_weighted (f := fun k x => x * ψ_N k x) neumann_coeff_sq_even (k := 4) (p := 2) (s := s)
+      (fun m => by simp [lam_N]) (Or.inr rfl) (Or.inl rfl) (by norm_num; linarith)

@@ -7,28 +7,13 @@ open OMA.S_oeis_a236327 PowerSeries
 
 /-! The curve repeats after 10 half circles, for any centers of period 5. -/
 
-lemma start_step (c : ℕ → ℤ) (s : ℤ) (k j : ℕ) :
-    start c s (k + (j + 1)) = 2 * c (k + j) - start c s (k + j) := rfl
-
 lemma start_period (c : ℕ → ℤ) (hc : ∀ k, c (k + 5) = c k) (s : ℤ) (k : ℕ) :
     start c s (k + 10) = start c s k := by
-  have s0 := start_step c s k 0
-  have s1 := start_step c s k 1
-  have s2 := start_step c s k 2
-  have s3 := start_step c s k 3
-  have s4 := start_step c s k 4
-  have s5 := start_step c s k 5
-  have s6 := start_step c s k 6
-  have s7 := start_step c s k 7
-  have s8 := start_step c s k 8
-  have s9 := start_step c s k 9
-  have c0 := hc k
-  have c1 := hc (k + 1)
-  have c2 := hc (k + 2)
-  have c3 := hc (k + 3)
-  have c4 := hc (k + 4)
-  simp only [Nat.reduceAdd, add_zero, Nat.add_assoc] at *
-  linarith
+  induction k with
+  | zero => simp [start, hc] <;> omega
+  | succ k ih =>
+    change 2 * c (k + 10) - start c s (k + 10) = 2 * c k - start c s k
+    rw [ih, show k + 10 = k + 5 + 5 by omega, hc, hc]
 
 lemma ctr_per (p : Fin 5 → ℤ) (k : ℕ) : ctr p (k + 5) = ctr p k := by
   unfold ctr
@@ -102,9 +87,6 @@ lemma rad_nz (i : ℕ) : radius (nz i) = f i := by
   rw [nz_eq, radius_mod]
   rfl
 
-lemma f_per (i : ℕ) : f (i + 8) = f i := by
-  unfold f
-  rw [Nat.add_mod_right]
 
 lemma a_eq (n : ℕ) : a n = ∑ i ∈ Finset.range (2 * n), f i := by
   unfold a
@@ -118,32 +100,14 @@ lemma a2 : a 2 = 8 := by rw [a_eq]; decide +kernel
 lemma a3 : a 3 = 19 := by rw [a_eq]; decide +kernel
 lemma a4 : a 4 = 30 := by rw [a_eq]; decide +kernel
 lemma a5 : a 5 = 32 := by rw [a_eq]; decide +kernel
-lemma a6 : a 6 = 38 := by rw [a_eq]; decide +kernel
-lemma a7 : a 7 = 49 := by rw [a_eq]; decide +kernel
-lemma a8 : a 8 = 60 := by rw [a_eq]; decide +kernel
-lemma a9 : a 9 = 62 := by rw [a_eq]; decide +kernel
-lemma a10 : a 10 = 68 := by rw [a_eq]; decide +kernel
-lemma a11 : a 11 = 79 := by rw [a_eq]; decide +kernel
-lemma a12 : a 12 = 90 := by rw [a_eq]; decide +kernel
 
 /-- Any 8 consecutive nonzero radii add up to 30. -/
 lemma win (j : ℕ) : ∑ i ∈ Finset.range 8, f (j + i) = 30 := by
-  induction j with
-  | zero => decide +kernel
-  | succ j ih =>
-    rw [← ih]
-    have e1 : ∑ i ∈ Finset.range 8, f (j + i) =
-        ∑ i ∈ Finset.range 7, f (j + (i + 1)) + f (j + 0) :=
-      Finset.sum_range_succ' (fun i => f (j + i)) 7
-    have e2 : ∑ i ∈ Finset.range 8, f (j + 1 + i) =
-        ∑ i ∈ Finset.range 7, f (j + 1 + i) + f (j + 1 + 7) :=
-      Finset.sum_range_succ (fun i => f (j + 1 + i)) 7
-    have e3 : ∑ i ∈ Finset.range 7, f (j + 1 + i) =
-        ∑ i ∈ Finset.range 7, f (j + (i + 1)) :=
-      Finset.sum_congr rfl (fun i _ => by rw [show j + 1 + i = j + (i + 1) by omega])
-    have e4 : f (j + 1 + 7) = f (j + 0) := by
-      rw [show j + 1 + 7 = j + 8 by omega, f_per]; rfl
-    rw [e2, e3, e4, e1]
+  have h : ∀ q : Fin 8,
+      ∑ i ∈ Finset.range 8, radius (t ((q.val + i) % 8)) = 30 := by
+    decide +kernel
+  simpa only [f, Nat.add_mod, Nat.mod_mod] using
+    h ⟨j % 8, Nat.mod_lt _ (by decide)⟩
 
 lemma a_step (n : ℕ) : a (n + 4) = a n + 30 := by
   rw [a_eq, a_eq, show 2 * (n + 4) = 2 * n + 8 by ring, Finset.sum_range_add, win]
@@ -175,11 +139,10 @@ lemma part1 : ∀ σ : Equiv.Perm (Fin 5), ∀ s : ℤ, s = form σ 0 + 1 ∨ s 
     ⟨start_period _ (ctr_per (form σ)) s k, ctr_per10 (form σ) k, by omega⟩⟩
 
 lemma rec6 (m : ℕ) : a (m + 6) = a (m + 5) + a (m + 2) - a (m + 1) := by
-  have e1 : a (m + 2 + 4) = a (m + 2) + 30 := a_step (m + 2)
-  have e2 : a (m + 1 + 4) = a (m + 1) + 30 := a_step (m + 1)
-  rw [show m + 2 + 4 = m + 6 by omega] at e1
-  rw [show m + 1 + 4 = m + 5 by omega] at e2
-  linarith
+  have := a_step (m + 2)
+  have := a_step (m + 1)
+  simp only [Nat.add_assoc, Nat.reduceAdd] at *
+  omega
 
 lemma part2 : ∀ n : ℕ, 6 ≤ n → a n = a (n - 1) + a (n - 4) - a (n - 5) := by
   intro n hn

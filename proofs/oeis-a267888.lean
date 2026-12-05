@@ -11,20 +11,18 @@ namespace OMA.S_oeis_a267888
 
 open PowerSeries
 
-lemma eca_iff (l c r : Bool) : eca 237 l c r = true ↔
-    ¬((¬l = true ∧ ¬c = true ∧ r = true) ∨ (l = true ∧ ¬c = true ∧ ¬r = true)) := by
-  cases l <;> cases c <;> cases r <;> decide
+lemma eca_iff : ∀ l c r : Bool, eca 237 l c r = true ↔
+    ¬((¬l = true ∧ ¬c = true ∧ r = true) ∨ (l = true ∧ ¬c = true ∧ ¬r = true)) := by decide
 
 lemma state_iff (t : ℕ) : ∀ i : ℤ, state (t + 2) i = true := by
-  have r1 : ∀ i : ℤ, state 1 i = true ↔ ¬(i = -1 ∨ i = 1) := fun i => by
-    simp only [state, eca_iff, decide_eq_true_eq]; omega
+  have r1 : ∀ i : ℤ, state 1 i = true ↔ ¬(i = -1 ∨ i = 1) := fun i => by simp [state, eca_iff]; omega
   induction t with
   | zero => intro i; show state 2 i = true; rw [state, eca_iff, r1, r1, r1]; omega
   | succ t ih => intro i; rw [state, ih, ih, ih]; rfl
 
 lemma a_step (n : ℕ) : a (n + 3) = 4 * a (n + 2) + 3 := by
   unfold a
-  simp only [show ∀ i, state (n + 3) i = true from state_iff (n + 1), state_iff n, ↓reduceIte]
+  simp only [state_iff, ↓reduceIte]
   rw [show 2 * (n + 3) + 1 = 2 * (n + 2) + 1 + 1 + 1 from rfl, Finset.sum_range_succ,
     Finset.sum_range_succ, Finset.mul_sum, add_assoc,
     show 2 * (n + 3) - (2 * (n + 2) + 1) = 1 by omega,

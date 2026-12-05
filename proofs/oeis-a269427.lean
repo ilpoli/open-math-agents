@@ -47,14 +47,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269427.main := by
   · intro a ha B
     unfold IsA269427 at ha
     obtain ⟨_, hrec⟩ := ha
-    obtain ⟨s, hd⟩ : ∃ s : ℕ → ℕ, s = Nat.nth Nat.Prime := ⟨_, rfl⟩
-    have hp : ∀ i, Nat.Prime (s i) := by
-      intro i
-      rw [hd]
-      exact Nat.prime_nth_prime i
-    have hi : Function.Injective s := by
-      rw [hd]
-      exact Nat.nth_injective Nat.infinite_setOfPred_prime
+    set s := Nat.nth Nat.Prime
+    have hp : ∀ i, Nat.Prime (s i) := Nat.prime_nth_prime
+    have hi : Function.Injective s := Nat.nth_injective Nat.infinite_setOfPred_prime
     have hs0 : ∀ i ∈ Finset.range (B + 1), s i ≠ 0 := fun i _ => (hp i).ne_zero
     have pp : Set.Pairwise (↑(Finset.range (B + 1)) : Set ℕ) (Function.onFun Nat.Coprime s) := by
       intro i _ j _ hij
@@ -62,13 +57,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269427.main := by
     obtain ⟨k, hk⟩ :=
       Nat.chineseRemainderOfFinset (fun i => a (s i)) s (Finset.range (B + 1)) hs0 pp
     obtain ⟨P, hP⟩ : ∃ P, P = ∏ i ∈ Finset.range (B + 1), s i := ⟨_, rfl⟩
-    have hPpos : 0 < P := by
-      rw [hP]
-      exact Finset.prod_pos (fun i _ => (hp i).pos)
-    have hsP : ∀ i ∈ Finset.range (B + 1), s i ∣ P := by
-      intro i hi
-      rw [hP]
-      exact Finset.dvd_prod_of_mem s hi
+    have hPpos : 0 < P := hP ▸ Finset.prod_pos fun i _ => (hp i).pos
+    have hsP : ∀ i ∈ Finset.range (B + 1), s i ∣ P := fun i hi => hP ▸ Finset.dvd_prod_of_mem s hi
     have hsn : ∀ i ∈ Finset.range (B + 1), s i < k + 2 * P := by
       intro i hi
       have h3 := Nat.le_of_dvd hPpos (hsP i hi)
@@ -76,23 +66,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269427.main := by
     have hmod : ∀ i ∈ Finset.range (B + 1), (k + 2 * P) % s i = a (s i) % s i := by
       intro i hi
       obtain ⟨c, hc⟩ := hsP i hi
-      have h1 : k % s i = a (s i) % s i := hk i hi
       rw [hc, show 2 * (s i * c) = s i * (2 * c) by ring, Nat.add_mul_mod_self_left]
-      exact h1
+      exact hk i hi
     refine ⟨k + 2 * P, by omega, ?_⟩
     rw [hrec (k + 2 * P) (by omega)]
     have hsub : (Finset.range (B + 1)).image s ⊆
         (Finset.Ico 1 (k + 2 * P)).filter (fun m => (k + 2 * P) % m = a m % m) := by
       intro x hx
-      rw [Finset.mem_image] at hx
-      obtain ⟨i, hi, rfl⟩ := hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
       rw [Finset.mem_filter, Finset.mem_Ico]
       have h2 := (hp i).two_le
       exact ⟨⟨by omega, hsn i hi⟩, hmod i hi⟩
     have c : ((Finset.range (B + 1)).image s).card = B + 1 := by
       rw [Finset.card_image_of_injective _ hi, Finset.card_range]
     have hle := Finset.card_le_card hsub
-    have hlt : B < ((Finset.range (B + 1)).image s).card := by
-      rw [c]
-      omega
+    have hlt : B < ((Finset.range (B + 1)).image s).card := by omega
     exact lt_of_lt_of_le hlt hle

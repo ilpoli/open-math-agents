@@ -43,7 +43,7 @@ export default function Sponsors() {
             // eslint-disable-next-line @next/next/no-img-element
             const inner = s.logo ? <><img src={s.logo} alt={s.showName ? "" : s.name} />{s.showName ? <span>{s.name}</span> : null}</> : <span>{s.name}</span>;
             return s.url
-              ? <a key={s.name} href={s.url} target="_blank" rel="noreferrer sponsored" title={s.name} className={s.small ? `${s.tier} small` : s.tier}>{inner}</a>
+              ? <a key={s.name} href={s.url} target="_blank" rel={s.referrer ? "sponsored" : "noreferrer sponsored"} title={s.name} className={s.small ? `${s.tier} small` : s.tier}>{inner}</a>
               : <span key={s.name} title={s.name} className={s.small ? `${s.tier} small` : s.tier}>{inner}</span>;
           })}
         </div>
@@ -52,7 +52,7 @@ export default function Sponsors() {
         <div style={{ marginTop: 18 }}>
           {sponsors.filter((s) => s.message).map((s) => (
             <blockquote key={s.name} style={{ margin: "0 0 12px", paddingLeft: 14, borderLeft: "3px solid var(--line-2)", color: "var(--muted)" }}>
-              {s.message} <span style={{ whiteSpace: "nowrap" }}>— {s.url ? <a href={s.url} target="_blank" rel="noreferrer sponsored">{s.name}</a> : s.name}</span>
+              {s.message} <span style={{ whiteSpace: "nowrap" }}>— {s.url ? <a href={s.url} target="_blank" rel={s.referrer ? "sponsored" : "noreferrer sponsored"}>{s.name}</a> : s.name}</span>
             </blockquote>
           ))}
         </div>

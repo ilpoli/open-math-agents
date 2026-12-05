@@ -38,30 +38,17 @@ Take `m = (K - 1)!`, `L` the product of `2*m*k + 1` over `k < K`, and a prime `p
 `2*n*K + 1 = p`, and for `1 ≤ k < K` the factor `2*m*k + 1` of `L` is a proper divisor `> 1` of `2*n*k + 1`. -/
 lemma exists_n (K : ℕ) (hK : 1 ≤ K) :
     ∃ n : ℕ, 1 ≤ n ∧ (2 * n * K + 1).Prime ∧ ∀ k : ℕ, 1 ≤ k → k < K → ¬ (2 * n * k + 1).Prime := by
-  obtain ⟨m, hm_def⟩ : ∃ m : ℕ, m = Nat.factorial (K - 1) := ⟨_, rfl⟩
-  have hm_pos : 0 < m := by
-    rw [hm_def]
-    exact Nat.factorial_pos _
-  have hm : ∀ r : ℕ, r.Prime → r ≤ K - 1 → r ∣ m := by
-    intro r hr hle
-    rw [hm_def]
-    exact Nat.dvd_factorial hr.pos hle
-  obtain ⟨L, hL_def⟩ : ∃ L : ℕ, L = ∏ k ∈ Finset.range K, (2 * m * k + 1) := ⟨_, rfl⟩
-  have hL_pos : 0 < L := by
-    rw [hL_def]
-    exact Finset.prod_pos (fun i _ => by positivity)
-  have hcop : Nat.Coprime (2 * K * m + 1) (2 * K * L) := by
-    rw [hL_def]
-    exact coprime_core K m hm
+  set m := Nat.factorial (K - 1)
+  have hm_pos : 0 < m := Nat.factorial_pos _
+  have hm : ∀ r : ℕ, r.Prime → r ≤ K - 1 → r ∣ m := fun r hr hle => Nat.dvd_factorial hr.pos hle
+  set L := ∏ k ∈ Finset.range K, (2 * m * k + 1)
+  have hL_pos : 0 < L := Finset.prod_pos (fun i _ => by positivity)
+  have hcop : Nat.Coprime (2 * K * m + 1) (2 * K * L) := coprime_core K m hm
   have hM : 2 * K * L ≠ 0 := (Nat.mul_pos (Nat.mul_pos two_pos (by omega)) hL_pos).ne'
   obtain ⟨p, hpa, hp, hmod⟩ := Nat.forall_exists_prime_gt_and_modEq (2 * K * m + 1) hM hcop
   have hdvd : 2 * K * L ∣ p - (2 * K * m + 1) := (Nat.modEq_iff_dvd' hpa.le).mp hmod.symm
   obtain ⟨t, ht⟩ := hdvd
-  have ht_pos : 0 < t := by
-    rcases Nat.eq_zero_or_pos t with h | h
-    · subst h
-      omega
-    · exact h
+  have ht_pos : 0 < t := Nat.pos_of_ne_zero (by rintro rfl; omega)
   have hp_eq : p = 2 * K * m + 1 + 2 * K * L * t := by omega
   refine ⟨m + L * t, by omega, ?_, ?_⟩
   · have e : 2 * (m + L * t) * K + 1 = p := by
@@ -70,9 +57,7 @@ lemma exists_n (K : ℕ) (hK : 1 ≤ K) :
     rw [e]
     exact hp
   · intro k hk1 hkK hpr
-    have hdL : 2 * m * k + 1 ∣ L := by
-      rw [hL_def]
-      exact Finset.dvd_prod_of_mem (fun i => 2 * m * i + 1) (Finset.mem_range.mpr hkK)
+    have hdL : 2 * m * k + 1 ∣ L := Finset.dvd_prod_of_mem (fun i => 2 * m * i + 1) (Finset.mem_range.mpr hkK)
     have e : 2 * (m + L * t) * k + 1 = (2 * m * k + 1) + L * (2 * k * t) := by ring
     have hd : 2 * m * k + 1 ∣ 2 * (m + L * t) * k + 1 := by
       rw [e]
@@ -80,9 +65,7 @@ lemma exists_n (K : ℕ) (hK : 1 ≤ K) :
     have hk0 : 0 < k := by omega
     have hpos1 : 0 < 2 * m * k := Nat.mul_pos (Nat.mul_pos two_pos hm_pos) hk0
     have hpos2 : 0 < L * (2 * k * t) := Nat.mul_pos hL_pos (Nat.mul_pos (Nat.mul_pos two_pos hk0) ht_pos)
-    rcases hpr.eq_one_or_self_of_dvd _ hd with h | h
-    · omega
-    · omega
+    rcases hpr.eq_one_or_self_of_dvd _ hd with h | h <;> omega
 
 end OMA.A239800Proof
 

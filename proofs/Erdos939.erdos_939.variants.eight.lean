@@ -10,5 +10,5 @@ theorem OMA.solution : type_of% @Erdos939.erdos_939.variants.eight := by
     70 * (1681 ^ 5 * 1680 ^ 3) ^ 8, 112 * (1681 ^ 3 * 1680 ^ 5) ^ 8, 16 * (1681 * 1680 ^ 7) ^ 8}, by decide, by decide, ?_, ?_⟩
   · convert OMA.F (one_dvd (1681 ^ 8 + 1680 ^ 8)) using 1
     decide
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  rintro n (rfl | rfl | rfl | rfl | rfl | rfl) <;> exact ⟨by decide, OMA.F (by norm_num)⟩
+  intro n hn
+  fin_cases hn <;> exact ⟨by decide, OMA.F (by norm_num)⟩

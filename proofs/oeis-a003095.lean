@@ -86,10 +86,9 @@ lemma pow_two_dvd (k : ℕ) : ∃ N, ∀ n ≥ N, ((2 : ℤ) ^ k) ∣ (a (n + 2)
       have := a_mod_two (m + 2)
       have := a_mod_two m
       omega
-    have hgoal : ((2 : ℤ) ^ (k + 1)) ∣ (a (m + 4) : ℤ) - a (m + 2) := by
-      rw [diff_two, pow_succ]
-      exact Dvd.dvd.mul_right (mul_dvd_mul h1 h2) _
-    exact hgoal
+    change ((2 : ℤ) ^ (k + 1)) ∣ (a (m + 4) : ℤ) - a (m + 2)
+    rw [diff_two, pow_succ]
+    exact Dvd.dvd.mul_right (mul_dvd_mul h1 h2) _
 
 /-- For every `k`, eventually `5 ^ k ∣ a (n + 3) - a n`. -/
 lemma pow_five_dvd (k : ℕ) : ∃ N, ∀ n ≥ N, ((5 : ℤ) ^ k) ∣ (a (n + 3) : ℤ) - a n := by
@@ -137,25 +136,17 @@ lemma period_six (M i j : ℕ) (hM : (M : ℤ) = 2 ^ i * 5 ^ j) :
   obtain ⟨N2, h2⟩ := pow_two_dvd i
   obtain ⟨N5, h5⟩ := pow_five_dvd j
   refine ⟨max N2 N5, fun n hn => ?_⟩
-  have hn2 : N2 ≤ n := le_trans (le_max_left _ _) hn
-  have hn5 : N5 ≤ n := le_trans (le_max_right _ _) hn
   -- three steps of size two
   have a1 := h2 (n + 4) (by omega)
   have a2 := h2 (n + 2) (by omega)
-  have a3 := h2 n hn2
+  have a3 := h2 n (by omega)
   have d2 : ((2 : ℤ) ^ i) ∣ (a (n + 6) : ℤ) - a n := by
-    have h := dvd_add (dvd_add a1 a2) a3
-    have e : ((a (n + 6) : ℤ) - a (n + 4)) + ((a (n + 4) : ℤ) - a (n + 2))
-        + ((a (n + 2) : ℤ) - a n) = (a (n + 6) : ℤ) - a n := by ring
-    rwa [e] at h
+    convert! dvd_add (dvd_add a1 a2) a3 using 1 <;> ring
   -- two steps of size three
   have b1 := h5 (n + 3) (by omega)
-  have b2 := h5 n hn5
+  have b2 := h5 n (by omega)
   have d5 : ((5 : ℤ) ^ j) ∣ (a (n + 6) : ℤ) - a n := by
-    have h := dvd_add b1 b2
-    have e : ((a (n + 6) : ℤ) - a (n + 3)) + ((a (n + 3) : ℤ) - a n)
-        = (a (n + 6) : ℤ) - a n := by ring
-    rwa [e] at h
+    convert! dvd_add b1 b2 using 1 <;> ring
   have hcop : IsCoprime ((2 : ℤ) ^ i) ((5 : ℤ) ^ j) :=
     IsCoprime.pow ⟨-2, 1, by norm_num⟩
   rw [Nat.modEq_iff_dvd, dvd_sub_comm, hM]

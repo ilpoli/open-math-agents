@@ -71,55 +71,6 @@ theorem insolite_digits_tail {n : ℕ} (h : IsInsolite n) (hf : 5 ∈ Nat.digits
   have ht : n / 10 % 10 = 7 := by omega
   rw [hu, ht, Nat.div_div_eq_div_mul]
 
-/-- Removing the final 75 cancels the factor 25 in the product condition. -/
-theorem insolite_append75_iff (u : ℕ) : IsInsolite (100 * u + 75) ↔
-    (74 + sumSqDigits u) ∣ (100 * u + 75) ∧ (49 * prodSqDigits u) ∣ (4 * u + 3) := by
-  have hd : Nat.digits 10 (100 * u + 75) = 5 :: 7 :: Nat.digits 10 u := by
-    rw [Nat.digits_eq_cons_digits_div (b := 10) (by decide) (by omega),
-      show (100 * u + 75) % 10 = 5 by omega, show (100 * u + 75) / 10 = 10 * u + 7 by omega,
-      Nat.digits_eq_cons_digits_div (b := 10) (by decide) (by omega : 10 * u + 7 ≠ 0),
-      show (10 * u + 7) % 10 = 7 by omega, show (10 * u + 7) / 10 = u by omega]
-  have hs : sumSqDigits (100 * u + 75) = 74 + sumSqDigits u := by
-    unfold sumSqDigits
-    rw [hd]
-    simp only [List.map_cons, List.sum_cons]
-    omega
-  have hp : prodSqDigits (100 * u + 75) = 25 * (49 * prodSqDigits u) := by
-    unfold prodSqDigits
-    rw [hd]
-    rfl
-  rw [IsInsolite, hs, hp, and_iff_right (by omega : 0 < 100 * u + 75),
-    show 100 * u + 75 = 25 * (4 * u + 3) by omega,
-    Nat.mul_dvd_mul_iff_left (by decide : 0 < 25)]
-
-theorem insolite_prefix_conditions {n : ℕ} (h : IsInsolite n) (hf : 5 ∈ Nat.digits 10 n) :
-    (74 + sumSqDigits (n / 100)) ∣ n ∧ (49 * prodSqDigits (n / 100)) ∣ (4 * (n / 100) + 3) := by
-  have hres := (insolite_digits h hf).2.1
-  have he : 100 * (n / 100) + 75 = n := by omega
-  have hc : IsInsolite (100 * (n / 100) + 75) := by rwa [he]
-  simpa only [he] using (insolite_append75_iff _).1 hc
-
-private theorem repunit_le (digits : List ℕ) (h : ∀ d ∈ digits, 0 < d) :
-    10 ^ digits.length ≤ 9 * Nat.ofDigits 10 digits + 1 := by
-  induction digits with
-  | nil => decide
-  | cons d ds ih =>
-    have hd := h d List.mem_cons_self
-    have hs := ih (fun e he => h e (List.mem_cons_of_mem _ he))
-    rw [List.length_cons, pow_succ, Nat.ofDigits_cons]
-    omega
-
-theorem initial_eleven_ones {n : ℕ} (h : IsInsolite n) (hf : 5 ∈ Nat.digits 10 n)
-    (hlen : (Nat.digits 10 n).length = 31) (hcap : n ≤ 1111111111131111131111111111175) :
-    n / 10 ^ 20 = 11111111111 := by
-  have hmin := repunit_le (Nat.digits 10 n) (fun d hd => by
-    have hu := (insolite_digits h hf).1 d hd
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-    omega)
-  rw [hlen, Nat.ofDigits_digits] at hmin
-  norm_num at hmin ⊢
-  omega
-
 end Insolite98034
 
 namespace Insolite98034
@@ -642,20 +593,6 @@ theorem verifyClass_excludes (test : PrefixTest) (hsound : SoundPrefixTest test)
     exact hsound hM.1 hmod hmax sf.quot_allowed hsub checked
   · contradiction
 
-/-- It suffices to evaluate the finite profile checks for lengths up to 31. -/
-theorem minimum_of_profile_checks (test : PrefixTest) (hsound : SoundPrefixTest test)
-    (mem : IsInsolite proposedMinimum ∧ 5 ∈ Nat.digits 10 proposedMinimum)
-    (checks : ∀ L ≤ 31, everyProfile (fun l e a b c d => verifyClass test l ⟨e,a,b,c,d⟩) L = true) :
-    IsLeast {n : ℕ | IsInsolite n ∧ 5 ∈ Nat.digits 10 n} proposedMinimum := by
-  refine ⟨mem, ?_⟩
-  intro n hn
-  by_contra! hb
-  let ds := Nat.digits 10 n
-  let c := DigitCounts.ofWord ds
-  have N : Necessary n ds.length c := necessary_of_candidate hn.1 hn.2 hb
-  exact verifyClass_excludes test hsound hn.1 hn.2 hb
-    (everyProfile_of_total (checks ds.length N.length_le) N.total_eq)
-
 end Insolite98034
 
 namespace Insolite98034
@@ -725,63 +662,6 @@ theorem path_of_representation {σ : Type*} {base : ℕ} {moves : σ → List (�
     rw [eq]
     exact path
 
-/-- Starting at prefix zero with the ordinary, most-significant-first digits
-of `x`, the endpoint of the path is `x` itself. -/
-theorem path_of_digits {σ : Type*} {base : ℕ} {moves : σ → List (ℕ × σ)}
-    (Rep : σ → List ℕ → Prop)
-    (step : ∀ {st d w}, Rep st (d :: w) → ∃ t, (d, t) ∈ moves st ∧ Rep t w)
-    {st : σ} {x : ℕ} (hb : 1 < base) (rep : Rep st (Nat.digits base x).reverse) :
-    DigitPath base moves (Nat.digits base x).length st 0 x := by
-  have h := path_of_representation (base := base) Rep step rep
-    (fun d hd => Nat.digits_lt_base hb (List.mem_reverse.mp hd)) 0
-  simpa [Nat.ofDigits_digits] using h
-
-/-- If the prefix interval contains at most `cap` points in the arithmetic
-progression, examine them directly. Otherwise recurse on the next digit. -/
-def clear {σ : Type*} (base : ℕ) (moves : σ → List (ℕ × σ)) (accept : ℕ → Bool)
-    (modulus residue cap : ℕ) : ℕ → σ → ℕ → Bool
-  | 0, _, p => !(decide (p % modulus = residue) && accept p)
-  | r + 1, st, p =>
-    let scale := base ^ (r + 1)
-    let low := firstIndex (p * scale) residue modulus
-    let high := firstIndex ((p + 1) * scale) residue modulus
-    if high - low ≤ cap then
-      (List.range (high - low)).all fun j => !accept (residue + (low + j) * modulus)
-    else
-      (moves st).all fun (d, st') => clear base moves accept modulus residue cap r st' (p * base + d)
-
-/-- An accepted arithmetic-progression point cannot be lost by pruning a
-prefix with `clear`. -/
-theorem clear_sound {σ : Type*} {base : ℕ} {moves : σ → List (ℕ × σ)} {accept : ℕ → Bool}
-    {modulus residue cap r p x : ℕ} {st : σ} (hm : 0 < modulus)
-    (path : DigitPath base moves r st p x) (hx : x % modulus = residue)
-    (hclear : clear base moves accept modulus residue cap r st p = true) : accept x = false := by
-  induction path with
-  | leaf => simpa [clear, hx] using hclear
-  | @push r st p x d st' hs hd path ih =>
-    have bounds := (DigitPath.push hs hd path).interval
-    have repr : residue + x / modulus * modulus = x := by
-      have he := Nat.mod_add_div x modulus
-      rw [hx, Nat.mul_comm] at he
-      exact he
-    simp only [clear] at hclear
-    split at hclear
-    · rename_i small
-      let low := firstIndex (p * base ^ (r + 1)) residue modulus
-      let high := firstIndex ((p + 1) * base ^ (r + 1)) residue modulus
-      have hlo : low ≤ x / modulus := (firstIndex_le_iff hm).2 (by rw [repr]; exact bounds.1)
-      have hhi : x / modulus < high := by
-        apply Nat.lt_of_not_ge
-        intro h
-        have h' := (firstIndex_le_iff hm).1 (show high ≤ x / modulus from h)
-        omega
-      have hj : x / modulus - low ∈ List.range (high - low) := List.mem_range.mpr (by omega)
-      have htest := List.all_eq_true.mp hclear (x / modulus - low) hj
-      have eqi : low + (x / modulus - low) = x / modulus := by omega
-      change (!accept (residue + (low + (x / modulus - low)) * modulus)) = true at htest
-      simpa [eqi, repr] using htest
-    · exact ih hx (List.all_eq_true.mp hclear (d, st') hs)
-
 end Insolite98034
 
 namespace Insolite98034
@@ -809,34 +689,9 @@ theorem moves_cons {d : ℕ} (hd : d ∈ ([1, 3, 5, 7, 9] : List ℕ)) (w : List
   apply List.mem_filterMap.mpr
   exact ⟨d, hd, by simp [take_cons hd]⟩
 
-/-- The low `r` digits of `x` must consume the remaining profile. -/
-def lowMatch : ℕ → ℕ → DigitCounts → Bool
-  | 0, _, _ => true
-  | r + 1, x, c => match c.take? (x % 10) with
-    | none => false
-    | some c' => lowMatch r (x / 10) c'
-
 private theorem lt_ten {d : ℕ} (hd : d ∈ ([1, 3, 5, 7, 9] : List ℕ)) : d < 10 := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   omega
-
-theorem lowMatch_word (w : List ℕ) (h : ∀ d ∈ w, d ∈ ([1, 3, 5, 7, 9] : List ℕ)) (p : ℕ) :
-    lowMatch w.length (p * 10 ^ w.length + Nat.ofDigits 10 w) (ofWord w) = true := by
-  induction w with
-  | nil => rfl
-  | cons d w ih =>
-    have hd := h d List.mem_cons_self
-    have hd' := lt_ten hd
-    have hw := ih (fun x hx => h _ (List.mem_cons_of_mem _ hx))
-    have he : p * 10 ^ (w.length + 1) + Nat.ofDigits 10 (d :: w) =
-        d + 10 * (p * 10 ^ w.length + Nat.ofDigits 10 w) := by
-      rw [Nat.ofDigits_cons, pow_succ]; ring
-    simp only [List.length_cons, he, lowMatch]
-    have hm : (d + 10 * (p * 10 ^ w.length + Nat.ofDigits 10 w)) % 10 = d := by omega
-    have hq : (d + 10 * (p * 10 ^ w.length + Nat.ofDigits 10 w)) / 10 =
-        p * 10 ^ w.length + Nat.ofDigits 10 w := by omega
-    rw [hm, take_cons hd, hq]
-    exact hw
 
 /-- All descendants realizing a given word constitute a path in the decimal digit tree. -/
 theorem profilePath (w : List ℕ) (h : ∀ d ∈ w, d ∈ ([1, 3, 5, 7, 9] : List ℕ)) (p : ℕ) :
@@ -1491,46 +1346,6 @@ theorem bitsWindow_contains {T bits start count i : ℕ} (hT : 0 < T)
     simpa [Nat.testBit_shiftLeft, Nat.testBit_mod_two_pow, show T ≤ start % T + i by omega,
       hwrap] using hb
 
-/-- Visit only set bits. Returning false on fuel exhaustion keeps every successful
-test sound, even when the caller supplies a small fuel bound. -/
-def checkSetBits (test : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, bits => bits == 0
-  | _ + 1, 0 => true
-  | fuel + 1, v + 1 =>
-    let i := (v + 1).log2
-    test i && checkSetBits test fuel ((v + 1) % 2 ^ i)
-
-theorem checkSetBits_sound {test : ℕ → Bool} {fuel bits i : ℕ}
-    (hc : checkSetBits test fuel bits = true) (hb : bits.testBit i = true) : test i = true := by
-  induction fuel generalizing bits with
-  | zero =>
-    have hz : bits = 0 := by simpa [checkSetBits] using hc
-    simp [hz] at hb
-  | succ fuel ih =>
-    cases bits with
-    | zero => simp at hb
-    | succ v =>
-      change (test (v+1).log2 && checkSetBits test fuel ((v+1) % 2 ^ (v+1).log2)) = true at hc
-      rw [Bool.and_eq_true] at hc
-      obtain ⟨hhigh, hrest⟩ := hc
-      have hle : i ≤ (v+1).log2 := (Nat.le_log2 (by omega)).2 (Nat.ge_two_pow_of_testBit hb)
-      by_cases he : i = (v+1).log2
-      · exact he ▸ hhigh
-      · apply ih hrest
-        simpa [Nat.testBit_mod_two_pow, show i < (v+1).log2 by omega] using hb
-
-/-- A successful window computation covers every marked index in that interval. -/
-theorem marked_window_sound {T bits start count fuel j : ℕ} (hT : 0 < T)
-    (hcount : count ≤ T) (hl : start ≤ j) (hr : j < start + count)
-    (test : ℕ → Bool) (hmarked : bits.testBit (j % T) = true)
-    (hcheck : checkSetBits (fun i => test (start + i)) fuel (bitsWindow T bits start count) = true) :
-    test j = true := by
-  have hi : j - start < count := by omega
-  have he : start + (j - start) = j := by omega
-  have hw := bitsWindow_contains hT hcount hi (show bits.testBit ((start + (j - start)) % T) = true
-    by rwa [he])
-  simpa [he] using checkSetBits_sound hcheck hw
-
 /-- Recursively split a bit window into halves. A zero half finishes immediately. -/
 def checkBitTree (test : ℕ → Bool) : ℕ → ℕ → ℕ → Bool
   | 0, start, bits => bits == 0 || test start
@@ -1624,67 +1439,6 @@ theorem decimalWord_le_sorted_perm {xs ys : List ℕ} (hp : xs.Perm ys)
         have hword := decimalWord_lt_pow hb'
         have hprod := Nat.mul_le_mul_right (10 ^ xs.length) (show x + 1 ≤ y by omega)
         nlinarith
-
-def minRest (digits : List ℕ) := decimalWord (digits.mergeSort (· ≤ ·))
-
-def maxRest (digits : List ℕ) := decimalWord (digits.mergeSort (· ≥ ·))
-
-theorem prefix_extremes {rest digits : List ℕ} (pfx : ℕ) (hp : rest.Perm digits)
-    (hb : ∀ d ∈ digits, d < 10) :
-    pfx * 10 ^ digits.length + minRest digits ≤ pfx * 10 ^ digits.length + decimalWord rest ∧
-    pfx * 10 ^ digits.length + decimalWord rest ≤ pfx * 10 ^ digits.length + maxRest digits := by
-  constructor <;> apply Nat.add_le_add_left
-  · exact decimalWord_le_sorted_perm ((List.mergeSort_perm digits _).trans hp.symm)
-      (fun d hd => hb d ((List.mergeSort_perm digits _).mem_iff.mp hd))
-      (.inl (List.pairwise_mergeSort' (· ≤ ·) digits))
-  · exact decimalWord_le_sorted_perm (hp.trans (List.mergeSort_perm digits _).symm)
-      (fun d hd => hb d (hp.mem_iff.mp hd)) (.inr (List.pairwise_mergeSort' (· ≥ ·) digits))
-
-/-- All members of one residue class in the inclusive interval from `lo` to `hi`. -/
-def progressionWindow (lo hi residue modulus : ℕ) : List ℕ :=
-  let a := firstIndex lo residue modulus
-  let b := firstIndex (hi + 1) residue modulus
-  (List.range (b - a)).map (fun j => residue + (a + j) * modulus)
-
-theorem mem_progressionWindow {lo hi residue modulus x : ℕ}
-    (hm : 0 < modulus) (hr : residue < modulus) :
-    x ∈ progressionWindow lo hi residue modulus ↔ lo ≤ x ∧ x ≤ hi ∧ x % modulus = residue := by
-  let a := firstIndex lo residue modulus
-  let b := firstIndex (hi + 1) residue modulus
-  change x ∈ (List.range (b - a)).map (fun j => residue + (a + j) * modulus) ↔ _
-  rw [List.mem_map]
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    have hj' := List.mem_range.1 hj
-    have hlo := (firstIndex_le_iff hm).1 (show firstIndex lo residue modulus ≤ a + j by omega)
-    have hb : ¬hi + 1 ≤ residue + (a + j) * modulus := fun h =>
-      (show ¬b ≤ a + j by omega) ((firstIndex_le_iff hm).2 h)
-    exact ⟨hlo, by omega, by simp [Nat.add_mod, Nat.mod_eq_of_lt hr]⟩
-  · rintro ⟨hlo, hhi, hx⟩
-    have heq : residue + x / modulus * modulus = x := by
-      simpa only [hx, Nat.mul_comm modulus] using Nat.mod_add_div x modulus
-    have ha : a ≤ x / modulus := (firstIndex_le_iff hm).2 (heq.symm ▸ hlo)
-    have hb : x / modulus < b := by
-      by_contra! hn
-      have hh := (firstIndex_le_iff hm).1 (show firstIndex (hi+1) residue modulus ≤ x/modulus from hn)
-      omega
-    refine ⟨x / modulus - a, List.mem_range.2 (by omega), ?_⟩
-    have hj : a + (x / modulus - a) = x / modulus := by omega
-    simpa only [hj] using heq
-
-/-- A capped progression check rejects every possible completion of this digit profile. -/
-theorem reject_prefix_of_all {rest digits : List ℕ} {pfx residue modulus cap x : ℕ}
-    (accept : ℕ → Bool) (hm : 0 < modulus) (hr : residue < modulus)
-    (hp : rest.Perm digits) (hb : ∀ d ∈ digits, d < 10)
-    (hx : x = pfx * 10 ^ digits.length + decimalWord rest) (hcap : x ≤ cap)
-    (hres : x % modulus = residue)
-    (hcheck : (progressionWindow (pfx * 10 ^ digits.length + minRest digits)
-        (min cap (pfx * 10 ^ digits.length + maxRest digits)) residue modulus).all
-          (fun t => !accept t) = true) : accept x = false := by
-  obtain ⟨hlo, hhi⟩ := prefix_extremes pfx hp hb
-  rw [← hx] at hlo hhi
-  have hmem := (mem_progressionWindow hm hr).2 ⟨hlo, le_min hcap hhi, hres⟩
-  simpa using List.all_eq_true.1 hcheck x hmem
 
 end Insolite98034
 
@@ -1935,157 +1689,7 @@ def bounded (a b : DigitCounts) : Prop :=
 def lookup (a : Layer) (c : DigitCounts) : ℕ :=
   (((a.getD c.c3 #[]).getD c.c5 #[]).getD c.c7 #[]).getD c.c9 0
 
-def tabulate (b : DigitCounts) (n : ℕ) (f : DigitCounts → ℕ) : Layer :=
-  Array.ofFn fun i : Fin (b.c3+1) => Array.ofFn fun j : Fin (b.c5+1) =>
-  Array.ofFn fun k : Fin (b.c7+1) => Array.ofFn fun l : Fin (b.c9+1) =>
-    f ⟨n-i-j-k-l, i, j, k, l⟩
-
-private theorem getD_ofFn {α : Type} {n i : ℕ} (f : Fin n → α) (z : α) (h : i < n) :
-    (Array.ofFn f).getD i z = f ⟨i,h⟩ := by
-  simp [Array.getD, h]
-
-theorem lookup_tabulate {b c : DigitCounts} {n : ℕ} (f : DigitCounts → ℕ)
-    (hc : bounded c b) (hn : c.total = n) : lookup (tabulate b n f) c = f c := by
-  obtain ⟨h3,h5,h7,h9⟩ := hc
-  simp only [lookup,tabulate,getD_ofFn _ _ (Nat.lt_succ_of_le h3),
-    getD_ofFn _ _ (Nat.lt_succ_of_le h5), getD_ofFn _ _ (Nat.lt_succ_of_le h7),
-    getD_ofFn _ _ (Nat.lt_succ_of_le h9)]
-  congr 1
-  obtain ⟨u,v,w,x,y⟩ := c
-  change DigitCounts.mk (n-v-w-x-y) v w x y = DigitCounts.mk u v w x y
-  congr 1
-  change u+v+w+x+y = n at hn
-  omega
-
-/-- Rotate each predecessor mask by the contribution of the leading digit. -/
-def joinMoves (q weight : ℕ) (prev : Layer) : List (ℕ × DigitCounts) → ℕ
-  | [] => 0
-  | (d,c) :: others => rotateBits q ((d * weight) % q) (lookup prev c) ||| joinMoves q weight prev others
-
-theorem joinMoves_contains {q w x d : ℕ} {c : DigitCounts} {a : Layer} {moves : List (ℕ × DigitCounts)}
-    (hq : 0 < q) (hm : (d,c) ∈ moves) (hh : (lookup a c).testBit (x % q) = true) :
-    (joinMoves q w a moves).testBit ((x + d*w) % q) = true := by
-  induction moves with
-  | nil => simp at hm
-  | cons item items ih =>
-    rcases List.mem_cons.mp hm with h | h
-    · subst item
-      rw [joinMoves, Nat.testBit_or, Bool.or_eq_true]
-      left
-      rw [Nat.add_mod]
-      exact rotateBits_contains (Nat.mod_lt _ hq) (Nat.mod_lt _ hq) hh
-    · rcases item with ⟨d',c'⟩
-      rw [joinMoves, Nat.testBit_or, Bool.or_eq_true]
-      exact Or.inr (ih h)
-
-/-- The head is the residue table for length `r`, followed by the preceding tables. -/
-def layers (b : DigitCounts) (q : ℕ) : ℕ → List Layer
-  | 0 => [tabulate b 0 (fun c => if c.total = 0 then 1 else 0)]
-  | r+1 =>
-    let a := layers b q r
-    tabulate b (r+1) (fun c => joinMoves q (10^r) (a.headD #[]) c.directMoves) :: a
-
-private theorem bounded_tail {d : ℕ} {w : List ℕ} {b : DigitCounts}
-    (h : bounded (DigitCounts.ofWord (d::w)) b) : bounded (DigitCounts.ofWord w) b := by
-  have sub : w.Sublist (d::w) := List.sublist_cons_self _ _
-  exact ⟨(sub.count_le 3).trans h.1, (sub.count_le 5).trans h.2.1,
-    (sub.count_le 7).trans h.2.2.1, (sub.count_le 9).trans h.2.2.2⟩
-
-theorem layers_contains {q : ℕ} (b : DigitCounts) (hq : 0 < q) (w : List ℕ)
-    (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b) :
-    (lookup ((layers b q w.length).headD #[]) (DigitCounts.ofWord w)).testBit
-      (Nat.ofDigits 10 w.reverse % q) = true := by
-  induction w with
-  | nil =>
-    rw [List.length_nil, layers, List.headD_cons, lookup_tabulate (n:=0) _ hb (by rfl)]
-    simp [DigitCounts.ofWord,DigitCounts.total]
-  | cons d w ih =>
-    have ht := ih (fun x hx => hw _ (List.mem_cons_of_mem _ hx)) (bounded_tail hb)
-    have h := joinMoves_contains (w:=10^w.length) hq (DigitCounts.directMoves_cons (hw _ List.mem_cons_self) w) ht
-    rw [List.length_cons, layers, List.headD_cons, lookup_tabulate (n:=w.length+1) _ hb (by simpa only [List.length_cons] using DigitCounts.total_ofWord hw)]
-    simpa [List.reverse_cons,Nat.ofDigits_append,Nat.mul_comm] using h
-
-def possible (q R base : ℕ) (a : List Layer) (c : DigitCounts) : Bool :=
-  (lookup (a.headD #[]) c).testBit ((R + (q - base % q)) % q)
-
-theorem possible_word {M R X q base : ℕ} (hq : 0 < q) (hdiv : q ∣ M)
-    (hr : X % M = R) (b : DigitCounts) (w : List ℕ)
-    (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b)
-    (he : X = base + Nat.ofDigits 10 w.reverse) :
-    possible q R base (layers b q w.length) (DigitCounts.ofWord w) = true := by
-  let off := q - base % q
-  have hbase : base + off ≡ 0 [MOD q] := calc
-    base + off ≡ base % q + off [MOD q] := (Nat.mod_modEq base _).symm.add_right off
-    _ = q := Nat.add_sub_of_le (Nat.mod_lt _ hq).le
-    _ ≡ 0 [MOD q] := Nat.modulus_modEq_zero
-  have hx : X ≡ R [MOD q] := (show X ≡ R [MOD M] from by rw [←hr]; exact (Nat.mod_modEq X M).symm).of_dvd hdiv
-  have hs : Nat.ofDigits 10 w.reverse ≡ R + off [MOD q] := calc
-    Nat.ofDigits 10 w.reverse = 0 + Nat.ofDigits 10 w.reverse := (Nat.zero_add _).symm
-    _ ≡ (base + off) + Nat.ofDigits 10 w.reverse [MOD q] := hbase.symm.add_right _
-    _ = X + off := by rw [he]; omega
-    _ ≡ R + off [MOD q] := hx.add_right off
-  unfold possible
-  rw [← show Nat.ofDigits 10 w.reverse % q = (R + (q-base%q)) % q from hs]
-  exact layers_contains b hq w hw hb
-
-/-- At each prefix, reject it when one exact remaining histogram mask excludes
-its residue. A short progression is checked directly against the digits. -/
-def visit (M R maxX q t : ℕ) : ℕ → DigitCounts → ℕ → List Layer → List Layer → Bool
-  | 0,c,p,_,_ => visitProfile M R maxX 0 c p
-  | r+1,c,p,a,b =>
-    let weight := 10^(r+1)
-    let base := p*weight
-    if possible q R base a c && possible t R base b c then
-      let low := firstIndex base R M
-      let high := firstIndex (min ((p+1)*weight) (maxX+1)) R M
-      if high-low ≤ 12 then visitProfile M R maxX (r+1) c p
-      else c.directMoves.all fun (d,c') => visit M R maxX q t r c' (p*10+d) a.tail b.tail
-    else true
-
-theorem visit_sound {M R maxX X q t : ℕ} (hq : 0 < q) (ht : 0 < t) (hqM : q ∣ M) (htM : t ∣ M)
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX) (b : DigitCounts)
-    (w : List ℕ) (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b)
-    (p : ℕ) (he : X = p * 10 ^ w.length + Nat.ofDigits 10 w.reverse)
-    (hc : visit M R maxX q t w.length (DigitCounts.ofWord w) p
-      (layers b q w.length) (layers b t w.length) = true) : False := by
-  induction w generalizing p with
-  | nil => exact visitProfile_sound hM hr hx [] hw p he hc
-  | cons d w ih =>
-    have h1 := possible_word hq hqM hr b (d::w) hw hb he
-    have h2 := possible_word ht htM hr b (d::w) hw hb he
-    simp only [List.length_cons] at h1 h2 hc
-    simp only [visit, h1, h2, Bool.true_and, if_true] at hc
-    split at hc
-    · exact visitProfile_sound hM hr hx (d::w) hw p he hc
-    · have hd := hw d List.mem_cons_self
-      have hstep := List.all_eq_true.mp hc (d, DigitCounts.ofWord w) (DigitCounts.directMoves_cons hd w)
-      apply ih (fun x hx => hw x (List.mem_cons_of_mem _ hx)) (bounded_tail hb) (p*10+d) ?_ hstep
-      rw [he]
-      simp [List.reverse_cons, Nat.ofDigits_append, pow_succ]
-      ring
-
 end HistogramDP
-
-/-- Two factors of the original modulus give independent necessary tests for every prefix. -/
-def dpClearProfile (c : DigitCounts) (M R maxX : ℕ) : Bool :=
-  let q := M.gcd 531441
-  let t := M.gcd 117649
-  HistogramDP.visit M R maxX q t c.total c 0
-    (HistogramDP.layers c q c.total) (HistogramDP.layers c t c.total)
-
-theorem dpClearProfile_sound {c : DigitCounts} {M R maxX X : ℕ}
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX)
-    (hd : ∀ d ∈ Nat.digits 10 X, d ∈ ([1,3,5,7,9] : List ℕ))
-    (hc : DigitCounts.ofWord (Nat.digits 10 X) = c)
-    (hcheck : dpClearProfile c M R maxX = true) : False := by
-  subst c
-  let w := (Nat.digits 10 X).reverse
-  apply HistogramDP.visit_sound (q:=M.gcd 531441) (t:=M.gcd 117649)
-    (Nat.gcd_pos_of_pos_left _ hM) (Nat.gcd_pos_of_pos_left _ hM)
-    (Nat.gcd_dvd_left _ _) (Nat.gcd_dvd_left _ _) hM hr hx (DigitCounts.ofWord (Nat.digits 10 X)) w
-    (fun d h => hd d (List.mem_reverse.mp h)) (by simp [w, HistogramDP.bounded]) 0
-  · simp [w, Nat.ofDigits_digits]
-  · simpa only [w, List.length_reverse,DigitCounts.ofWord_reverse,dpClearProfile,DigitCounts.total_ofWord hd] using hcheck
 
 end Insolite98034
 
@@ -2110,33 +1714,6 @@ theorem weightedValue_spec (w : List ℕ) : Nat.ofDigits 10 w.reverse = w.sum + 
       List.sum_cons,weightedValue,ih]
     linear_combination d * he.symm
 
-/-- The head is the residue table for length `r`, followed by the preceding tables. -/
-def layers9 (b : DigitCounts) (q : ℕ) : ℕ → List Layer
-  | 0 => [tabulate b 0 (fun c => if c.total = 0 then 1 else 0)]
-  | r+1 =>
-    let a := layers9 b q r
-    tabulate b (r+1) (fun c => joinMoves q (10^r/9) (a.headD #[]) c.directMoves) :: a
-
-private theorem bounded_tail_nine {d : ℕ} {w : List ℕ} {b : DigitCounts}
-    (h : bounded (DigitCounts.ofWord (d::w)) b) : bounded (DigitCounts.ofWord w) b := by
-  have sub : w.Sublist (d::w) := List.sublist_cons_self _ _
-  exact ⟨(sub.count_le 3).trans h.1, (sub.count_le 5).trans h.2.1,
-    (sub.count_le 7).trans h.2.2.1, (sub.count_le 9).trans h.2.2.2⟩
-
-theorem layers9_contains {q : ℕ} (b : DigitCounts) (hq : 0 < q) (w : List ℕ)
-    (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b) :
-    (lookup ((layers9 b q w.length).headD #[]) (DigitCounts.ofWord w)).testBit
-      (weightedValue w % q) = true := by
-  induction w with
-  | nil =>
-    rw [List.length_nil, layers9, List.headD_cons, lookup_tabulate (n:=0) _ hb (by rfl)]
-    simp [weightedValue, DigitCounts.ofWord,DigitCounts.total]
-  | cons d w ih =>
-    have ht := ih (fun x hx => hw _ (List.mem_cons_of_mem _ hx)) (bounded_tail_nine hb)
-    have h := joinMoves_contains (w:=10^w.length/9) hq (DigitCounts.directMoves_cons (hw _ List.mem_cons_self) w) ht
-    rw [List.length_cons, layers9, List.headD_cons, lookup_tabulate (n:=w.length+1) _ hb (by simpa only [List.length_cons] using DigitCounts.total_ofWord hw)]
-    exact h
-
 def digitSum (c : DigitCounts) : ℕ := c.c1+3*c.c3+5*c.c5+7*c.c7+9*c.c9
 
 def possible9 (q R base : ℕ) (a : List Layer) (c : DigitCounts) : Bool :=
@@ -2144,157 +1721,17 @@ def possible9 (q R base : ℕ) (a : List Layer) (c : DigitCounts) : Bool :=
   let offset := mod9 - (base + digitSum c) % mod9
   (lookup (a.headD #[]) c).testBit (((R + offset) % mod9) / 9)
 
-theorem possible9_word {M R X q base : ℕ} (hq : 0 < q) (hdiv : 9*q ∣ M)
-    (hr : X % M = R) (b : DigitCounts) (w : List ℕ)
-    (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b)
-    (he : X = base + Nat.ofDigits 10 w.reverse) :
-    possible9 q R base (layers9 b q w.length) (DigitCounts.ofWord w) = true := by
-  let f := base + digitSum (DigitCounts.ofWord w)
-  let off := 9*q - f % (9*q)
-  have h9 : 0 < 9*q := by omega
-  have hbase : f + off ≡ 0 [MOD 9*q] := calc
-    f + off ≡ f % (9*q) + off [MOD 9*q] := (Nat.mod_modEq f _).symm.add_right off
-    _ = 9*q := Nat.add_sub_of_le (Nat.mod_lt _ h9).le
-    _ ≡ 0 [MOD 9*q] := Nat.modulus_modEq_zero
-  have hx : X ≡ R [MOD 9*q] := (show X ≡ R [MOD M] from by rw [←hr]; exact (Nat.mod_modEq X M).symm).of_dvd hdiv
-  have hc : w.sum = digitSum (DigitCounts.ofWord w) := (odd_digit_profile_of_mem w hw).digit_sum
-  have hs : 9 * weightedValue w ≡ R + off [MOD 9*q] := calc
-    9 * weightedValue w = 0 + 9 * weightedValue w := (Nat.zero_add _).symm
-    _ ≡ (f + off) + 9 * weightedValue w [MOD 9*q] := hbase.symm.add_right _
-    _ = X + off := by rw [he,weightedValue_spec,hc]; dsimp [f]; omega
-    _ ≡ R + off [MOD 9*q] := hx.add_right off
-  change (9 * weightedValue w) % (9*q) = (R+off)%(9*q) at hs
-  have divhs := congrArg (· / 9) hs
-  rw [Nat.mul_mod_mul_left, Nat.mul_div_cancel_left _ (by decide : 0 < 9)] at divhs
-  change (lookup ((layers9 b q w.length).headD #[]) (DigitCounts.ofWord w)).testBit ((R+off)%(9*q)/9) = true
-  rw [←divhs]
-  exact layers9_contains b hq w hw hb
-
-/-- At each prefix, reject it when one exact remaining histogram mask excludes
-its residue. A short progression is checked directly against the digits. -/
-def visit9 (M R maxX q t : ℕ) : ℕ → DigitCounts → ℕ → List Layer → List Layer → Bool
-  | 0,c,p,_,_ => visitProfile M R maxX 0 c p
-  | r+1,c,p,a,b =>
-    let weight := 10^(r+1)
-    let base := p*weight
-    if possible9 q R base a c && possible9 t R base b c then
-      let low := firstIndex base R M
-      let high := firstIndex (min ((p+1)*weight) (maxX+1)) R M
-      if high-low ≤ 12 then visitProfile M R maxX (r+1) c p
-      else c.directMoves.all fun (d,c') => visit9 M R maxX q t r c' (p*10+d) a.tail b.tail
-    else true
-
-theorem visit9_sound {M R maxX X q t : ℕ} (hq : 0 < q) (ht : 0 < t) (hqM : 9*q ∣ M) (htM : 9*t ∣ M)
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX) (b : DigitCounts)
-    (w : List ℕ) (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b)
-    (p : ℕ) (he : X = p * 10 ^ w.length + Nat.ofDigits 10 w.reverse)
-    (hc : visit9 M R maxX q t w.length (DigitCounts.ofWord w) p
-      (layers9 b q w.length) (layers9 b t w.length) = true) : False := by
-  induction w generalizing p with
-  | nil => exact visitProfile_sound hM hr hx [] hw p he hc
-  | cons d w ih =>
-    have h1 := possible9_word hq hqM hr b (d::w) hw hb he
-    have h2 := possible9_word ht htM hr b (d::w) hw hb he
-    simp only [List.length_cons] at h1 h2 hc
-    simp only [visit9, h1, h2, Bool.true_and, if_true] at hc
-    split at hc
-    · exact visitProfile_sound hM hr hx (d::w) hw p he hc
-    · have hd := hw d List.mem_cons_self
-      have hstep := List.all_eq_true.mp hc (d, DigitCounts.ofWord w) (DigitCounts.directMoves_cons hd w)
-      apply ih (fun x hx => hw x (List.mem_cons_of_mem _ hx)) (bounded_tail_nine hb) (p*10+d) ?_ hstep
-      rw [he]
-      simp [List.reverse_cons, Nat.ofDigits_append, pow_succ]
-      ring
-
 end HistogramDP
-
-/-- Two independent factors applied after extracting the known digit sum. -/
-def dp9ClearProfileWith (widthA widthB : ℕ) (c : DigitCounts) (M R maxX : ℕ) : Bool :=
-  if 9 ∣ M then
-    let q := (M/9).gcd widthA
-    let t := (M/9).gcd widthB
-    HistogramDP.visit9 M R maxX q t c.total c 0
-      (HistogramDP.layers9 c q c.total) (HistogramDP.layers9 c t c.total)
-  else clearProfile c M R maxX
-
-theorem dp9ClearProfileWith_sound (widthA widthB : ℕ) {c : DigitCounts} {M R maxX X : ℕ}
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX)
-    (hd : ∀ d ∈ Nat.digits 10 X, d ∈ ([1,3,5,7,9] : List ℕ))
-    (hc : DigitCounts.ofWord (Nat.digits 10 X) = c)
-    (hcheck : dp9ClearProfileWith widthA widthB c M R maxX = true) : False := by
-  unfold dp9ClearProfileWith at hcheck
-  split at hcheck
-  · rename_i h9
-    have he : 9*(M/9) = M := Nat.mul_div_cancel' h9
-    have hpos : 0 < M/9 := by omega
-    have divs (z : ℕ) : 9*((M/9).gcd z) ∣ M := by
-      nth_rw 2 [← he]
-      exact Nat.mul_dvd_mul_left 9 (Nat.gcd_dvd_left _ _)
-    subst c
-    let w := (Nat.digits 10 X).reverse
-    apply HistogramDP.visit9_sound (q:=(M/9).gcd widthA) (t:=(M/9).gcd widthB)
-      (Nat.gcd_pos_of_pos_left _ hpos) (Nat.gcd_pos_of_pos_left _ hpos) (divs _) (divs _)
-      hM hr hx (DigitCounts.ofWord (Nat.digits 10 X)) w
-      (fun d h => hd d (List.mem_reverse.mp h)) (by simp [w, HistogramDP.bounded]) 0
-    · simp [w, Nat.ofDigits_digits]
-    · simpa only [w, List.length_reverse,DigitCounts.ofWord_reverse,DigitCounts.total_ofWord hd] using hcheck
-  · exact clearProfile_sound hM hr hx hd hc hcheck
-
-abbrev dp9ClearProfile := dp9ClearProfileWith 59049 117649
-
-theorem dp9ClearProfile_sound {c : DigitCounts} {M R maxX X : ℕ}
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX)
-    (hd : ∀ d ∈ Nat.digits 10 X, d ∈ ([1,3,5,7,9] : List ℕ))
-    (hc : DigitCounts.ofWord (Nat.digits 10 X) = c)
-    (hcheck : dp9ClearProfile c M R maxX = true) : False :=
-  dp9ClearProfileWith_sound _ _ hM hr hx hd hc hcheck
 
 end Insolite98034
 
 namespace Insolite98034.HistogramDP
-
-def maskRoll (t s full v : ℕ) : ℕ :=
-  ((v <<< s) &&& full) ||| (v >>> (t - s))
-
-theorem maskRoll_eq (t s v : ℕ) :
-    maskRoll t s ((1 <<< t) - 1) v = rotateBits t s v := by
-  simp [maskRoll, rotateBits, Nat.shiftLeft_eq, Nat.and_two_pow_sub_one_eq_mod]
-
-def wordJoin (q full w : ℕ) (a : Layer) : List (ℕ × DigitCounts) → ℕ
-  | [] => 0
-  | (d,c) :: ds => maskRoll q ((d*w) % q) full (lookup a c) ||| wordJoin q full w a ds
-
-theorem wordJoin_eq (q w : ℕ) (a : Layer) (ds : List (ℕ × DigitCounts)) :
-    wordJoin q ((1 <<< q)-1) w a ds = joinMoves q w a ds := by
-  induction ds with
-  | nil => rfl
-  | cons v ds ih =>
-    obtain ⟨d,c⟩ := v
-    simp only [wordJoin, joinMoves, maskRoll_eq, ih]
-
-def wordLayers (b : DigitCounts) (q full : ℕ) : ℕ → List Layer
-  | 0 => [tabulate b 0 (fun c => if c.total = 0 then 1 else 0)]
-  | r+1 =>
-    let a := wordLayers b q full r
-    tabulate b (r+1) (fun c => wordJoin q full (10^r/9) (a.headD #[]) c.directMoves) :: a
-
-theorem wordLayers_eq (b : DigitCounts) (q r : ℕ) :
-    wordLayers b q ((1 <<< q)-1) r = layers9 b q r := by
-  induction r with
-  | zero => rfl
-  | succ r ih => simp [wordLayers, layers9, ih, wordJoin_eq]
 
 end Insolite98034.HistogramDP
 
 
 namespace Insolite98034
 namespace HistogramDP
-
-private theorem hybrid_bounded_tail {d : ℕ} {w : List ℕ} {b : DigitCounts}
-    (h : bounded (DigitCounts.ofWord (d::w)) b) : bounded (DigitCounts.ofWord w) b := by
-  have sub : w.Sublist (d::w) := List.sublist_cons_self _ _
-  exact ⟨(sub.count_le 3).trans h.1, (sub.count_le 5).trans h.2.1,
-    (sub.count_le 7).trans h.2.2.1, (sub.count_le 9).trans h.2.2.2⟩
 
 def hybridVisit (T mask M R maxX q t : ℕ) : ℕ → DigitCounts → ℕ → List Layer → List Layer → Bool
   | 0,c,p,_,_ => bitVisit T mask M R maxX 0 c p
@@ -2307,93 +1744,7 @@ def hybridVisit (T mask M R maxX q t : ℕ) : ℕ → DigitCounts → ℕ → Li
       if hi-lo ≤ min T 1024 then bitVisit T mask M R maxX (r+1) c p
       else c.directMoves.all fun (d,c') => hybridVisit T mask M R maxX q t r c' (p*10+d) a.tail b.tail
     else true
-theorem hybridVisit_sound {T mask : ℕ} (hT : 0 < T) {M R maxX X q t : ℕ} (hq : 0 < q) (ht : 0 < t) (hqM : 9*q ∣ M) (htM : 9*t ∣ M)
-    (hm : mask.testBit (X / M % T) = true) (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX) (b : DigitCounts)
-    (w : List ℕ) (hw : ∀ d ∈ w, d ∈ ([1,3,5,7,9] : List ℕ)) (hb : bounded (DigitCounts.ofWord w) b)
-    (p : ℕ) (he : X = p * 10 ^ w.length + Nat.ofDigits 10 w.reverse)
-    (hc : hybridVisit T mask M R maxX q t w.length (DigitCounts.ofWord w) p
-      (layers9 b q w.length) (layers9 b t w.length) = true) : False := by
-  induction w generalizing p with
-  | nil => exact bitVisit_sound hM hr hx hT hm [] hw p he hc
-  | cons d w ih =>
-    have h1 := possible9_word hq hqM hr b (d::w) hw hb he
-    have h2 := possible9_word ht htM hr b (d::w) hw hb he
-    simp only [List.length_cons] at h1 h2 hc
-    simp only [hybridVisit, h1, h2, Bool.true_and, if_true] at hc
-    split at hc
-    · exact bitVisit_sound hM hr hx hT hm (d::w) hw p he hc
-    · have hd := hw d List.mem_cons_self
-      have hstep := List.all_eq_true.mp hc (d, DigitCounts.ofWord w) (DigitCounts.directMoves_cons hd w)
-      apply ih (fun x hx => hw x (List.mem_cons_of_mem _ hx)) (hybrid_bounded_tail hb) (p*10+d) ?_ hstep
-      rw [he]
-      simp [List.reverse_cons, Nat.ofDigits_append, pow_succ]
-      ring
-
 end HistogramDP
-
-private def hybridDigits (c : DigitCounts) : List ℕ :=
-  [1,3,5,7,9].filter (fun d => (c.take? d).isSome)
-
-private theorem mem_hybridDigits {d : ℕ} {w : List ℕ} (hd : d ∈ w)
-    (ha : d ∈ ([1,3,5,7,9] : List ℕ)) : d ∈ hybridDigits (DigitCounts.ofWord w) := by
-  apply List.mem_filter.mpr
-  refine ⟨ha, ?_⟩
-  have hpos := List.count_pos_iff.mpr hd
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
-  rcases ha with rfl | rfl | rfl | rfl | rfl <;>
-    simp [DigitCounts.take?, DigitCounts.ofWord, Nat.ne_of_gt hpos]
-
-def hybridClearWith (a b : ℕ) (c : DigitCounts) (M R maxX : ℕ) : Bool :=
-  let k := min 5 c.total
-  let T := 10 ^ k
-  let inv := ((Nat.gcdA M T) % (T : ℤ)).toNat
-  if 9 ∣ M ∧ M * inv % T = 1 % T then
-    let q := (M/9).gcd a
-    let t := (M/9).gcd b
-    HistogramDP.hybridVisit T (progressionMask T inv R k (hybridDigits c)) M R maxX q t c.total c 0
-      (HistogramDP.wordLayers c q ((1 <<< q)-1) c.total) (HistogramDP.wordLayers c t ((1 <<< t)-1) c.total)
-  else bitClearProfile c M R maxX
-
-theorem hybridClearWith_sound (a b : ℕ) {c : DigitCounts} {M R maxX X : ℕ}
-    (hM : 0 < M) (hr : X % M = R) (hx : X ≤ maxX)
-    (hd : ∀ d ∈ Nat.digits 10 X, d ∈ ([1,3,5,7,9] : List ℕ))
-    (hc : DigitCounts.ofWord (Nat.digits 10 X) = c)
-    (hcheck : hybridClearWith a b c M R maxX = true) : False := by
-  subst c
-  let c := DigitCounts.ofWord (Nat.digits 10 X)
-  let k := min 5 c.total
-  let T := 10 ^ k
-  let inv := ((Nat.gcdA M T) % (T : ℤ)).toNat
-  have hk : k ≤ (Nat.digits 10 X).length := (min_le_right _ _).trans_eq (DigitCounts.total_ofWord hd)
-  let w := (Nat.digits 10 X).take k
-  have hw : w.length = k := by simp [w, List.length_take, hk]
-  have he : Nat.ofDigits 10 w = X % T := (Nat.self_mod_pow_eq_ofDigits_take k X (by decide : 2 ≤ 10)).symm
-  have repr : R + X / M * M = X := by
-    simpa only [hr, Nat.mul_comm M] using Nat.mod_add_div X M
-  simp only [hybridClearWith] at hcheck
-  split at hcheck
-  · rename_i hinv
-    have hp : 0 < T := Nat.pow_pos (by decide)
-    have hl : ∀ d ∈ w, d ∈ hybridDigits c := fun d h =>
-      mem_hybridDigits (List.mem_of_mem_take h) (hd d (List.mem_of_mem_take h))
-    have hm := progression_index_marked (T := T) (modulus := M) (residue := R)
-      (inv := inv) (j := X/M) hp hinv.2 hl
-      (show Nat.ofDigits 10 w ≡ R + X / M * M [MOD T] by rw [he, repr]; exact Nat.mod_modEq _ _)
-    rw [hw] at hm
-    have h9 : 9 ∣ M := hinv.1
-    have he9 : 9*(M/9) = M := Nat.mul_div_cancel' h9
-    have hpos : 0 < M/9 := by omega
-    have divs (z : ℕ) : 9*((M/9).gcd z) ∣ M := by
-      nth_rw 2 [← he9]
-      exact Nat.mul_dvd_mul_left 9 (Nat.gcd_dvd_left _ _)
-    let v := (Nat.digits 10 X).reverse
-    apply HistogramDP.hybridVisit_sound hp (q:=(M/9).gcd a) (t:=(M/9).gcd b)
-      (Nat.gcd_pos_of_pos_left _ hpos) (Nat.gcd_pos_of_pos_left _ hpos) (divs _) (divs _)
-      hm hM hr hx (DigitCounts.ofWord (Nat.digits 10 X)) v
-      (fun d h => hd d (List.mem_reverse.mp h)) (by simp [v, HistogramDP.bounded]) 0
-    · simp [v, Nat.ofDigits_digits]
-    · simpa only [HistogramDP.wordLayers_eq, v, inv, T, k, c, List.length_reverse,DigitCounts.ofWord_reverse,DigitCounts.total_ofWord hd] using hcheck
-  · exact bitClearProfile_sound hM hr hx hd rfl hcheck
 
 end Insolite98034
 

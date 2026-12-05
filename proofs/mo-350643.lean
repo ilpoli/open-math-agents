@@ -27,10 +27,10 @@ lemma zero_mem_spectrum {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [C
   rw [Units.mul_inv]
   rfl
 
-theorem solution : ∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X],
-    ¬ FiniteDimensional ℂ X → ∀ A : X →L[ℂ] X, IsCompactOperator A →
-    sSup ((fun z : ℂ => z.re) '' spectrum ℂ A) < 0 →
-    Filter.Tendsto (fun t : ℝ => ‖NormedSpace.exp ((t : ℂ) • A)‖) Filter.atTop (nhds 0) := by
+end OMA.P_mo_350643
+
+open OMA.S_mo_350643 OMA.P_mo_350643 in
+theorem OMA.solution : type_of% @OMA.S_mo_350643.main := by
   intro X _ _ _ hX A hA hL
   exfalso
   have h0 := zero_mem_spectrum hX A hA
@@ -39,7 +39,3 @@ theorem solution : ∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] [Co
   have h1 := le_csSup hbdd ⟨0, h0, rfl⟩
   simp only [Complex.zero_re] at h1
   linarith
-
-end OMA.P_mo_350643
-
-theorem OMA.solution : type_of% @OMA.S_mo_350643.main := OMA.P_mo_350643.solution

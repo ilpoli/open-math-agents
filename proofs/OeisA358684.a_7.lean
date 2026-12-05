@@ -1,24 +1,18 @@
 import FormalConjectures.OEIS.«358684»
+import Mathlib.Tactic.ReduceModChar
 
 /-! Single-factor Pocklington certificates (via q-th roots of unity d + 1 mod p) for F_7.
-Each prime in the chain has a single prime factor q ∣ p - 1 with q^2 > p.
+Mathlib verifies the modular powers, and the reduction map sends each certificate
+to the residue field of the least prime divisor.
 Original proof credited to @RhizomeSlopGenerator. -/
 
 namespace OMA
 
-def pm (a e p : ℕ) : ℕ :=
-  if e = 0 then 1 % p else Nat.pow (pm a (e / 16) p) 16 * Nat.pow a (e % 16) % p
-termination_by e
-decreasing_by omega
-
-lemma pm_eq (a e p : ℕ) : pm a e p = a ^ e % p := by
-  fun_induction pm a e p with
-  | case1 => simp
-  | case2 e _ ih =>
-    simp [ih, ← ZMod.natCast_eq_natCast_iff', ← pow_mul, ← pow_add, Nat.div_add_mod']
-
 theorem pock (p q d : ℕ) (hq : q.Prime)
-    (h : 1 < p ∧ p < q * q ∧ pm (d + 1) q p = 1 ∧ Nat.gcd d p = 1 := by decide +kernel) :
+    (h : 1 < p ∧ p < q * q ∧ ((d + 1 : ℕ) : ZMod p) ^ q = 1 ∧ Nat.gcd d p = 1 := by
+      refine ⟨by norm_num, by norm_num, ?_, by norm_num⟩
+      push_cast
+      reduce_mod_char) :
     p.Prime := by
   obtain ⟨hp, hqq, hpm, hg⟩ := h
   by_contra hnp
@@ -28,8 +22,8 @@ theorem pock (p q d : ℕ) (hq : q.Prime)
   have : Fact r.Prime := ⟨hr⟩
   have : Fact q.Prime := ⟨hq⟩
   have hm : ((d + 1 : ℕ) : ZMod r) ^ q = 1 := by
-    rw [← Nat.cast_pow, ← Nat.div_add_mod ((d + 1) ^ q) p]
-    simp [(ZMod.natCast_eq_zero_iff p r).mpr hrp, ← pm_eq, hpm]
+    simpa only [map_pow, map_natCast, map_one] using
+      congrArg (ZMod.castHom hrp (ZMod r)) hpm
   have hne : ((d + 1 : ℕ) : ZMod r) ≠ 1 := fun hb =>
     hr.not_dvd_one (hg ▸ Nat.dvd_gcd ((ZMod.natCast_eq_zero_iff d r).mp (by simpa using hb)) hrp)
   have ho := orderOf_eq_prime hm hne ▸

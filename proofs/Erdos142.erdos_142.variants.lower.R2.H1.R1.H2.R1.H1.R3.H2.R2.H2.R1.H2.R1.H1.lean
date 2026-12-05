@@ -106,11 +106,9 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
               u (x + ∑ i : Fin (n + 1), if ω i then h i else 0)
   | 0, u, g, hg, c, hc => by
     have qf : 0 < (P : ℝ) := Nat.cast_pos.mpr (NeZero.pos P)
-    have qa : 0 ≤ (P : ℝ) := qf.le
-    have hP_ne : (P : ℝ) ≠ 0 := qf.ne'
+    have qa := qf.le
     have qj : ∀ y : ZMod P,
-        ∑ r : ZMod P, u y * ∏ i : Fin 1, g i (y + c i * r) = u y * ∑ z : ZMod P, g 0 z := by
-      intro y
+        ∑ r : ZMod P, u y * ∏ i : Fin 1, g i (y + c i * r) = u y * ∑ z : ZMod P, g 0 z := fun y => by
       simp_rw [Fin.prod_univ_one, ← mul_sum]
       congr 1
       exact Fintype.sum_equiv ((Equiv.mulLeft₀ (c 0) (hc 0)).trans (Equiv.addLeft y))
@@ -121,26 +119,13 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
       simp_rw [qj, ← sum_mul]
       ring
     have wa : |(P : ℝ)⁻¹ * ∑ z : ZMod P, g 0 z| ≤ 1 := by
-      rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr qa)]
-      calc
-        (P : ℝ)⁻¹ * |∑ z : ZMod P, g 0 z|
-          ≤ (P : ℝ)⁻¹ * ∑ z : ZMod P, |g 0 z| :=
-            mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (inv_nonneg.mpr qa)
-        _ ≤ (P : ℝ)⁻¹ * ∑ _z : ZMod P, (1 : ℝ) :=
-            mul_le_mul_of_nonneg_left (sum_le_sum fun z _ => hg 0 z)
-              (inv_nonneg.mpr qa)
-        _ = (P : ℝ)⁻¹ * (P : ℝ) := by
-            rw [sum_const, card_univ, ZMod.card P, nsmul_eq_mul, mul_one]
-        _ = 1 := inv_mul_cancel₀ hP_ne
-    have hle : |((P : ℝ) ^ 2)⁻¹ * ∑ y : ZMod P, ∑ r : ZMod P,
-          u y * ∏ i : Fin 1, g i (y + c i * r)| ≤
-        |(P : ℝ)⁻¹ * ∑ y : ZMod P, u y| := by
-      rw [hfact, abs_mul]
-      exact mul_le_of_le_one_right (abs_nonneg _) wa
+      rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr qa), inv_mul_le_one₀ qf]
+      exact (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun z _ => hg 0 z).trans (by simp [ZMod.card]))
     have hsq : |((P : ℝ) ^ 2)⁻¹ * ∑ y : ZMod P, ∑ r : ZMod P,
           u y * ∏ i : Fin 1, g i (y + c i * r)| ^ (2 ^ 1) ≤
         ((P : ℝ)⁻¹ * ∑ y : ZMod P, u y) ^ 2 := by
-      simpa only [pow_one, sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hle 2
+      rw [hfact, pow_one, abs_mul, mul_pow, sq_abs]
+      exact mul_le_of_le_one_right (sq_nonneg _) (pow_le_one₀ (abs_nonneg _) wa)
     refine hsq.trans_eq ?_
     have hrhs : ∑ x : ZMod P, ∑ h : Fin 1 → ZMod P,
           ∏ ω : Fin 1 → Bool, u (x + ∑ i : Fin 1, if ω i then h i else 0) =
@@ -161,7 +146,7 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
     ring
   | n + 1, u, g, hg, c, hc => by
     have qf : 0 < (P : ℝ) := Nat.cast_pos.mpr (NeZero.pos P)
-    have qa : 0 ≤ (P : ℝ) := qf.le
+    have qa := qf.le
     have qc : 0 < (Fintype.card (ZMod P) : ℝ) := by rwa [ZMod.card P]
     let cL : ZMod P := c (Fin.last (n + 1))
     have hcL : cL ≠ 0 := hc (Fin.last (n + 1))
@@ -178,14 +163,13 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
       intro r
       refine Fintype.sum_equiv (Equiv.addRight (cL * r)) _ _ fun y => ?_
       rw [ea, Fin.prod_univ_castSucc]
-      have hsub : (y + cL * r) - cL * r = y := add_sub_cancel_right y (cL * r)
       have hprod : ∏ i : Fin (n + 1), g i.castSucc (y + c i.castSucc * r) =
           ∏ i : Fin (n + 1), g i.castSucc ((y + cL * r) + (c i.castSucc - cL) * r) := by
         refine prod_congr rfl fun i _ => ?_
         congr 1; ring
       have hlast : g (Fin.last (n + 1)) (y + c (Fin.last (n + 1)) * r) = gL (y + cL * r) := rfl
       dsimp only [G]
-      rw [hsub, ← hprod, hlast]
+      rw [add_sub_cancel_right, ← hprod, hlast]
       ring
     have qq : S = (P : ℝ)⁻¹ * ∑ z : ZMod P, gL z * A z := by
       dsimp only [S, A]
@@ -204,8 +188,7 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
       rw [abs_mul]
       exact mul_le_of_le_one_left (abs_nonneg _) (hg (Fin.last (n + 1)) z)
     have havg : ((P : ℝ)⁻¹ * ∑ z : ZMod P, |A z|) ^ 2 ≤ (P : ℝ)⁻¹ * ∑ z : ZMod P, (A z) ^ 2 := by
-      have h0 := ad qc (fun z => |A z|)
-      simpa only [ZMod.card P, sq_abs] using h0
+      simpa only [ZMod.card P, sq_abs] using ad qc (fun z => |A z|)
     have qs : |S| ^ 2 ≤ (P : ℝ)⁻¹ * ∑ z : ZMod P, (A z) ^ 2 :=
       (pow_le_pow_left₀ (abs_nonneg S) wb 2).trans havg
     let ut (t y : ZMod P) : ℝ := u y * u (y + (-cL * t))
@@ -244,7 +227,6 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
         rw [ea]
         dsimp only [G, ut, gt]
         rw [prod_mul_distrib]
-        have hu1 : (y + cL * r) - cL * r = y := add_sub_cancel_right y (cL * r)
         have hu2 : (y + cL * r) - cL * (r + t) = y + (-cL * t) := by ring
         have hp1 : ∏ i : Fin (n + 1), g i.castSucc ((y + cL * r) + (c i.castSucc - cL) * r) =
             ∏ i : Fin (n + 1), g i.castSucc (y + c i.castSucc * r) := by
@@ -256,7 +238,7 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
                 g i.castSucc ((y + c i.castSucc * r) + (c i.castSucc - cL) * t) := by
           refine prod_congr rfl fun i _ => ?_
           congr 1; ring
-        rw [hu1, hu2, hp1, hp2]
+        rw [add_sub_cancel_right, hu2, hp1, hp2]
         ring
       have hcomm :
           ∑ z : ZMod P, ∑ r : ZMod P, ∑ t : ZMod P, G z r * G z (r + t) =
@@ -267,18 +249,15 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
       simp_rw [hmid]
       dsimp only [Xt]
       rw [mul_sum]
-    have qs' : |S| ^ 2 ≤ (P : ℝ)⁻¹ * ∑ t : ZMod P, Xt t := qs.trans_eq qg
-    have qk : |S| ^ 2 ≤ (P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t| := by
-      refine qs'.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr qa))
-      exact sum_le_sum fun t _ => le_abs_self (Xt t)
+    have qk : |S| ^ 2 ≤ (P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t| :=
+      (qs.trans_eq qg).trans (mul_le_mul_of_nonneg_left (sum_le_sum fun t _ => le_abs_self _) (inv_nonneg.mpr qa))
     have qp : |S| ^ (2 ^ (n + 2)) ≤ ((P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t|) ^ (2 ^ (n + 1)) := by
       rw [pow_succ', pow_mul]
       exact pow_le_pow_left₀ (sq_nonneg |S|) qk (2 ^ (n + 1))
     have qv :
         ((P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t|) ^ (2 ^ (n + 1)) ≤
           (P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t| ^ (2 ^ (n + 1)) := by
-      have h0 := ae qc (n + 1) (fun t => |Xt t|) (fun t => abs_nonneg _)
-      simpa only [ZMod.card P] using h0
+      simpa only [ZMod.card P] using ae qc (n + 1) (fun t => |Xt t|) fun t => abs_nonneg _
     have hih :
         (P : ℝ)⁻¹ * ∑ t : ZMod P, |Xt t| ^ (2 ^ (n + 1)) ≤
           (P : ℝ)⁻¹ * ∑ t : ZMod P,
@@ -286,12 +265,9 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
               ∏ ω : Fin (n + 1) → Bool,
                 ut t (x + ∑ i : Fin (n + 1), if ω i then h i else 0) := by
       refine mul_le_mul_of_nonneg_left (sum_le_sum fun t _ => ?_) (inv_nonneg.mpr qa)
-      have hgt : ∀ i z, |gt t i z| ≤ 1 := fun i z => by
-        dsimp only [gt]
-        rw [abs_mul]
-        exact mul_le_one₀ (hg i.castSucc z) (abs_nonneg _) (hg i.castSucc _)
-      have hc' : ∀ i : Fin (n + 1), c i.castSucc ≠ 0 := fun i => hc i.castSucc
-      exact gg n (ut t) (gt t) hgt (fun i => c i.castSucc) hc'
+      have hgt : ∀ i z, |gt t i z| ≤ 1 := fun i z =>
+        (abs_mul _ _).trans_le (mul_le_one₀ (hg i.castSucc z) (abs_nonneg _) (hg i.castSucc _))
+      exact gg n (ut t) (gt t) hgt (fun i => c i.castSucc) fun i => hc _
     refine (qp.trans qv).trans (hih.trans_eq ?_)
     rw [← mul_sum, ← mul_assoc, show (P : ℝ)⁻¹ * ((P : ℝ) ^ (n + 2))⁻¹ =
         ((P : ℝ) ^ (n + 3))⁻¹ by rw [pow_succ, mul_inv]; ring]
@@ -329,9 +305,7 @@ theorem gv : vh := by
   let u := f last
   let g := fun (i : Fin (n+1)) => f i.castSucc
   let b := fun (i : Fin (n+1)) => c i.castSucc - c last
-  have hb (i : Fin (n+1)) : b i ≠ 0 := by
-    intro h
-    exact Fin.castSucc_ne_last i (hc (sub_eq_zero.mp h))
+  have hb (i : Fin (n+1)) : b i ≠ 0 := fun h => Fin.castSucc_ne_last i (hc (sub_eq_zero.mp h))
   have h := OMA.Erdos138GvN.gg n u g hf b hb
   let T := ∑ x : ZMod p, ∑ d : ZMod p, ∏ j : Fin (n+1+1), f j (x + c j * d)
   let U := ∑ x : ZMod p, ∑ h : Fin (n+1) → ZMod p,
@@ -360,14 +334,13 @@ theorem gv : vh := by
   have ql : (p : ℝ)^(2*e) = (p : ℝ)^(2*e-(n+2)) * (p : ℝ)^(n+2) := by
     rw [←pow_add, Nat.sub_add_cancel hexp]
   have hn : 2^(n+1+1) - (n+1) - 1 = 2*e-(n+2) := by
-    change 2^(n+1+1) - (n+1) - 1 = 2*2^(n+1)-(n+2)
-    rw [pow_succ (2:ℕ) (n+1)]
+    simp only [e, pow_succ]
     omega
   have hnorm : |T|^e / (p:ℝ)^(2*e) ≤ U / (p:ℝ)^(n+2) := by
     simpa only [abs_mul, abs_of_nonneg (inv_nonneg.mpr (sq_nonneg (p:ℝ))),
       mul_pow, inv_pow, ← pow_mul, div_eq_inv_mul, e] using h
   calc
-    T^e ≤ |T|^e := by simpa only [abs_pow] using (le_abs_self (T^e))
+    T^e ≤ |T|^e := (le_abs_self _).trans_eq (abs_pow _ _)
     _ ≤ (U / (p:ℝ)^(n+2)) * (p:ℝ)^(2*e) := (div_le_iff₀ hpos).mp hnorm
     _ = (p:ℝ)^(2^(n+1+1)-(n+1)-1) * U := by
       rw [hn, ql]
@@ -390,23 +363,18 @@ lemma ps : ∀ (k : ℕ) (u v : Fin k → ℝ),
         (∏ i : Fin k, v i.castSucc) * (u (Fin.last k) - v (Fin.last k)) := by ring
     rw [ql, ih (fun i => u i.castSucc) (fun i => v i.castSucc), sum_mul]
     congr 1
-    · apply sum_congr rfl
-      intro m _
+    · refine sum_congr rfl fun m _ => ?_
       rw [Fin.prod_univ_castSucc]
       have qm : ¬ (Fin.last k < m.castSucc) := not_lt.mpr (Fin.le_last _)
       have we : Fin.last k ≠ m.castSucc := (Fin.castSucc_lt_last m).ne'
       simp only [qm, we, ↓reduceIte]
       congr 1
-      apply prod_congr rfl
-      intro i _
-      simp [Fin.castSucc_lt_castSucc_iff, Fin.castSucc_inj]
+      exact prod_congr rfl fun i _ => by simp [Fin.castSucc_lt_castSucc_iff, Fin.castSucc_inj]
     · rw [Fin.prod_univ_castSucc]
       have qm : ¬ (Fin.last k < Fin.last k) := lt_irrefl _
       simp only [qm, ↓reduceIte]
       congr 1
-      apply prod_congr rfl
-      intro i _
-      simp [Fin.castSucc_lt_last i]
+      exact prod_congr rfl fun i _ => by simp [Fin.castSucc_lt_last i]
 
 lemma ap {k p : ℕ} [Fact p.Prime] (hk : 1 ≤ k) (S : Finset (ZMod p))
     (qi : ∀ a d : ZMod p, (∀ i : Fin k, a + (i.val : ZMod p) * d ∈ S) → d = 0) :
@@ -427,7 +395,7 @@ lemma ap {k p : ℕ} [Fact p.Prime] (hk : 1 ≤ k) (S : Finset (ZMod p))
       push Not at hnot
       obtain ⟨i, hi⟩ := hnot
       exact prod_eq_zero (mem_univ i) (if_neg hi)
-    · intro h; exact (h (mem_univ 0)).elim
+    · exact fun h => (h (mem_univ 0)).elim
   simp_rw [qj]
   simp
 
@@ -447,9 +415,7 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
   have hα0 : 0 ≤ α := div_nonneg (Nat.cast_nonneg _) qh.le
   have hα1 : α ≤ 1 := by
     rw [div_le_one qh]
-    have hc : S.card ≤ Fintype.card (ZMod p) := card_le_univ S
-    rw [ZMod.card] at hc
-    exact_mod_cast hc
+    exact_mod_cast ZMod.card p ▸ card_le_univ S
   let wg : ZMod p → ℝ := fun x => if x ∈ S then 1 else 0
   let g : Fin k → Fin k → ZMod p → ℝ := fun m i y =>
     if i < m then α else if i = m then f y else wg y
@@ -464,25 +430,21 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     simp_rw [← sum_sub_distrib, ps]
     trans ∑ x : ZMod p, ∑ m : Fin k, ∑ d : ZMod p,
         ∏ i : Fin k, g m i (x + (i.val : ZMod p) * d)
-    · apply sum_congr rfl; intro x _
-      exact sum_comm
+    · exact sum_congr rfl fun x _ => sum_comm
     · exact sum_comm
   have hcard_le : (S.card : ℝ) ≤ (1 / 2 : ℝ) * ((p : ℝ) ^ 2 * α ^ k) := by
     have qq : (S.card : ℝ) = (p : ℝ) * α := by
       dsimp [α]; field_simp
-    have hpow : α ^ k = α * α ^ (k - 1) := by
-      conv_lhs => rw [show k = 1 + (k - 1) by omega, pow_add, pow_one]
+    have hpow : α ^ k = α * α ^ (k - 1) := by rw [← pow_succ']; congr; omega
     rw [qq, hpow]
     have hmul := mul_le_mul_of_nonneg_left wf (mul_nonneg qh.le hα0)
     linarith
   have hdisc : (1 / 2 : ℝ) * ((p : ℝ) ^ 2 * α ^ k) ≤
       ∑ m : Fin k, |∑ x : ZMod p, ∑ d : ZMod p,
         ∏ i : Fin k, g m i (x + (i.val : ZMod p) * d)| := by
-    have h1 : (1 / 2 : ℝ) * ((p : ℝ) ^ 2 * α ^ k) ≤ |(S.card : ℝ) - (p : ℝ) ^ 2 * α ^ k| := by
-      rw [abs_of_nonpos (by linarith)]
-      linarith
-    exact h1.trans (htele ▸ abs_sum_le_sum_abs _ _)
-  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
+    exact (by rw [abs_of_nonpos (by linarith)]; linarith :
+      (1 / 2 : ℝ) * ((p : ℝ) ^ 2 * α ^ k) ≤ |(S.card : ℝ) - (p : ℝ) ^ 2 * α ^ k|).trans (htele ▸ abs_sum_le_sum_abs _ _)
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 (by omega)
   have hex_m : ∃ m : Fin k, (p : ℝ) ^ 2 * α ^ k / (2 * (k : ℝ)) ≤
       |∑ x : ZMod p, ∑ d : ZMod p, ∏ i : Fin k, g m i (x + (i.val : ZMod p) * d)| := by
     by_contra hno
@@ -490,9 +452,7 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     have hsum_lt : ∑ m : Fin k, |∑ x : ZMod p, ∑ d : ZMod p,
         ∏ i : Fin k, g m i (x + (i.val : ZMod p) * d)| <
         ∑ _m : Fin k, (p : ℝ) ^ 2 * α ^ k / (2 * (k : ℝ)) := by
-      apply sum_lt_sum_of_nonempty
-      · exact ⟨⟨0, by omega⟩, mem_univ _⟩
-      · intro m _; exact hno m
+      exact sum_lt_sum_of_nonempty ⟨⟨0, by omega⟩, mem_univ _⟩ fun m _ => hno m
     have hrhs : (∑ _m : Fin k, (p : ℝ) ^ 2 * α ^ k / (2 * (k : ℝ))) =
         (1 / 2 : ℝ) * ((p : ℝ) ^ 2 * α ^ k) := by
       simp [Fintype.card_fin]
@@ -506,21 +466,14 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
   let c' : Fin (s + 1) → ZMod p := fun i => ((e (σ i)).val : ZMod p)
   have hc'_inj : Function.Injective c' := by
     intro i j hij
-    have hi : (e (σ i)).val < p := lt_of_lt_of_le (e (σ i)).isLt hkp
-    have hj : (e (σ j)).val < p := lt_of_lt_of_le (e (σ j)).isLt hkp
     have hval := congrArg ZMod.val hij
-    rw [ZMod.val_natCast_of_lt hi, ZMod.val_natCast_of_lt hj] at hval
+    rw [ZMod.val_natCast_of_lt ((e (σ i)).isLt.trans_le hkp), ZMod.val_natCast_of_lt ((e (σ j)).isLt.trans_le hkp)] at hval
     exact σ.injective (e.injective (Fin.ext hval))
   let f' : Fin (s + 1) → ZMod p → ℝ := fun i y => g m (e (σ i)) y
   have hf'_bdd : ∀ i : Fin s, ∀ y : ZMod p, |f' i.castSucc y| ≤ 1 := by
     intro i y
-    have hne : e (σ i.castSucc) ≠ m := by
-      intro heq
-      have h1 : σ i.castSucc = e.symm m := by rw [← heq, Equiv.symm_apply_apply]
-      have h2 : i.castSucc = Fin.last s := by
-        apply σ.injective
-        rw [h1, Equiv.swap_apply_right]
-      exact (Fin.castSucc_lt_last i).ne h2
+    have hne : e (σ i.castSucc) ≠ m := fun heq => (Fin.castSucc_lt_last i).ne
+      (σ.injective ((e.eq_symm_apply.2 heq).trans (Equiv.swap_apply_right _ _).symm))
     dsimp [f', g]
     by_cases hlt : e (σ i.castSucc) < m
     · rw [if_pos hlt, abs_of_nonneg hα0]; exact hα1
@@ -535,9 +488,7 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     rw [heq, if_neg (lt_irrefl _), if_pos rfl]
   have qg : (∑ x : ZMod p, ∑ d : ZMod p, ∏ i : Fin (s + 1), f' i (x + c' i * d)) =
       ∑ x : ZMod p, ∑ d : ZMod p, ∏ i : Fin k, g m i (x + (i.val : ZMod p) * d) := by
-    apply sum_congr rfl; intro x _
-    apply sum_congr rfl; intro d _
-    exact Fintype.prod_equiv (σ.trans e) _ _ (fun _ => rfl)
+    exact sum_congr rfl fun x _ => sum_congr rfl fun d _ => Fintype.prod_equiv (σ.trans e) _ _ fun _ => rfl
   have qn := hvn s p (by omega) c' hc'_inj f' hf'_bdd
   rw [hf'_last, qg] at qn
   have heven : Even (2 ^ s) := by
@@ -554,10 +505,8 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     rw [heven.pow_abs] at h1
     exact h1.trans qn
   have qt : (2 ^ (s + 1) - s - 1) + k = 2 * 2 ^ s := by
-    have hle : s + 1 ≤ 2 ^ (s + 1) := by
-      have := Nat.lt_two_pow_self (n := s + 1)
-      omega
-    have hpow2 : 2 ^ (s + 1) = 2 * 2 ^ s := by rw [pow_succ, mul_comm]
+    have := Nat.lt_two_pow_self (n := s + 1)
+    rw [pow_succ] at *
     omega
   have qx : ((p : ℝ) ^ 2 * α ^ k / (2 * (k : ℝ))) ^ (2 ^ s) =
       (p : ℝ) ^ (2 ^ (s + 1) - s - 1) *
@@ -596,13 +545,10 @@ set_option maxHeartbeats 1500000 in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1_H1_R3_H2_R2_H2_R1_H2_R1.H1 := by
   classical
   intro p hp E hno α f hd
-  have qy : E ≠ univ := by
-    rintro rfl
-    exact hno ⟨0, 1, one_ne_zero, by simp⟩
   have qc : E.card < p := by
     by_contra! he
-    apply qy
-    exact eq_of_subset_of_card_le (subset_univ E) (by simpa [ZMod.card] using he)
+    obtain rfl := eq_of_subset_of_card_le (subset_univ E) (by simpa [ZMod.card] using he)
+    exact hno ⟨0, 1, one_ne_zero, by simp⟩
   have hkp := en p E.card (Fact.out : p.Prime).two_le qc hd
   have qi (a d : ZMod p) (h : ∀ i : Fin 5, a + (i.val : ZMod p) * d ∈ E) : d = 0 := by
     by_contra hn

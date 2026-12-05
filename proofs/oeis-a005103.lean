@@ -5,29 +5,6 @@ namespace OMA.P_oeis_a005103
 
 open OMA.S_oeis_a005103
 
-private lemma coeff_X_pow_mul_eq (m k : ℕ) (F : PowerSeries ℤ) :
-    PowerSeries.coeff k (PowerSeries.X ^ m * F) =
-      if m ≤ k then PowerSeries.coeff (k - m) F else 0 := by
-  rw [PowerSeries.coeff_mul]
-  by_cases hmk : m ≤ k
-  · rw [if_pos hmk]
-    rw [Finset.sum_eq_single (m, k - m)]
-    · rw [PowerSeries.coeff_X_pow, if_pos rfl, one_mul]
-    · rintro ⟨a, b⟩ hab hne
-      rw [Finset.mem_antidiagonal] at hab
-      have ham : a ≠ m := fun h => hne (Prod.ext h (by omega))
-      dsimp only
-      rw [PowerSeries.coeff_X_pow, if_neg ham, zero_mul]
-    · intro hnot
-      exact absurd (Finset.mem_antidiagonal.mpr (by omega)) hnot
-  · rw [if_neg hmk]
-    apply Finset.sum_eq_zero
-    rintro ⟨a, b⟩ hab
-    rw [Finset.mem_antidiagonal] at hab
-    have ham : a ≠ m := by omega
-    dsimp only
-    rw [PowerSeries.coeff_X_pow, if_neg ham, zero_mul]
-
 private lemma coeff_den_mul (F : PowerSeries ℤ) (k : ℕ) :
     PowerSeries.coeff k (((1 : PowerSeries ℤ) - 2 * PowerSeries.X + 2 * PowerSeries.X ^ 3) * F) =
       PowerSeries.coeff k F
@@ -39,7 +16,7 @@ private lemma coeff_den_mul (F : PowerSeries ℤ) (k : ℕ) :
     simp only [map_ofNat, pow_one]
     ring
   rw [h1, map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_X_pow_mul_eq 1 k F, coeff_X_pow_mul_eq 3 k F]
+      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
   split_ifs <;> ring
 
 private lemma coeff_rhs (k : ℕ) :

@@ -329,661 +329,276 @@ private theorem count_step (start k : ℕ) :
     · have H : fastPrime (start+k)=false := by cases hh : fastPrime (start+k) <;> simp_all [fastPrime_iff]
       simp [countFrom,H,h,Nat.add_assoc]
 
+/-- One counting block: `π' b` from `π' a` and a kernel count of the primes in `[a, b)`. -/
+private theorem rk {a v : ℕ} (b w : ℕ) (h : a.primeCounting' = v) (hab : a ≤ b := by norm_num)
+    (hc : countFrom a (b - a) = w - v := by decide +kernel) (hw : v ≤ w := by norm_num) :
+    b.primeCounting' = w := by
+  have := count_step a (b - a)
+  rw [Nat.add_sub_cancel' hab, h, hc] at this
+  omega
+
 set_option maxRecDepth 8000 in
-private theorem rank19 : Nat.primeCounting' 19 = 7 := by
-  have hc : countFrom 0 19 = 7 := by decide +kernel
-  have h := count_step 0 19
-  simpa [hc,Nat.primeCounting',Nat.count_zero] using h
-set_option maxRecDepth 8000 in
-private theorem rank147 : Nat.primeCounting' 147 = 34 := by
-  have hc : countFrom 19 128 = 27 := by decide +kernel
-  have h := count_step 19 128
-  rw [rank19,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank275 : Nat.primeCounting' 275 = 58 := by
-  have hc : countFrom 147 128 = 24 := by decide +kernel
-  have h := count_step 147 128
-  rw [rank147,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank403 : Nat.primeCounting' 403 = 79 := by
-  have hc : countFrom 275 128 = 21 := by decide +kernel
-  have h := count_step 275 128
-  rw [rank275,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank531 : Nat.primeCounting' 531 = 99 := by
-  have hc : countFrom 403 128 = 20 := by decide +kernel
-  have h := count_step 403 128
-  rw [rank403,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank659 : Nat.primeCounting' 659 = 119 := by
-  have hc : countFrom 531 128 = 20 := by decide +kernel
-  have h := count_step 531 128
-  rw [rank531,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank787 : Nat.primeCounting' 787 = 137 := by
-  have hc : countFrom 659 128 = 18 := by decide +kernel
-  have h := count_step 659 128
-  rw [rank659,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank915 : Nat.primeCounting' 915 = 156 := by
-  have hc : countFrom 787 128 = 19 := by decide +kernel
-  have h := count_step 787 128
-  rw [rank787,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1043 : Nat.primeCounting' 1043 = 175 := by
-  have hc : countFrom 915 128 = 19 := by decide +kernel
-  have h := count_step 915 128
-  rw [rank915,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1171 : Nat.primeCounting' 1171 = 192 := by
-  have hc : countFrom 1043 128 = 17 := by decide +kernel
-  have h := count_step 1043 128
-  rw [rank1043,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1299 : Nat.primeCounting' 1299 = 211 := by
-  have hc : countFrom 1171 128 = 19 := by decide +kernel
-  have h := count_step 1171 128
-  rw [rank1171,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1427 : Nat.primeCounting' 1427 = 224 := by
-  have hc : countFrom 1299 128 = 13 := by decide +kernel
-  have h := count_step 1299 128
-  rw [rank1299,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1555 : Nat.primeCounting' 1555 = 245 := by
-  have hc : countFrom 1427 128 = 21 := by decide +kernel
-  have h := count_step 1427 128
-  rw [rank1427,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1683 : Nat.primeCounting' 1683 = 263 := by
-  have hc : countFrom 1555 128 = 18 := by decide +kernel
-  have h := count_step 1555 128
-  rw [rank1555,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1811 : Nat.primeCounting' 1811 = 279 := by
-  have hc : countFrom 1683 128 = 16 := by decide +kernel
-  have h := count_step 1683 128
-  rw [rank1683,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank1939 : Nat.primeCounting' 1939 = 295 := by
-  have hc : countFrom 1811 128 = 16 := by decide +kernel
-  have h := count_step 1811 128
-  rw [rank1811,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2067 : Nat.primeCounting' 2067 = 311 := by
-  have hc : countFrom 1939 128 = 16 := by decide +kernel
-  have h := count_step 1939 128
-  rw [rank1939,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2195 : Nat.primeCounting' 2195 = 327 := by
-  have hc : countFrom 2067 128 = 16 := by decide +kernel
-  have h := count_step 2067 128
-  rw [rank2067,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2323 : Nat.primeCounting' 2323 = 344 := by
-  have hc : countFrom 2195 128 = 17 := by decide +kernel
-  have h := count_step 2195 128
-  rw [rank2195,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2451 : Nat.primeCounting' 2451 = 363 := by
-  have hc : countFrom 2323 128 = 19 := by decide +kernel
-  have h := count_step 2323 128
-  rw [rank2323,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2579 : Nat.primeCounting' 2579 = 375 := by
-  have hc : countFrom 2451 128 = 12 := by decide +kernel
-  have h := count_step 2451 128
-  rw [rank2451,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2707 : Nat.primeCounting' 2707 = 393 := by
-  have hc : countFrom 2579 128 = 18 := by decide +kernel
-  have h := count_step 2579 128
-  rw [rank2579,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2835 : Nat.primeCounting' 2835 = 411 := by
-  have hc : countFrom 2707 128 = 18 := by decide +kernel
-  have h := count_step 2707 128
-  rw [rank2707,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank2963 : Nat.primeCounting' 2963 = 426 := by
-  have hc : countFrom 2835 128 = 15 := by decide +kernel
-  have h := count_step 2835 128
-  rw [rank2835,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3091 : Nat.primeCounting' 3091 = 442 := by
-  have hc : countFrom 2963 128 = 16 := by decide +kernel
-  have h := count_step 2963 128
-  rw [rank2963,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3219 : Nat.primeCounting' 3219 = 455 := by
-  have hc : countFrom 3091 128 = 13 := by decide +kernel
-  have h := count_step 3091 128
-  rw [rank3091,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3347 : Nat.primeCounting' 3347 = 471 := by
-  have hc : countFrom 3219 128 = 16 := by decide +kernel
-  have h := count_step 3219 128
-  rw [rank3219,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3475 : Nat.primeCounting' 3475 = 487 := by
-  have hc : countFrom 3347 128 = 16 := by decide +kernel
-  have h := count_step 3347 128
-  rw [rank3347,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3603 : Nat.primeCounting' 3603 = 503 := by
-  have hc : countFrom 3475 128 = 16 := by decide +kernel
-  have h := count_step 3475 128
-  rw [rank3475,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3731 : Nat.primeCounting' 3731 = 520 := by
-  have hc : countFrom 3603 128 = 17 := by decide +kernel
-  have h := count_step 3603 128
-  rw [rank3603,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3859 : Nat.primeCounting' 3859 = 535 := by
-  have hc : countFrom 3731 128 = 15 := by decide +kernel
-  have h := count_step 3731 128
-  rw [rank3731,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank3987 : Nat.primeCounting' 3987 = 549 := by
-  have hc : countFrom 3859 128 = 14 := by decide +kernel
-  have h := count_step 3859 128
-  rw [rank3859,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4115 : Nat.primeCounting' 4115 = 566 := by
-  have hc : countFrom 3987 128 = 17 := by decide +kernel
-  have h := count_step 3987 128
-  rw [rank3987,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4243 : Nat.primeCounting' 4243 = 581 := by
-  have hc : countFrom 4115 128 = 15 := by decide +kernel
-  have h := count_step 4115 128
-  rw [rank4115,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4371 : Nat.primeCounting' 4371 = 596 := by
-  have hc : countFrom 4243 128 = 15 := by decide +kernel
-  have h := count_step 4243 128
-  rw [rank4243,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4499 : Nat.primeCounting' 4499 = 610 := by
-  have hc : countFrom 4371 128 = 14 := by decide +kernel
-  have h := count_step 4371 128
-  rw [rank4371,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4627 : Nat.primeCounting' 4627 = 624 := by
-  have hc : countFrom 4499 128 = 14 := by decide +kernel
-  have h := count_step 4499 128
-  rw [rank4499,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4755 : Nat.primeCounting' 4755 = 640 := by
-  have hc : countFrom 4627 128 = 16 := by decide +kernel
-  have h := count_step 4627 128
-  rw [rank4627,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank4883 : Nat.primeCounting' 4883 = 653 := by
-  have hc : countFrom 4755 128 = 13 := by decide +kernel
-  have h := count_step 4755 128
-  rw [rank4755,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5011 : Nat.primeCounting' 5011 = 671 := by
-  have hc : countFrom 4883 128 = 18 := by decide +kernel
-  have h := count_step 4883 128
-  rw [rank4883,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5139 : Nat.primeCounting' 5139 = 685 := by
-  have hc : countFrom 5011 128 = 14 := by decide +kernel
-  have h := count_step 5011 128
-  rw [rank5011,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5267 : Nat.primeCounting' 5267 = 698 := by
-  have hc : countFrom 5139 128 = 13 := by decide +kernel
-  have h := count_step 5139 128
-  rw [rank5139,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5395 : Nat.primeCounting' 5395 = 711 := by
-  have hc : countFrom 5267 128 = 13 := by decide +kernel
-  have h := count_step 5267 128
-  rw [rank5267,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5523 : Nat.primeCounting' 5523 = 730 := by
-  have hc : countFrom 5395 128 = 19 := by decide +kernel
-  have h := count_step 5395 128
-  rw [rank5395,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5651 : Nat.primeCounting' 5651 = 742 := by
-  have hc : countFrom 5523 128 = 12 := by decide +kernel
-  have h := count_step 5523 128
-  rw [rank5523,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5779 : Nat.primeCounting' 5779 = 757 := by
-  have hc : countFrom 5651 128 = 15 := by decide +kernel
-  have h := count_step 5651 128
-  rw [rank5651,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank5907 : Nat.primeCounting' 5907 = 777 := by
-  have hc : countFrom 5779 128 = 20 := by decide +kernel
-  have h := count_step 5779 128
-  rw [rank5779,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6035 : Nat.primeCounting' 6035 = 786 := by
-  have hc : countFrom 5907 128 = 9 := by decide +kernel
-  have h := count_step 5907 128
-  rw [rank5907,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6163 : Nat.primeCounting' 6163 = 802 := by
-  have hc : countFrom 6035 128 = 16 := by decide +kernel
-  have h := count_step 6035 128
-  rw [rank6035,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6291 : Nat.primeCounting' 6291 = 818 := by
-  have hc : countFrom 6163 128 = 16 := by decide +kernel
-  have h := count_step 6163 128
-  rw [rank6163,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6419 : Nat.primeCounting' 6419 = 834 := by
-  have hc : countFrom 6291 128 = 16 := by decide +kernel
-  have h := count_step 6291 128
-  rw [rank6291,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6547 : Nat.primeCounting' 6547 = 844 := by
-  have hc : countFrom 6419 128 = 10 := by decide +kernel
-  have h := count_step 6419 128
-  rw [rank6419,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6675 : Nat.primeCounting' 6675 = 860 := by
-  have hc : countFrom 6547 128 = 16 := by decide +kernel
-  have h := count_step 6547 128
-  rw [rank6547,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6803 : Nat.primeCounting' 6803 = 875 := by
-  have hc : countFrom 6675 128 = 15 := by decide +kernel
-  have h := count_step 6675 128
-  rw [rank6675,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank6931 : Nat.primeCounting' 6931 = 890 := by
-  have hc : countFrom 6803 128 = 15 := by decide +kernel
-  have h := count_step 6803 128
-  rw [rank6803,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7000 : Nat.primeCounting' 7000 = 900 := by
-  have hc : countFrom 6931 69 = 10 := by decide +kernel
-  have h := count_step 6931 69
-  rw [rank6931,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7256 : Nat.primeCounting' 7256 = 928 := by
-  have hc : countFrom 7000 256 = 28 := by decide +kernel
-  have h := count_step 7000 256
-  rw [rank7000,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7389 : Nat.primeCounting' 7389 = 938 := by
-  have hc : countFrom 7256 133 = 10 := by decide +kernel
-  have h := count_step 7256 133
-  rw [rank7256,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7645 : Nat.primeCounting' 7645 = 970 := by
-  have hc : countFrom 7389 256 = 32 := by decide +kernel
-  have h := count_step 7389 256
-  rw [rank7389,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7901 : Nat.primeCounting' 7901 = 997 := by
-  have hc : countFrom 7645 256 = 27 := by decide +kernel
-  have h := count_step 7645 256
-  rw [rank7645,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank7908 : Nat.primeCounting' 7908 = 999 := by
-  have hc : countFrom 7901 7 = 2 := by decide +kernel
-  have h := count_step 7901 7
-  rw [rank7901,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank8164 : Nat.primeCounting' 8164 = 1024 := by
-  have hc : countFrom 7908 256 = 25 := by decide +kernel
-  have h := count_step 7908 256
-  rw [rank7908,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank8420 : Nat.primeCounting' 8420 = 1052 := by
-  have hc : countFrom 8164 256 = 28 := by decide +kernel
-  have h := count_step 8164 256
-  rw [rank8164,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank8676 : Nat.primeCounting' 8676 = 1079 := by
-  have hc : countFrom 8420 256 = 27 := by decide +kernel
-  have h := count_step 8420 256
-  rw [rank8420,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank8932 : Nat.primeCounting' 8932 = 1110 := by
-  have hc : countFrom 8676 256 = 31 := by decide +kernel
-  have h := count_step 8676 256
-  rw [rank8676,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank9188 : Nat.primeCounting' 9188 = 1139 := by
-  have hc : countFrom 8932 256 = 29 := by decide +kernel
-  have h := count_step 8932 256
-  rw [rank8932,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank9210 : Nat.primeCounting' 9210 = 1142 := by
-  have hc : countFrom 9188 22 = 3 := by decide +kernel
-  have h := count_step 9188 22
-  rw [rank9188,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank9466 : Nat.primeCounting' 9466 = 1172 := by
-  have hc : countFrom 9210 256 = 30 := by decide +kernel
-  have h := count_step 9210 256
-  rw [rank9210,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank9722 : Nat.primeCounting' 9722 = 1199 := by
-  have hc : countFrom 9466 256 = 27 := by decide +kernel
-  have h := count_step 9466 256
-  rw [rank9466,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank9978 : Nat.primeCounting' 9978 = 1229 := by
-  have hc : countFrom 9722 256 = 30 := by decide +kernel
-  have h := count_step 9722 256
-  rw [rank9722,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10000 : Nat.primeCounting' 10000 = 1229 := by
-  have hc : countFrom 9978 22 = 0 := by decide +kernel
-  have h := count_step 9978 22
-  rw [rank9978,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10100 : Nat.primeCounting' 10100 = 1240 := by
-  have hc : countFrom 10000 100 = 11 := by decide +kernel
-  have h := count_step 10000 100
-  rw [rank10000,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10302 : Nat.primeCounting' 10302 = 1263 := by
-  have hc : countFrom 10100 202 = 23 := by decide +kernel
-  have h := count_step 10100 202
-  rw [rank10100,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10558 : Nat.primeCounting' 10558 = 1288 := by
-  have hc : countFrom 10302 256 = 25 := by decide +kernel
-  have h := count_step 10302 256
-  rw [rank10302,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10608 : Nat.primeCounting' 10608 = 1294 := by
-  have hc : countFrom 10558 50 = 6 := by decide +kernel
-  have h := count_step 10558 50
-  rw [rank10558,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10864 : Nat.primeCounting' 10864 = 1321 := by
-  have hc : countFrom 10608 256 = 27 := by decide +kernel
-  have h := count_step 10608 256
-  rw [rank10608,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank10916 : Nat.primeCounting' 10916 = 1327 := by
-  have hc : countFrom 10864 52 = 6 := by decide +kernel
-  have h := count_step 10864 52
-  rw [rank10864,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank11172 : Nat.primeCounting' 11172 = 1353 := by
-  have hc : countFrom 10916 256 = 26 := by decide +kernel
-  have h := count_step 10916 256
-  rw [rank10916,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank11428 : Nat.primeCounting' 11428 = 1378 := by
-  have hc : countFrom 11172 256 = 25 := by decide +kernel
-  have h := count_step 11172 256
-  rw [rank11172,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank11442 : Nat.primeCounting' 11442 = 1379 := by
-  have hc : countFrom 11428 14 = 1 := by decide +kernel
-  have h := count_step 11428 14
-  rw [rank11428,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank11698 : Nat.primeCounting' 11698 = 1403 := by
-  have hc : countFrom 11442 256 = 24 := by decide +kernel
-  have h := count_step 11442 256
-  rw [rank11442,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank11954 : Nat.primeCounting' 11954 = 1433 := by
-  have hc : countFrom 11698 256 = 30 := by decide +kernel
-  have h := count_step 11698 256
-  rw [rank11698,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank12086 : Nat.primeCounting' 12086 = 1446 := by
-  have hc : countFrom 11954 132 = 13 := by decide +kernel
-  have h := count_step 11954 132
-  rw [rank11954,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank12342 : Nat.primeCounting' 12342 = 1473 := by
-  have hc : countFrom 12086 256 = 27 := by decide +kernel
-  have h := count_step 12086 256
-  rw [rank12086,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank12598 : Nat.primeCounting' 12598 = 1504 := by
-  have hc : countFrom 12342 256 = 31 := by decide +kernel
-  have h := count_step 12342 256
-  rw [rank12342,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank12854 : Nat.primeCounting' 12854 = 1532 := by
-  have hc : countFrom 12598 256 = 28 := by decide +kernel
-  have h := count_step 12598 256
-  rw [rank12598,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank13110 : Nat.primeCounting' 13110 = 1560 := by
-  have hc : countFrom 12854 256 = 28 := by decide +kernel
-  have h := count_step 12854 256
-  rw [rank12854,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank13366 : Nat.primeCounting' 13366 = 1585 := by
-  have hc : countFrom 13110 256 = 25 := by decide +kernel
-  have h := count_step 13110 256
-  rw [rank13110,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank13622 : Nat.primeCounting' 13622 = 1610 := by
-  have hc : countFrom 13366 256 = 25 := by decide +kernel
-  have h := count_step 13366 256
-  rw [rank13366,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank13682 : Nat.primeCounting' 13682 = 1616 := by
-  have hc : countFrom 13622 60 = 6 := by decide +kernel
-  have h := count_step 13622 60
-  rw [rank13622,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank13938 : Nat.primeCounting' 13938 = 1648 := by
-  have hc : countFrom 13682 256 = 32 := by decide +kernel
-  have h := count_step 13682 256
-  rw [rank13682,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank14194 : Nat.primeCounting' 14194 = 1669 := by
-  have hc : countFrom 13938 256 = 21 := by decide +kernel
-  have h := count_step 13938 256
-  rw [rank13938,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank14450 : Nat.primeCounting' 14450 = 1695 := by
-  have hc : countFrom 14194 256 = 26 := by decide +kernel
-  have h := count_step 14194 256
-  rw [rank14194,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank14706 : Nat.primeCounting' 14706 = 1720 := by
-  have hc : countFrom 14450 256 = 25 := by decide +kernel
-  have h := count_step 14450 256
-  rw [rank14450,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank14962 : Nat.primeCounting' 14962 = 1752 := by
-  have hc : countFrom 14706 256 = 32 := by decide +kernel
-  have h := count_step 14706 256
-  rw [rank14706,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank15218 : Nat.primeCounting' 15218 = 1776 := by
-  have hc : countFrom 14962 256 = 24 := by decide +kernel
-  have h := count_step 14962 256
-  rw [rank14962,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank15474 : Nat.primeCounting' 15474 = 1808 := by
-  have hc : countFrom 15218 256 = 32 := by decide +kernel
-  have h := count_step 15218 256
-  rw [rank15218,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank15730 : Nat.primeCounting' 15730 = 1832 := by
-  have hc : countFrom 15474 256 = 24 := by decide +kernel
-  have h := count_step 15474 256
-  rw [rank15474,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank15986 : Nat.primeCounting' 15986 = 1861 := by
-  have hc : countFrom 15730 256 = 29 := by decide +kernel
-  have h := count_step 15730 256
-  rw [rank15730,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank16242 : Nat.primeCounting' 16242 = 1887 := by
-  have hc : countFrom 15986 256 = 26 := by decide +kernel
-  have h := count_step 15986 256
-  rw [rank15986,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank16498 : Nat.primeCounting' 16498 = 1912 := by
-  have hc : countFrom 16242 256 = 25 := by decide +kernel
-  have h := count_step 16242 256
-  rw [rank16242,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank16618 : Nat.primeCounting' 16618 = 1921 := by
-  have hc : countFrom 16498 120 = 9 := by decide +kernel
-  have h := count_step 16498 120
-  rw [rank16498,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank16874 : Nat.primeCounting' 16874 = 1945 := by
-  have hc : countFrom 16618 256 = 24 := by decide +kernel
-  have h := count_step 16618 256
-  rw [rank16618,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank17130 : Nat.primeCounting' 17130 = 1974 := by
-  have hc : countFrom 16874 256 = 29 := by decide +kernel
-  have h := count_step 16874 256
-  rw [rank16874,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank17386 : Nat.primeCounting' 17386 = 1998 := by
-  have hc : countFrom 17130 256 = 24 := by decide +kernel
-  have h := count_step 17130 256
-  rw [rank17130,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank17642 : Nat.primeCounting' 17642 = 2027 := by
-  have hc : countFrom 17386 256 = 29 := by decide +kernel
-  have h := count_step 17386 256
-  rw [rank17386,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank17898 : Nat.primeCounting' 17898 = 2050 := by
-  have hc : countFrom 17642 256 = 23 := by decide +kernel
-  have h := count_step 17642 256
-  rw [rank17642,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank18154 : Nat.primeCounting' 18154 = 2081 := by
-  have hc : countFrom 17898 256 = 31 := by decide +kernel
-  have h := count_step 17898 256
-  rw [rank17898,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank18410 : Nat.primeCounting' 18410 = 2108 := by
-  have hc : countFrom 18154 256 = 27 := by decide +kernel
-  have h := count_step 18154 256
-  rw [rank18154,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank18666 : Nat.primeCounting' 18666 = 2131 := by
-  have hc : countFrom 18410 256 = 23 := by decide +kernel
-  have h := count_step 18410 256
-  rw [rank18410,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank18922 : Nat.primeCounting' 18922 = 2154 := by
-  have hc : countFrom 18666 256 = 23 := by decide +kernel
-  have h := count_step 18666 256
-  rw [rank18666,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank19178 : Nat.primeCounting' 19178 = 2174 := by
-  have hc : countFrom 18922 256 = 20 := by decide +kernel
-  have h := count_step 18922 256
-  rw [rank18922,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank19434 : Nat.primeCounting' 19434 = 2203 := by
-  have hc : countFrom 19178 256 = 29 := by decide +kernel
-  have h := count_step 19178 256
-  rw [rank19178,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank19690 : Nat.primeCounting' 19690 = 2228 := by
-  have hc : countFrom 19434 256 = 25 := by decide +kernel
-  have h := count_step 19434 256
-  rw [rank19434,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank19946 : Nat.primeCounting' 19946 = 2254 := by
-  have hc : countFrom 19690 256 = 26 := by decide +kernel
-  have h := count_step 19690 256
-  rw [rank19690,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank20202 : Nat.primeCounting' 20202 = 2285 := by
-  have hc : countFrom 19946 256 = 31 := by decide +kernel
-  have h := count_step 19946 256
-  rw [rank19946,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank20458 : Nat.primeCounting' 20458 = 2310 := by
-  have hc : countFrom 20202 256 = 25 := by decide +kernel
-  have h := count_step 20202 256
-  rw [rank20202,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank20714 : Nat.primeCounting' 20714 = 2331 := by
-  have hc : countFrom 20458 256 = 21 := by decide +kernel
-  have h := count_step 20458 256
-  rw [rank20458,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank20970 : Nat.primeCounting' 20970 = 2358 := by
-  have hc : countFrom 20714 256 = 27 := by decide +kernel
-  have h := count_step 20714 256
-  rw [rank20714,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank21226 : Nat.primeCounting' 21226 = 2386 := by
-  have hc : countFrom 20970 256 = 28 := by decide +kernel
-  have h := count_step 20970 256
-  rw [rank20970,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank21482 : Nat.primeCounting' 21482 = 2408 := by
-  have hc : countFrom 21226 256 = 22 := by decide +kernel
-  have h := count_step 21226 256
-  rw [rank21226,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank21738 : Nat.primeCounting' 21738 = 2438 := by
-  have hc : countFrom 21482 256 = 30 := by decide +kernel
-  have h := count_step 21482 256
-  rw [rank21482,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank21994 : Nat.primeCounting' 21994 = 2463 := by
-  have hc : countFrom 21738 256 = 25 := by decide +kernel
-  have h := count_step 21738 256
-  rw [rank21738,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank22250 : Nat.primeCounting' 22250 = 2491 := by
-  have hc : countFrom 21994 256 = 28 := by decide +kernel
-  have h := count_step 21994 256
-  rw [rank21994,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank22506 : Nat.primeCounting' 22506 = 2516 := by
-  have hc : countFrom 22250 256 = 25 := by decide +kernel
-  have h := count_step 22250 256
-  rw [rank22250,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank22762 : Nat.primeCounting' 22762 = 2543 := by
-  have hc : countFrom 22506 256 = 27 := by decide +kernel
-  have h := count_step 22506 256
-  rw [rank22506,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank23018 : Nat.primeCounting' 23018 = 2567 := by
-  have hc : countFrom 22762 256 = 24 := by decide +kernel
-  have h := count_step 22762 256
-  rw [rank22762,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank23274 : Nat.primeCounting' 23274 = 2594 := by
-  have hc : countFrom 23018 256 = 27 := by decide +kernel
-  have h := count_step 23018 256
-  rw [rank23018,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank23530 : Nat.primeCounting' 23530 = 2614 := by
-  have hc : countFrom 23274 256 = 20 := by decide +kernel
-  have h := count_step 23274 256
-  rw [rank23274,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank23786 : Nat.primeCounting' 23786 = 2645 := by
-  have hc : countFrom 23530 256 = 31 := by decide +kernel
-  have h := count_step 23530 256
-  rw [rank23530,hc] at h; exact h
-set_option maxRecDepth 8000 in
-private theorem rank23852 : Nat.primeCounting' 23852 = 2652 := by
-  have hc : countFrom 23786 66 = 7 := by decide +kernel
-  have h := count_step 23786 66
-  rw [rank23786,hc] at h; exact h
+private theorem rank19 : Nat.primeCounting' 19 = 7 := rk (a := 0) (v := 0) _ _ rfl
+set_option maxRecDepth 8000 in
+private theorem rank147 : Nat.primeCounting' 147 = 34 := rk _ _ rank19
+set_option maxRecDepth 8000 in
+private theorem rank275 : Nat.primeCounting' 275 = 58 := rk _ _ rank147
+set_option maxRecDepth 8000 in
+private theorem rank403 : Nat.primeCounting' 403 = 79 := rk _ _ rank275
+set_option maxRecDepth 8000 in
+private theorem rank531 : Nat.primeCounting' 531 = 99 := rk _ _ rank403
+set_option maxRecDepth 8000 in
+private theorem rank659 : Nat.primeCounting' 659 = 119 := rk _ _ rank531
+set_option maxRecDepth 8000 in
+private theorem rank787 : Nat.primeCounting' 787 = 137 := rk _ _ rank659
+set_option maxRecDepth 8000 in
+private theorem rank915 : Nat.primeCounting' 915 = 156 := rk _ _ rank787
+set_option maxRecDepth 8000 in
+private theorem rank1043 : Nat.primeCounting' 1043 = 175 := rk _ _ rank915
+set_option maxRecDepth 8000 in
+private theorem rank1171 : Nat.primeCounting' 1171 = 192 := rk _ _ rank1043
+set_option maxRecDepth 8000 in
+private theorem rank1299 : Nat.primeCounting' 1299 = 211 := rk _ _ rank1171
+set_option maxRecDepth 8000 in
+private theorem rank1427 : Nat.primeCounting' 1427 = 224 := rk _ _ rank1299
+set_option maxRecDepth 8000 in
+private theorem rank1555 : Nat.primeCounting' 1555 = 245 := rk _ _ rank1427
+set_option maxRecDepth 8000 in
+private theorem rank1683 : Nat.primeCounting' 1683 = 263 := rk _ _ rank1555
+set_option maxRecDepth 8000 in
+private theorem rank1811 : Nat.primeCounting' 1811 = 279 := rk _ _ rank1683
+set_option maxRecDepth 8000 in
+private theorem rank1939 : Nat.primeCounting' 1939 = 295 := rk _ _ rank1811
+set_option maxRecDepth 8000 in
+private theorem rank2067 : Nat.primeCounting' 2067 = 311 := rk _ _ rank1939
+set_option maxRecDepth 8000 in
+private theorem rank2195 : Nat.primeCounting' 2195 = 327 := rk _ _ rank2067
+set_option maxRecDepth 8000 in
+private theorem rank2323 : Nat.primeCounting' 2323 = 344 := rk _ _ rank2195
+set_option maxRecDepth 8000 in
+private theorem rank2451 : Nat.primeCounting' 2451 = 363 := rk _ _ rank2323
+set_option maxRecDepth 8000 in
+private theorem rank2579 : Nat.primeCounting' 2579 = 375 := rk _ _ rank2451
+set_option maxRecDepth 8000 in
+private theorem rank2707 : Nat.primeCounting' 2707 = 393 := rk _ _ rank2579
+set_option maxRecDepth 8000 in
+private theorem rank2835 : Nat.primeCounting' 2835 = 411 := rk _ _ rank2707
+set_option maxRecDepth 8000 in
+private theorem rank2963 : Nat.primeCounting' 2963 = 426 := rk _ _ rank2835
+set_option maxRecDepth 8000 in
+private theorem rank3091 : Nat.primeCounting' 3091 = 442 := rk _ _ rank2963
+set_option maxRecDepth 8000 in
+private theorem rank3219 : Nat.primeCounting' 3219 = 455 := rk _ _ rank3091
+set_option maxRecDepth 8000 in
+private theorem rank3347 : Nat.primeCounting' 3347 = 471 := rk _ _ rank3219
+set_option maxRecDepth 8000 in
+private theorem rank3475 : Nat.primeCounting' 3475 = 487 := rk _ _ rank3347
+set_option maxRecDepth 8000 in
+private theorem rank3603 : Nat.primeCounting' 3603 = 503 := rk _ _ rank3475
+set_option maxRecDepth 8000 in
+private theorem rank3731 : Nat.primeCounting' 3731 = 520 := rk _ _ rank3603
+set_option maxRecDepth 8000 in
+private theorem rank3859 : Nat.primeCounting' 3859 = 535 := rk _ _ rank3731
+set_option maxRecDepth 8000 in
+private theorem rank3987 : Nat.primeCounting' 3987 = 549 := rk _ _ rank3859
+set_option maxRecDepth 8000 in
+private theorem rank4115 : Nat.primeCounting' 4115 = 566 := rk _ _ rank3987
+set_option maxRecDepth 8000 in
+private theorem rank4243 : Nat.primeCounting' 4243 = 581 := rk _ _ rank4115
+set_option maxRecDepth 8000 in
+private theorem rank4371 : Nat.primeCounting' 4371 = 596 := rk _ _ rank4243
+set_option maxRecDepth 8000 in
+private theorem rank4499 : Nat.primeCounting' 4499 = 610 := rk _ _ rank4371
+set_option maxRecDepth 8000 in
+private theorem rank4627 : Nat.primeCounting' 4627 = 624 := rk _ _ rank4499
+set_option maxRecDepth 8000 in
+private theorem rank4755 : Nat.primeCounting' 4755 = 640 := rk _ _ rank4627
+set_option maxRecDepth 8000 in
+private theorem rank4883 : Nat.primeCounting' 4883 = 653 := rk _ _ rank4755
+set_option maxRecDepth 8000 in
+private theorem rank5011 : Nat.primeCounting' 5011 = 671 := rk _ _ rank4883
+set_option maxRecDepth 8000 in
+private theorem rank5139 : Nat.primeCounting' 5139 = 685 := rk _ _ rank5011
+set_option maxRecDepth 8000 in
+private theorem rank5267 : Nat.primeCounting' 5267 = 698 := rk _ _ rank5139
+set_option maxRecDepth 8000 in
+private theorem rank5395 : Nat.primeCounting' 5395 = 711 := rk _ _ rank5267
+set_option maxRecDepth 8000 in
+private theorem rank5523 : Nat.primeCounting' 5523 = 730 := rk _ _ rank5395
+set_option maxRecDepth 8000 in
+private theorem rank5651 : Nat.primeCounting' 5651 = 742 := rk _ _ rank5523
+set_option maxRecDepth 8000 in
+private theorem rank5779 : Nat.primeCounting' 5779 = 757 := rk _ _ rank5651
+set_option maxRecDepth 8000 in
+private theorem rank5907 : Nat.primeCounting' 5907 = 777 := rk _ _ rank5779
+set_option maxRecDepth 8000 in
+private theorem rank6035 : Nat.primeCounting' 6035 = 786 := rk _ _ rank5907
+set_option maxRecDepth 8000 in
+private theorem rank6163 : Nat.primeCounting' 6163 = 802 := rk _ _ rank6035
+set_option maxRecDepth 8000 in
+private theorem rank6291 : Nat.primeCounting' 6291 = 818 := rk _ _ rank6163
+set_option maxRecDepth 8000 in
+private theorem rank6419 : Nat.primeCounting' 6419 = 834 := rk _ _ rank6291
+set_option maxRecDepth 8000 in
+private theorem rank6547 : Nat.primeCounting' 6547 = 844 := rk _ _ rank6419
+set_option maxRecDepth 8000 in
+private theorem rank6675 : Nat.primeCounting' 6675 = 860 := rk _ _ rank6547
+set_option maxRecDepth 8000 in
+private theorem rank6803 : Nat.primeCounting' 6803 = 875 := rk _ _ rank6675
+set_option maxRecDepth 8000 in
+private theorem rank6931 : Nat.primeCounting' 6931 = 890 := rk _ _ rank6803
+set_option maxRecDepth 8000 in
+private theorem rank7000 : Nat.primeCounting' 7000 = 900 := rk _ _ rank6931
+set_option maxRecDepth 8000 in
+private theorem rank7256 : Nat.primeCounting' 7256 = 928 := rk _ _ rank7000
+set_option maxRecDepth 8000 in
+private theorem rank7389 : Nat.primeCounting' 7389 = 938 := rk _ _ rank7256
+set_option maxRecDepth 8000 in
+private theorem rank7645 : Nat.primeCounting' 7645 = 970 := rk _ _ rank7389
+set_option maxRecDepth 8000 in
+private theorem rank7901 : Nat.primeCounting' 7901 = 997 := rk _ _ rank7645
+set_option maxRecDepth 8000 in
+private theorem rank7908 : Nat.primeCounting' 7908 = 999 := rk _ _ rank7901
+set_option maxRecDepth 8000 in
+private theorem rank8164 : Nat.primeCounting' 8164 = 1024 := rk _ _ rank7908
+set_option maxRecDepth 8000 in
+private theorem rank8420 : Nat.primeCounting' 8420 = 1052 := rk _ _ rank8164
+set_option maxRecDepth 8000 in
+private theorem rank8676 : Nat.primeCounting' 8676 = 1079 := rk _ _ rank8420
+set_option maxRecDepth 8000 in
+private theorem rank8932 : Nat.primeCounting' 8932 = 1110 := rk _ _ rank8676
+set_option maxRecDepth 8000 in
+private theorem rank9188 : Nat.primeCounting' 9188 = 1139 := rk _ _ rank8932
+set_option maxRecDepth 8000 in
+private theorem rank9210 : Nat.primeCounting' 9210 = 1142 := rk _ _ rank9188
+set_option maxRecDepth 8000 in
+private theorem rank9466 : Nat.primeCounting' 9466 = 1172 := rk _ _ rank9210
+set_option maxRecDepth 8000 in
+private theorem rank9722 : Nat.primeCounting' 9722 = 1199 := rk _ _ rank9466
+set_option maxRecDepth 8000 in
+private theorem rank9978 : Nat.primeCounting' 9978 = 1229 := rk _ _ rank9722
+set_option maxRecDepth 8000 in
+private theorem rank10000 : Nat.primeCounting' 10000 = 1229 := rk _ _ rank9978
+set_option maxRecDepth 8000 in
+private theorem rank10100 : Nat.primeCounting' 10100 = 1240 := rk _ _ rank10000
+set_option maxRecDepth 8000 in
+private theorem rank10302 : Nat.primeCounting' 10302 = 1263 := rk _ _ rank10100
+set_option maxRecDepth 8000 in
+private theorem rank10558 : Nat.primeCounting' 10558 = 1288 := rk _ _ rank10302
+set_option maxRecDepth 8000 in
+private theorem rank10608 : Nat.primeCounting' 10608 = 1294 := rk _ _ rank10558
+set_option maxRecDepth 8000 in
+private theorem rank10864 : Nat.primeCounting' 10864 = 1321 := rk _ _ rank10608
+set_option maxRecDepth 8000 in
+private theorem rank10916 : Nat.primeCounting' 10916 = 1327 := rk _ _ rank10864
+set_option maxRecDepth 8000 in
+private theorem rank11172 : Nat.primeCounting' 11172 = 1353 := rk _ _ rank10916
+set_option maxRecDepth 8000 in
+private theorem rank11428 : Nat.primeCounting' 11428 = 1378 := rk _ _ rank11172
+set_option maxRecDepth 8000 in
+private theorem rank11442 : Nat.primeCounting' 11442 = 1379 := rk _ _ rank11428
+set_option maxRecDepth 8000 in
+private theorem rank11698 : Nat.primeCounting' 11698 = 1403 := rk _ _ rank11442
+set_option maxRecDepth 8000 in
+private theorem rank11954 : Nat.primeCounting' 11954 = 1433 := rk _ _ rank11698
+set_option maxRecDepth 8000 in
+private theorem rank12086 : Nat.primeCounting' 12086 = 1446 := rk _ _ rank11954
+set_option maxRecDepth 8000 in
+private theorem rank12342 : Nat.primeCounting' 12342 = 1473 := rk _ _ rank12086
+set_option maxRecDepth 8000 in
+private theorem rank12598 : Nat.primeCounting' 12598 = 1504 := rk _ _ rank12342
+set_option maxRecDepth 8000 in
+private theorem rank12854 : Nat.primeCounting' 12854 = 1532 := rk _ _ rank12598
+set_option maxRecDepth 8000 in
+private theorem rank13110 : Nat.primeCounting' 13110 = 1560 := rk _ _ rank12854
+set_option maxRecDepth 8000 in
+private theorem rank13366 : Nat.primeCounting' 13366 = 1585 := rk _ _ rank13110
+set_option maxRecDepth 8000 in
+private theorem rank13622 : Nat.primeCounting' 13622 = 1610 := rk _ _ rank13366
+set_option maxRecDepth 8000 in
+private theorem rank13682 : Nat.primeCounting' 13682 = 1616 := rk _ _ rank13622
+set_option maxRecDepth 8000 in
+private theorem rank13938 : Nat.primeCounting' 13938 = 1648 := rk _ _ rank13682
+set_option maxRecDepth 8000 in
+private theorem rank14194 : Nat.primeCounting' 14194 = 1669 := rk _ _ rank13938
+set_option maxRecDepth 8000 in
+private theorem rank14450 : Nat.primeCounting' 14450 = 1695 := rk _ _ rank14194
+set_option maxRecDepth 8000 in
+private theorem rank14706 : Nat.primeCounting' 14706 = 1720 := rk _ _ rank14450
+set_option maxRecDepth 8000 in
+private theorem rank14962 : Nat.primeCounting' 14962 = 1752 := rk _ _ rank14706
+set_option maxRecDepth 8000 in
+private theorem rank15218 : Nat.primeCounting' 15218 = 1776 := rk _ _ rank14962
+set_option maxRecDepth 8000 in
+private theorem rank15474 : Nat.primeCounting' 15474 = 1808 := rk _ _ rank15218
+set_option maxRecDepth 8000 in
+private theorem rank15730 : Nat.primeCounting' 15730 = 1832 := rk _ _ rank15474
+set_option maxRecDepth 8000 in
+private theorem rank15986 : Nat.primeCounting' 15986 = 1861 := rk _ _ rank15730
+set_option maxRecDepth 8000 in
+private theorem rank16242 : Nat.primeCounting' 16242 = 1887 := rk _ _ rank15986
+set_option maxRecDepth 8000 in
+private theorem rank16498 : Nat.primeCounting' 16498 = 1912 := rk _ _ rank16242
+set_option maxRecDepth 8000 in
+private theorem rank16618 : Nat.primeCounting' 16618 = 1921 := rk _ _ rank16498
+set_option maxRecDepth 8000 in
+private theorem rank16874 : Nat.primeCounting' 16874 = 1945 := rk _ _ rank16618
+set_option maxRecDepth 8000 in
+private theorem rank17130 : Nat.primeCounting' 17130 = 1974 := rk _ _ rank16874
+set_option maxRecDepth 8000 in
+private theorem rank17386 : Nat.primeCounting' 17386 = 1998 := rk _ _ rank17130
+set_option maxRecDepth 8000 in
+private theorem rank17642 : Nat.primeCounting' 17642 = 2027 := rk _ _ rank17386
+set_option maxRecDepth 8000 in
+private theorem rank17898 : Nat.primeCounting' 17898 = 2050 := rk _ _ rank17642
+set_option maxRecDepth 8000 in
+private theorem rank18154 : Nat.primeCounting' 18154 = 2081 := rk _ _ rank17898
+set_option maxRecDepth 8000 in
+private theorem rank18410 : Nat.primeCounting' 18410 = 2108 := rk _ _ rank18154
+set_option maxRecDepth 8000 in
+private theorem rank18666 : Nat.primeCounting' 18666 = 2131 := rk _ _ rank18410
+set_option maxRecDepth 8000 in
+private theorem rank18922 : Nat.primeCounting' 18922 = 2154 := rk _ _ rank18666
+set_option maxRecDepth 8000 in
+private theorem rank19178 : Nat.primeCounting' 19178 = 2174 := rk _ _ rank18922
+set_option maxRecDepth 8000 in
+private theorem rank19434 : Nat.primeCounting' 19434 = 2203 := rk _ _ rank19178
+set_option maxRecDepth 8000 in
+private theorem rank19690 : Nat.primeCounting' 19690 = 2228 := rk _ _ rank19434
+set_option maxRecDepth 8000 in
+private theorem rank19946 : Nat.primeCounting' 19946 = 2254 := rk _ _ rank19690
+set_option maxRecDepth 8000 in
+private theorem rank20202 : Nat.primeCounting' 20202 = 2285 := rk _ _ rank19946
+set_option maxRecDepth 8000 in
+private theorem rank20458 : Nat.primeCounting' 20458 = 2310 := rk _ _ rank20202
+set_option maxRecDepth 8000 in
+private theorem rank20714 : Nat.primeCounting' 20714 = 2331 := rk _ _ rank20458
+set_option maxRecDepth 8000 in
+private theorem rank20970 : Nat.primeCounting' 20970 = 2358 := rk _ _ rank20714
+set_option maxRecDepth 8000 in
+private theorem rank21226 : Nat.primeCounting' 21226 = 2386 := rk _ _ rank20970
+set_option maxRecDepth 8000 in
+private theorem rank21482 : Nat.primeCounting' 21482 = 2408 := rk _ _ rank21226
+set_option maxRecDepth 8000 in
+private theorem rank21738 : Nat.primeCounting' 21738 = 2438 := rk _ _ rank21482
+set_option maxRecDepth 8000 in
+private theorem rank21994 : Nat.primeCounting' 21994 = 2463 := rk _ _ rank21738
+set_option maxRecDepth 8000 in
+private theorem rank22250 : Nat.primeCounting' 22250 = 2491 := rk _ _ rank21994
+set_option maxRecDepth 8000 in
+private theorem rank22506 : Nat.primeCounting' 22506 = 2516 := rk _ _ rank22250
+set_option maxRecDepth 8000 in
+private theorem rank22762 : Nat.primeCounting' 22762 = 2543 := rk _ _ rank22506
+set_option maxRecDepth 8000 in
+private theorem rank23018 : Nat.primeCounting' 23018 = 2567 := rk _ _ rank22762
+set_option maxRecDepth 8000 in
+private theorem rank23274 : Nat.primeCounting' 23274 = 2594 := rk _ _ rank23018
+set_option maxRecDepth 8000 in
+private theorem rank23530 : Nat.primeCounting' 23530 = 2614 := rk _ _ rank23274
+set_option maxRecDepth 8000 in
+private theorem rank23786 : Nat.primeCounting' 23786 = 2645 := rk _ _ rank23530
+set_option maxRecDepth 8000 in
+private theorem rank23852 : Nat.primeCounting' 23852 = 2652 := rk _ _ rank23786
 private def sparse (n : ℕ) (l : List (ℕ × ℕ)) : List ℕ :=
   l.foldl (fun a p => a.set p.1 p.2) (List.replicate n 0)
 

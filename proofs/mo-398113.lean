@@ -45,40 +45,20 @@ theorem OMA.f_coeff (k : ℕ) (hk : k ≤ 91) :
     rw [reverse_X_mul, reverse_mul_of_domain, reverse_mul_of_domain]
   rw [← h1, coeff_reverse, OMA.f_natDegree, revAt_le hk]
 
-theorem OMA.ch : Nat.choose 20 1 = 20 ∧ Nat.choose 20 2 = 190 ∧ Nat.choose 20 3 = 1140 ∧
-    Nat.choose 25 1 = 25 ∧ Nat.choose 25 2 = 300 ∧ Nat.choose 25 3 = 2300 ∧
-    Nat.choose 45 1 = 45 ∧ Nat.choose 45 2 = 990 ∧ Nat.choose 45 3 = 14190 := by
-  decide
-
 theorem OMA.a : OMA.P1.reverse.coeff 0 = 1 ∧ OMA.P1.reverse.coeff 1 = -280 ∧
     OMA.P1.reverse.coeff 2 = 37240 ∧ OMA.P1.reverse.coeff 3 = -3128160 := by
-  obtain ⟨h1, h2, h3, -⟩ := OMA.ch
   unfold OMA.P1
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [OMA.rev_coeff _ _ _ (by norm_num)]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h1]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h2]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h3]; norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [OMA.rev_coeff _ _ _ (by norm_num)] <;> norm_num [Nat.choose]
 
 theorem OMA.b : OMA.P2.reverse.coeff 0 = 1 ∧ OMA.P2.reverse.coeff 1 = 325 ∧
     OMA.P2.reverse.coeff 2 = 50700 ∧ OMA.P2.reverse.coeff 3 = 5053100 := by
-  obtain ⟨-, -, -, h1, h2, h3, -⟩ := OMA.ch
   unfold OMA.P2
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [OMA.rev_coeff _ _ _ (by norm_num)]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h1]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h2]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h3]; norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [OMA.rev_coeff _ _ _ (by norm_num)] <;> norm_num [Nat.choose]
 
 theorem OMA.c : OMA.P3.reverse.coeff 0 = 1 ∧ OMA.P3.reverse.coeff 1 = -45 ∧
     OMA.P3.reverse.coeff 2 = 990 ∧ OMA.P3.reverse.coeff 3 = -14190 := by
-  obtain ⟨-, -, -, -, -, -, h1, h2, h3⟩ := OMA.ch
   unfold OMA.P3
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [OMA.rev_coeff _ _ _ (by norm_num)]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h1]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h2]; norm_num
-  · rw [OMA.rev_coeff _ _ _ (by norm_num), h3]; norm_num
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [OMA.rev_coeff _ _ _ (by norm_num)] <;> norm_num [Nat.choose]
 
 theorem OMA.bc : (OMA.P2.reverse * OMA.P3.reverse).coeff 0 = 1 ∧
     (OMA.P2.reverse * OMA.P3.reverse).coeff 1 = 280 ∧
@@ -107,11 +87,10 @@ theorem OMA.abc : (OMA.P1.reverse * (OMA.P2.reverse * OMA.P3.reverse)).coeff 0 =
 theorem OMA.top : OMA.f.coeff 91 = 1 ∧ OMA.f.coeff 90 = 0 ∧ OMA.f.coeff 89 = -4095 ∧
     OMA.f.coeff 88 = 0 := by
   obtain ⟨c0, c1, c2, c3⟩ := OMA.abc
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have h := OMA.f_coeff 0 (by norm_num); rw [c0] at h; exact h
-  · have h := OMA.f_coeff 1 (by norm_num); rw [c1] at h; exact h
-  · have h := OMA.f_coeff 2 (by norm_num); rw [c2] at h; exact h
-  · have h := OMA.f_coeff 3 (by norm_num); rw [c3] at h; exact h
+  exact ⟨by simpa [c0] using OMA.f_coeff 0 (by norm_num),
+    by simpa [c1] using OMA.f_coeff 1 (by norm_num),
+    by simpa [c2] using OMA.f_coeff 2 (by norm_num),
+    by simpa [c3] using OMA.f_coeff 3 (by norm_num)⟩
 
 theorem OMA.not_coprime (p q : ℚ[X]) (r : ℚ) (hp : p.eval r = 0) (hq : q.eval r = 0) :
     ¬ IsCoprime p q := by
@@ -148,7 +127,7 @@ theorem OMA.E89 : (derivative^[89] OMA.f).eval 1 = 0 := by
     exact_mod_cast OMA.dF
   rw [eval_eq_sum_range' hd]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, coeff_iterate_derivative, zero_add,
-    Nat.reduceAdd, t91, t90, t89, one_pow, mul_one, nsmul_eq_mul, smul_zero, add_zero]
+    Nat.reduceAdd, t91, t90, t89, one_pow, mul_one, nsmul_eq_mul]
   linarith [key]
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_398113.main) := by

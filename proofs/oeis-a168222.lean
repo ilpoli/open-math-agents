@@ -74,13 +74,7 @@ theorem rhs :
   simp only [map_one, map_ofNat]
   ring
 
-theorem main' :
-    (PowerSeries.mk (fun n => (a n : ℤ)) *
-        ((1 - X) ^ 2 * (1 + X + X ^ 2) ^ 2 * (1 + X ^ 3 + X ^ 6) ^ 2) =
-      X * (1 + 2 * X + 3 * X ^ 2 + 7 * X ^ 3 + 9 * X ^ 4 + 5 * X ^ 5 + 6 * X ^ 6 +
-        15 * X ^ 7 + 4 * X ^ 8 + 15 * X ^ 9 + 6 * X ^ 10 + 5 * X ^ 11 + 9 * X ^ 12 +
-        7 * X ^ 13 + 3 * X ^ 14 + 2 * X ^ 15 + X ^ 16)) ∧
-    ∀ n : ℕ, 18 ≤ n → (a n : ℤ) = 2 * (a (n - 9) : ℤ) - (a (n - 18) : ℤ) := by
+theorem main' : type_of% @OMA.S_oeis_a168222.main := by
   refine ⟨?_, fun n hn => ?_⟩
   · rw [key, rhs]
     ext n

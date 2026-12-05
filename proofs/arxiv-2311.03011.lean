@@ -21,13 +21,10 @@ private def tour : List Point :=
     [(3,5), (4,6), (5,7), (0,1), (6,8), (1,2), (7,9), (2,3), (3,4), (4,5)],
     [(5,6)]] : List (List Point)).flatten
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 20000000 in
 private theorem validTour : fullPolygon 11 tour := by
   unfold fullPolygon
   decide +kernel
 
-set_option maxRecDepth 4000 in
 private theorem tourWeight : weight tour = 3382 := by decide +kernel
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2311_03011.main) := by

@@ -30,12 +30,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_378413.main) := by
     simpa [mem_ball, dist_zero_right] using hx.2
   have hfA : frontier A = S := by
     rw [frontier, hA.interior_eq, hclA]; ext x
-    simp only [A, S, T, mem_diff, mem_setOf_eq, mem_Icc, mem_Ioo, mem_union, mem_sphere, dist_zero_right]
+    simp [A, S, T]
     generalize ‖x‖ = r; grind
   have hfU : frontier U = S := by
     rw [frontier, hU.interior_eq, closure_union, hclA, closure_ball _ one_ne_zero]; ext x
-    simp only [U, A, B, S, T, mem_diff, mem_union, mem_setOf_eq, mem_Icc, mem_Ioo,
-      mem_closedBall, mem_ball, mem_sphere, dist_zero_right]
+    simp [U, A, B, S, T]
     generalize ‖x‖ = r; grind
   have hlpc : LocallyPathConnectedSpace S := by
     let _ : LocallyPathConnectedSpace T := ChartedSpace.locallyPathConnectedSpace (EuclideanSpace ℝ (Fin 1)) T

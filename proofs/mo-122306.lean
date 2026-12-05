@@ -142,14 +142,8 @@ lemma fits_of_code {d n : ℕ} (c : Fin n → Fin d → Bool)
   have hinj : Function.Injective (fun j => pt (c j)) := by
     intro j j' hjj
     by_contra hne
-    have h4 := h j j' hne
-    obtain ⟨i, hi⟩ : ∃ i, c j i ≠ c j' i := by
-      by_contra hall
-      push Not at hall
-      simp [hall] at h4
-    have hi2 := congrFun hjj i
-    simp only [pt] at hi2
-    cases hc : c j i <;> cases hc' : c j' i <;> simp_all
+    have hsep := sep_pt _ _ (h j j' hne) 0
+    norm_num [hjj] at hsep
   refine ⟨Finset.univ.image (fun j => pt (c j)), ?_, ?_⟩
   · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
   · intro x hx y hy hxy
@@ -158,31 +152,19 @@ lemma fits_of_code {d n : ℕ} (c : Fin n → Fin d → Bool)
     have hne : j ≠ j' := fun e => hxy (by rw [e])
     exact sep_pt _ _ (h j j' hne)
 
-/-- The words `00000`, `11110`. -/
-def code5 : Fin 2 → Fin 5 → Bool :=
-  ![![false, false, false, false, false], ![true, true, true, true, false]]
-
-/-- The words `000000`, `111100`, `001111`, `110011`. -/
-def code6 : Fin 4 → Fin 6 → Bool :=
-  ![![false, false, false, false, false, false], ![true, true, true, true, false, false],
-    ![false, false, true, true, true, true], ![true, true, false, false, true, true]]
-
-/-- The simplex code of length `7`: eight words, all nonzero words of weight `4`. -/
-def code7 : Fin 8 → Fin 7 → Bool :=
-  ![![false, false, false, false, false, false, false],
-    ![true, false, true, false, true, false, true],
-    ![false, true, true, false, false, true, true],
-    ![true, true, false, false, true, true, false],
-    ![false, false, false, true, true, true, true],
-    ![true, false, true, true, false, true, false],
-    ![false, true, true, true, true, false, false],
-    ![true, true, false, true, false, false, true]]
+/-- Generator rows of the binary simplex code, ordered so that its first one, two, and
+three rows give packings in dimensions five, six, and seven. -/
+private def simplexCode (n d : ℕ) (j : Fin n) (i : Fin d) : Bool :=
+  let row := (if j.val.testBit 0 then 0b0001111 else 0) ^^^
+    (if j.val.testBit 1 then 0b0110011 else 0) ^^^
+    (if j.val.testBit 2 then 0b1010101 else 0)
+  row.testBit i.val
 
 theorem solution : IsGreatest {n | Fits 5 n} 2 ∧ IsGreatest {n | Fits 6 n} 4 ∧
     IsGreatest {n | Fits 7 n} 8 := by
-  refine ⟨⟨fits_of_code code5 (by decide), fun n hn => ?_⟩,
-    ⟨fits_of_code code6 (by decide), fun n hn => ?_⟩,
-    ⟨fits_of_code code7 (by decide), fun n hn => ?_⟩⟩
+  refine ⟨⟨fits_of_code (simplexCode 2 5) (by decide), fun n hn => ?_⟩,
+    ⟨fits_of_code (simplexCode 4 6) (by decide), fun n hn => ?_⟩,
+    ⟨fits_of_code (simplexCode 8 7) (by decide), fun n hn => ?_⟩⟩
   · have := upper hn; omega
   · have := upper hn; omega
   · have := upper hn; omega

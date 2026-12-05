@@ -395,6 +395,14 @@ theorem u3_nonuniformity :
   let Λ : (ZMod p → ℝ) → (ZMod p → ℝ) → (ZMod p → ℝ) → (ZMod p → ℝ) → ℝ :=
     fun u₀ u₁ u₂ u₃ => ∑ x : ZMod p, ∑ d : ZMod p,
       u₀ x * u₁ (x + d) * u₂ (x + 2 * d) * u₃ (x + 3 * d)
+  have hshift (a₀ a₁ a₂ a₃ : ZMod p → ℝ) (k : ℕ) :
+      Λ a₀ a₁ a₂ a₃ = ∑ d : ZMod p, ∑ y : ZMod p,
+        a₀ (y - k * d) * a₁ (y - k * d + d) * a₂ (y - k * d + 2 * d) *
+          a₃ (y - k * d + 3 * d) := by
+    dsimp only [Λ]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [← shift_sub_sum (k * d)]
   have hΛg : Λ g g g g = (E.card : ℝ) := by
     dsimp only [Λ]
     have hinner : ∀ x : ZMod p,
@@ -437,70 +445,25 @@ theorem u3_nonuniformity :
     have h := gvn3 f g g g hg_bd hg_bd hg_bd 1 2 3 hc1 hc2 hc3
     simpa only [Λ, one_mul] using h
   have hB1 : (Λ cα f g g) ^ 8 ≤ (p : ℝ) ^ 12 * U3 := by
-    have heq : Λ cα f g g = ∑ x : ZMod p, ∑ d : ZMod p,
-        f x * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) * g (x + 2 * d) := by
-      dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * f (x + d) * g (x + 2 * d) * g (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) * g (y + 2 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum d]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - d + d = y := by ring
-        have e2 : y - d = y + (-1 : ZMod p) * d := by ring
-        have e3 : y - d + 2 * d = y + 1 * d := by ring
-        have e4 : y - d + 3 * d = y + 2 * d := by ring
-        rw [e1, e3, e4, e2]
-        ring
-      rw [hre, Finset.sum_comm]
-    rw [heq]
-    exact gvn3 f cα g g hcα_bd hg_bd hg_bd (-1) 1 2 (neg_ne_zero.mpr hc1) hc1 hc2
+    rw [hshift cα f g g 1, Finset.sum_comm]
+    have h := gvn3 f cα g g hcα_bd hg_bd hg_bd (-1) 1 2 (neg_ne_zero.mpr hc1) hc1 hc2
+    convert h using 2
+    refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+    ring_nf
   have hB2 : (Λ cα cα f g) ^ 8 ≤ (p : ℝ) ^ 12 * U3 := by
-    have heq : Λ cα cα f g = ∑ x : ZMod p, ∑ d : ZMod p,
-        f x * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) := by
-      dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * cα (x + d) * f (x + 2 * d) * g (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum (2 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - 2 * d = y + (-2 : ZMod p) * d := by ring
-        have e2 : y - 2 * d + d = y + (-1 : ZMod p) * d := by ring
-        have e3 : y - 2 * d + 2 * d = y := by ring
-        have e4 : y - 2 * d + 3 * d = y + 1 * d := by ring
-        rw [e2, e3, e4, e1]
-        ring
-      rw [hre, Finset.sum_comm]
-    rw [heq]
-    exact gvn3 f cα cα g hcα_bd hcα_bd hg_bd (-2) (-1) 1
+    rw [hshift cα cα f g 2, Finset.sum_comm]
+    have h := gvn3 f cα cα g hcα_bd hcα_bd hg_bd (-2) (-1) 1
       (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1) hc1
+    convert h using 2
+    refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+    ring_nf
   have hB3 : (Λ cα cα cα f) ^ 8 ≤ (p : ℝ) ^ 12 * U3 := by
-    have heq : Λ cα cα cα f = ∑ x : ZMod p, ∑ d : ZMod p,
-        f x * cα (x + (-3 : ZMod p) * d) * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) := by
-      dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * cα (x + d) * cα (x + 2 * d) * f (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-3 : ZMod p) * d) * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum (3 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - 3 * d = y + (-3 : ZMod p) * d := by ring
-        have e2 : y - 3 * d + d = y + (-2 : ZMod p) * d := by ring
-        have e3 : y - 3 * d + 2 * d = y + (-1 : ZMod p) * d := by ring
-        have e4 : y - 3 * d + 3 * d = y := by ring
-        rw [e2, e3, e4, e1]
-        ring
-      rw [hre, Finset.sum_comm]
-    rw [heq]
-    exact gvn3 f cα cα cα hcα_bd hcα_bd hcα_bd (-3) (-2) (-1)
+    rw [hshift cα cα cα f 3, Finset.sum_comm]
+    have h := gvn3 f cα cα cα hcα_bd hcα_bd hcα_bd (-3) (-2) (-1)
       (neg_ne_zero.mpr hc3) (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1)
+    convert h using 2
+    refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+    ring_nf
   have hdiff_ge : (p : ℝ) ^ 2 * (α ^ 4 / 2) ≤ Λ cα cα cα cα - Λ g g g g := by
     rw [hΛα, hΛg]
     have hE_eq : (E.card : ℝ) = α * (p : ℝ) := by

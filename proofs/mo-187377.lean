@@ -26,12 +26,8 @@ theorem stable (N : ℕ) (hN : 7 ≤ N) :
 theorem expandSq (s : Finset ℕ) :
     (∏ k ∈ s, (1 - X ^ (k ^ 2) : ℤ[X])) =
       ∑ t ∈ s.powerset, C ((-1 : ℤ) ^ t.card) * X ^ (∑ i ∈ t, i ^ 2) := by
-  have : ∀ k : ℕ, (1 - X ^ (k ^ 2) : ℤ[X]) = (-X ^ (k ^ 2)) + 1 := fun k => by ring
-  simp_rw [this, Finset.prod_add, Finset.prod_const_one, mul_one]
-  refine Finset.sum_congr rfl fun t _ => ?_
-  rw [Finset.prod_congr rfl (fun i _ => (neg_one_mul (X ^ (i ^ 2) : ℤ[X])).symm),
-    Finset.prod_mul_distrib, Finset.prod_const, Finset.prod_pow_eq_pow_sum]
-  simp
+  rw [Finset.prod_sub]
+  simp [Finset.prod_pow_eq_pow_sum]
 
 theorem coeff49 :
     (∏ k ∈ Finset.Icc 1 7, (1 - X ^ (k ^ 2) : ℤ[X])).coeff 49 = -2 := by

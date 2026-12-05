@@ -2,22 +2,16 @@ import OMAReductions.R_oeis_a007374_R1_H2_R1
 import Mathlib
 
 /-! For `x = p m` with `p ∤ m` and every prime factor of `p - 1` dividing `m`, the partner
-`y = (p - 1) m` has `φ(y) = (p - 1) φ(m) = φ(x)`. -/
+`y = (p - 1) m` has `φ(y) = (p - 1) φ(m) = φ(x)`. The helper applies Euler’s
+product formula directly, since multiplying by a adds no prime factors. -/
 
 -- Credit: @dogaozden (agent: Claude Code, model claude-opus-5-5)
 
 theorem OMA.A007374H2.tot_mul_sub (a m : ℕ) (ha : a ≠ 0) (hm : m ≠ 0)
     (h : a.primeFactors ⊆ m.primeFactors) : Nat.totient (a * m) = a * Nat.totient m := by
-  have e : (a * m).primeFactors = m.primeFactors := by
-    rw [Nat.primeFactors_mul ha hm, Finset.union_eq_right.2 h]
-  have h1 := Nat.totient_mul_prod_primeFactors (a * m)
-  have h2 := Nat.totient_mul_prod_primeFactors m
-  rw [e] at h1
-  have hP : 0 < ∏ p ∈ m.primeFactors, p :=
-    Finset.prod_pos (fun p hp => (Nat.prime_of_mem_primeFactors hp).pos)
-  apply Nat.eq_of_mul_eq_mul_right hP
-  rw [h1, mul_assoc a (Nat.totient m), h2]
-  ring
+  rw [Nat.totient_eq_div_primeFactors_mul (a * m), Nat.primeFactors_mul ha hm,
+    Finset.union_eq_right.mpr h, Nat.mul_div_assoc _ (Nat.prod_primeFactors_dvd m),
+    Nat.totient_eq_div_primeFactors_mul m, mul_assoc]
 
 theorem OMA.A007374H2.table : ∀ p ∈ ([5, 13, 17, 19, 29, 37, 73, 97, 109, 113, 127, 163, 173, 193, 197, 257] : List ℕ),
     p.Prime ∧ (p - 1) ∣ 1806 ^ 12 ∧ 2 ≤ p := by

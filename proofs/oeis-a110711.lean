@@ -7,19 +7,13 @@ namespace OMA.S_oeis_a110711
    All in ℚ.  Atoms: x = C(N,k).  Typical use: express every binomial of the sum as (rational function)*x, then field_simp; ring. -/
 lemma ch_succ (N k : ℕ) (hk : k ≤ N + 1) :   -- C(N,k)*(N+1) = C(N+1,k)*(N+1-k)
     (Nat.choose N k : ℚ) * ((N : ℚ) + 1) = Nat.choose (N + 1) k * (((N : ℚ) + 1) - k) := by
-  have h := Nat.choose_mul_succ_eq N k
-  have h' : ((Nat.choose N k * (N + 1) : ℕ) : ℚ) = ((Nat.choose (N + 1) k * (N + 1 - k) : ℕ) : ℚ) := by rw [h]
-  rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hk] at h'
-  push_cast at h'
-  exact h'
+  simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hk] using
+    congrArg (fun m : ℕ => (m : ℚ)) (Nat.choose_mul_succ_eq N k)
 
 lemma ch_right (N k : ℕ) (hk : k ≤ N) :      -- C(N,k+1)*(k+1) = (N-k)*C(N,k)
     (Nat.choose N (k + 1) : ℚ) * ((k : ℚ) + 1) = ((N : ℚ) - k) * (Nat.choose N k : ℚ) := by
-  have h := Nat.choose_succ_right_eq N k
-  have h' : ((Nat.choose N (k + 1) * (k + 1) : ℕ) : ℚ) = ((Nat.choose N k * (N - k) : ℕ) : ℚ) := by rw [h]
-  rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hk] at h'
-  push_cast at h'
-  linarith
+  simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hk, mul_comm] using
+    congrArg (fun m : ℕ => (m : ℚ)) (Nat.choose_succ_right_eq N k)
 
 /-- C(N,k) = C(N+1,k)*(N+1-k)/(N+1), for all k (both sides vanish for k > N+1). -/
 lemma ch_down (N k : ℕ) :
@@ -57,17 +51,10 @@ lemma franel_term (m k : ℕ) :
     8 * ((m : ℚ) + 1) ^ 2 * (Nat.choose m k : ℚ) ^ 3
     + (7 * (m : ℚ) ^ 2 + 21 * m + 16) * (Nat.choose (m + 1) k : ℚ) ^ 3
     - ((m : ℚ) + 2) ^ 2 * (Nat.choose (m + 2) k : ℚ) ^ 3 = GF m (k + 1) - GF m k := by
-  have e1 := ch_down (m + 1) k
-  have e0 := ch_down m k
-  have e2 := ch_next (m + 2) k
-  push_cast at e1 e2
-  have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  have hm2 : ((m : ℚ) + 2) ≠ 0 := by positivity
-  have hk : ((k : ℚ) + 1) ≠ 0 := by positivity
   unfold GF PF
-  rw [e0, e1, e2]
+  rw [ch_down m k, ch_down (m + 1) k, ch_next (m + 2) k]
   push_cast
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 noncomputable def fq (n : ℕ) : ℚ := ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℚ) ^ 3
@@ -89,7 +76,7 @@ lemma franel_rec (m : ℕ) :
   rw [Finset.sum_range_sub (fun k => GF m k)]
   have h0 : GF m 0 = 0 := by simp [GF]
   have h1 : GF m (m + 3) = 0 := by
-    simp [GF, Nat.choose_eq_zero_of_lt (show m + 2 < m + 3 by omega)]
+    simp [GF]
   rw [h0, h1]; ring
 
 lemma franel_cast (n : ℕ) : (franel n : ℚ) = fq n := by
@@ -101,10 +88,6 @@ lemma rec_q (m : ℕ) :
       + 8 * (((m + 3 : ℕ) : ℚ) - 2) ^ 2 * a (m + 1) = 0 := by
   have r0 := franel_rec m
   have r1 := franel_rec (m + 1)
-  have hm2 : ((m : ℚ) + 2) ≠ 0 := by positivity
-  have hm3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  have hm4 : ((m : ℚ) + 4) ≠ 0 := by positivity
   push_cast at r1 ⊢
   have f2 : fq (m + 2) = (8 * ((m : ℚ) + 1) ^ 2 * fq m + (7 * (m : ℚ) ^ 2 + 21 * m + 16) * fq (m + 1)) / ((m : ℚ) + 2) ^ 2 := by
     rw [eq_div_iff (by positivity)]; linarith
@@ -113,11 +96,10 @@ lemma rec_q (m : ℕ) :
     have : fq (m + 1 + 2) = fq (m + 3) := rfl
     rw [← this]; linarith
   unfold a
-  simp only [show m + 3 - 1 = m + 2 from rfl, show m + 2 - 1 = m + 1 from rfl, show m + 1 - 1 = m from rfl,
-    show m + 3 - 2 = m + 1 from rfl, show m + 2 - 2 = m from rfl, franel_cast]
+  simp only [show m + 3 - 1 = m + 2 from rfl, show m + 2 - 1 = m + 1 from rfl, show m + 1 - 1 = m from rfl, franel_cast]
   push_cast
   rw [f3, f2]
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 end OMA.S_oeis_a110711

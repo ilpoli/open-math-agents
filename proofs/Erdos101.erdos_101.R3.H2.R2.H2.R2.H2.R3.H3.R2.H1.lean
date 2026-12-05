@@ -3,40 +3,23 @@ import Mathlib
 namespace OMAProof68732H1
 open EuclideanGeometry
 open scoped Classical
-lemma lsymm (a b : ℝ²) : line[ℝ, a, b] = line[ℝ, b, a] := by rw [Set.pair_comm]
-
 lemma l4_four {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     (h : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) : (S.filter (fun p => p ∈ L)).card = 4 := by
-  have h2 : ((L : Set ℝ²) ∩ (S : Set ℝ²)).ncard = 4 := h.2
   have e : ((L : Set ℝ²) ∩ (S : Set ℝ²)) = ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) := by
     ext x
     simp [and_comm]
-  rw [e, Set.ncard_coe_finset] at h2
-  exact h2
-
+  rw [← Set.ncard_coe_finset, ← e]
+  exact h.2
 lemma l4_det {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
     (h : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) : ∃ p ∈ S, ∃ q ∈ S, p ≠ q ∧ line[ℝ, p, q] = L := by
   obtain ⟨⟨p, hp, q, hq, hpq, he⟩, -⟩ := h
   exact ⟨p, hp, q, hq, hpq, he⟩
-
-/-- A fibre bound: points of `S` on a four-point line. -/
-lemma fib4 {α : Type*} {S : Finset ℝ²} (s : Finset α) (g : α → ℝ²)
-    (L : AffineSubspace ℝ ℝ²)
-    (hg : ∀ x ∈ s, g x ∈ S ∧ g x ∈ L ∧ L ∈ linesWithPointsFor 4 (S : Set ℝ²))
-    (hinj : Set.InjOn g s) : s.card ≤ 4 := by
-  rcases s.eq_empty_or_nonempty with h | ⟨x, hx⟩
-  · simp [h]
-  · rw [← l4_four (hg x hx).2.2]
-    exact Finset.card_le_card_of_injOn g
-      (fun y hy => Finset.mem_filter.mpr ⟨(hg y hy).1, (hg y hy).2.1⟩) hinj
-
 lemma l4fin (T : Finset ℝ²) : (linesWithPointsFor 4 (T : Set ℝ²)).Finite := by
   apply Set.Finite.subset ((T ×ˢ T : Finset (ℝ² × ℝ²)).finite_toSet.image
     (fun pq => line[ℝ, pq.1, pq.2]))
   intro L hL
   obtain ⟨p, hp, q, hq, -, he⟩ := l4_det hL
   exact ⟨(p, q), Finset.mem_coe.mpr (Finset.mem_product.mpr ⟨hp, hq⟩), he⟩
-
 theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
   intro U B hcap hcov
   have hW0 : ∀ p : ℝ², ∃ Wp : Finset (AffineSubspace ℝ ℝ²), p ∈ U → (Wp.card = 2 ∧
@@ -55,7 +38,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
     intro p hp M hM
     obtain ⟨-, a, ha, b, hb, hab, rfl⟩ := (hW p hp).2 M hM
     exact hcap a ha b hb hab
-  set Nb : ℝ² → Finset ℝ² := fun p => U.filter (fun q => q ≠ p ∧ ¬ Disjoint (W p) (W q)) with hNbd
+  set Nb : ℝ² → Finset ℝ² := fun p => U.filter (fun q => q ≠ p ∧ ¬ Disjoint (W p) (W q))
   have hNb : ∀ p ∈ U, (Nb p).card ≤ 2 := by
     intro p hp
     have hsub : Nb p ⊆ (W p).biUnion (fun M => (U.filter (fun x => x ∈ M)).erase p) := by
@@ -72,15 +55,15 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
           rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hp, ((hW p hp).2 M hM).1⟩)]
           have h7 : (Finset.filter (Membership.mem M) U).card ≤ 2 := hWcap p hp M hM
           omega
-      _ = 2 := by rw [Finset.sum_const, (hW p hp).1]; rfl
-  set VX : Finset ℝ² → Finset ℝ² := fun X => X.filter (fun p => ∀ q ∈ Nb p, q ∉ X) with hVX
+      _ = 2 := by simp [(hW p hp).1]
+  set VX : Finset ℝ² → Finset ℝ² := fun X => X.filter (fun p => ∀ q ∈ Nb p, q ∉ X)
   have hVXU : ∀ X ⊆ U, VX X ⊆ U := fun X hX p hp => hX (Finset.mem_filter.mp hp).1
   have hFin := l4fin U
-  set F := hFin.toFinset with hF
+  set F := hFin.toFinset
   have hFmem : ∀ L, L ∈ F ↔ L ∈ linesWithPointsFor 4 (U : Set ℝ²) :=
     fun L => Set.Finite.mem_toFinset hFin
-  set A : AffineSubspace ℝ ℝ² → Finset ℝ² := fun L => U.filter (fun p => p ∈ L) with hA
-  set Z : AffineSubspace ℝ ℝ² → Finset ℝ² := fun L => (A L).biUnion Nb with hZ
+  set A : AffineSubspace ℝ ℝ² → Finset ℝ² := fun L => U.filter (fun p => p ∈ L)
+  set Z : AffineSubspace ℝ ℝ² → Finset ℝ² := fun L => (A L).biUnion Nb
   have hAZ : ∀ L ∈ F, Disjoint (A L) (Z L) := by
     intro L hLF
     have hL := (hFmem L).mp hLF
@@ -110,7 +93,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
     have h4 : (A L).card = 4 := l4_four ((hFmem L).mp hLF)
     calc (Z L).card ≤ ∑ p ∈ A L, (Nb p).card := Finset.card_biUnion_le
       _ ≤ ∑ _p ∈ A L, 2 := Finset.sum_le_sum (fun p hp => hNb p (Finset.mem_filter.mp hp).1)
-      _ = 8 := by rw [Finset.sum_const, smul_eq_mul, h4]
+      _ = 8 := by simp [h4]
   have hgood : ∀ X ⊆ U, ∀ L ∈ F, A L ⊆ X → Disjoint (Z L) X →
       L ∈ linesWithPointsFor 4 ((VX X : Finset ℝ²) : Set ℝ²) := by
     intro X hXU L hLF hAX hZX
@@ -134,7 +117,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
   have hcnt : ∀ L ∈ F, 2 ^ U.card ≤
       4096 * (U.powerset.filter (fun X => A L ⊆ X ∧ Disjoint (Z L) X)).card := by
     intro L hLF
-    set R := U \ (A L ∪ Z L) with hR
+    set R := U \ (A L ∪ Z L)
     have hmaps : ∀ Y ∈ R.powerset,
         Y ∪ A L ∈ U.powerset.filter (fun X => A L ⊆ X ∧ Disjoint (Z L) X) := by
       intro Y hY
@@ -170,7 +153,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
       have h4 := hZc L hLF
       have h5 : R.card = (U \ (A L ∪ Z L)).card := rfl
       omega
-    calc 2 ^ U.card ≤ 2 ^ (R.card + 12) := Nat.pow_le_pow_right (by norm_num) hRc
+    calc 2 ^ U.card ≤ 2 ^ (R.card + 12) := Nat.pow_le_pow_right (by decide) hRc
       _ = 4096 * 2 ^ R.card := by rw [pow_add]; ring
       _ ≤ _ := Nat.mul_le_mul_left _ hc
   have hsum : F.card * 2 ^ U.card ≤
@@ -180,7 +163,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
       simp only [Finset.card_filter]
       exact Finset.sum_comm
     rw [hswap, Finset.mul_sum]
-    calc F.card * 2 ^ U.card = ∑ _L ∈ F, 2 ^ U.card := by rw [Finset.sum_const, smul_eq_mul]
+    calc F.card * 2 ^ U.card = ∑ _L ∈ F, 2 ^ U.card := by simp
       _ ≤ _ := Finset.sum_le_sum hcnt
   have hle : ∀ X ∈ U.powerset, (F.filter (fun L => A L ⊆ X ∧ Disjoint (Z L) X)).card ≤
       (linesWithPointsFor 4 ((VX X : Finset ℝ²) : Set ℝ²)).ncard := by
@@ -214,7 +197,5 @@ theorem main : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := by
     exact (Finset.mem_filter.mp hp).2 q hqN (Finset.mem_filter.mp hq).1
   · rw [Set.ncard_eq_toFinset_card _ hFin]
     exact hXc
-
 end OMAProof68732H1
-
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H3_R2.H1 := OMAProof68732H1.main

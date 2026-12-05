@@ -307,6 +307,13 @@ theorem cnt_totalQ (k : ℕ) :
     cntL 7 k B0 = sumTo (fun a => look (tab k 6) a false) k :=
   cnt_total 6 k
 
+/-- `f` has the binomial moments of the pattern count. -/
+def IsMoments (f : ℕ → ℕ) : Prop :=
+  ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j
+
+theorem hfQ : IsMoments (cnt 7 Q) :=
+  fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ)
+
 theorem A0 : sumTo (fun a => look (tab 0 6) a false) 0 = 0 := by decide +kernel
 theorem A1 : sumTo (fun a => look (tab 1 6) a false) 1 = 1 := by decide +kernel
 theorem A2 : sumTo (fun a => look (tab 2 6) a false) 2 = 128 := by decide +kernel
@@ -316,77 +323,77 @@ theorem A5 : sumTo (fun a => look (tab 5 6) a false) 5 = 50775 := by decide +ker
 theorem A6 : sumTo (fun a => look (tab 6 6) a false) 6 = 169884 := by decide +kernel
 theorem A7 : sumTo (fun a => look (tab 7 6) a false) 7 = 474566 := by decide +kernel
 
-theorem cg0 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 0 = 0 := by
+theorem cg0 (f : ℕ → ℕ) (hf : IsMoments f) : f 0 = 0 := by
   have h := hf 0
   rw [cnt_totalQ 0, A0] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, show Nat.choose 0 0 = 1 from by decide] at h
   omega
 
 theorem c0 : cnt 7 Q 0 = 0 :=
-  cg0 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg0 (cnt 7 Q) hfQ
 
-theorem cg1 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 1 = 1 := by
+theorem cg1 (f : ℕ → ℕ) (hf : IsMoments f) : f 1 = 1 := by
   have h := hf 1
   rw [cnt_totalQ 1, A1] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, show Nat.choose 1 0 = 1 from by decide, show Nat.choose 1 1 = 1 from by decide] at h
   omega
 
 theorem c1 : cnt 7 Q 1 = 1 :=
-  cg1 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg1 (cnt 7 Q) hfQ
 
-theorem cg2 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 2 = 126 := by
+theorem cg2 (f : ℕ → ℕ) (hf : IsMoments f) : f 2 = 126 := by
   have h := hf 2
   rw [cnt_totalQ 2, A2] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, show Nat.choose 2 0 = 1 from by decide, show Nat.choose 2 1 = 2 from by decide, show Nat.choose 2 2 = 1 from by decide] at h
   omega
 
 theorem c2 : cnt 7 Q 2 = 126 :=
-  cg2 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg2 (cnt 7 Q) hfQ
 
-theorem cg3 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 3 = 1410 := by
+theorem cg3 (f : ℕ → ℕ) (hf : IsMoments f) : f 3 = 1410 := by
   have h := hf 3
   rw [cnt_totalQ 3, A3] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, cg2 f hf, show Nat.choose 3 0 = 1 from by decide, show Nat.choose 3 1 = 3 from by decide, show Nat.choose 3 2 = 3 from by decide, show Nat.choose 3 3 = 1 from by decide] at h
   omega
 
 theorem c3 : cnt 7 Q 3 = 1410 :=
-  cg3 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg3 (cnt 7 Q) hfQ
 
-theorem cg4 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 4 = 5304 := by
+theorem cg4 (f : ℕ → ℕ) (hf : IsMoments f) : f 4 = 5304 := by
   have h := hf 4
   rw [cnt_totalQ 4, A4] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, cg2 f hf, cg3 f hf, show Nat.choose 4 0 = 1 from by decide, show Nat.choose 4 1 = 4 from by decide, show Nat.choose 4 2 = 6 from by decide, show Nat.choose 4 3 = 4 from by decide, show Nat.choose 4 4 = 1 from by decide] at h
   omega
 
 theorem c4 : cnt 7 Q 4 = 5304 :=
-  cg4 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg4 (cnt 7 Q) hfQ
 
-theorem cg5 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 5 = 8890 := by
+theorem cg5 (f : ℕ → ℕ) (hf : IsMoments f) : f 5 = 8890 := by
   have h := hf 5
   rw [cnt_totalQ 5, A5] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, cg2 f hf, cg3 f hf, cg4 f hf, show Nat.choose 5 0 = 1 from by decide, show Nat.choose 5 1 = 5 from by decide, show Nat.choose 5 2 = 10 from by decide, show Nat.choose 5 3 = 10 from by decide, show Nat.choose 5 4 = 5 from by decide, show Nat.choose 5 5 = 1 from by decide] at h
   omega
 
 theorem c5 : cnt 7 Q 5 = 8890 :=
-  cg5 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg5 (cnt 7 Q) hfQ
 
-theorem cg6 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 6 = 6888 := by
+theorem cg6 (f : ℕ → ℕ) (hf : IsMoments f) : f 6 = 6888 := by
   have h := hf 6
   rw [cnt_totalQ 6, A6] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, cg2 f hf, cg3 f hf, cg4 f hf, cg5 f hf, show Nat.choose 6 0 = 1 from by decide, show Nat.choose 6 1 = 6 from by decide, show Nat.choose 6 2 = 15 from by decide, show Nat.choose 6 3 = 20 from by decide, show Nat.choose 6 4 = 15 from by decide, show Nat.choose 6 5 = 6 from by decide, show Nat.choose 6 6 = 1 from by decide] at h
   omega
 
 theorem c6 : cnt 7 Q 6 = 6888 :=
-  cg6 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg6 (cnt 7 Q) hfQ
 
-theorem cg7 (f : ℕ → ℕ) (hf : ∀ N, cntL 7 N B0 = ∑ j ∈ range (N + 1), N.choose j * f j) : f 7 = 2017 := by
+theorem cg7 (f : ℕ → ℕ) (hf : IsMoments f) : f 7 = 2017 := by
   have h := hf 7
   rw [cnt_totalQ 7, A7] at h
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, cg0 f hf, cg1 f hf, cg2 f hf, cg3 f hf, cg4 f hf, cg5 f hf, cg6 f hf, show Nat.choose 7 0 = 1 from by decide, show Nat.choose 7 1 = 7 from by decide, show Nat.choose 7 2 = 21 from by decide, show Nat.choose 7 3 = 35 from by decide, show Nat.choose 7 4 = 35 from by decide, show Nat.choose 7 5 = 21 from by decide, show Nat.choose 7 6 = 7 from by decide, show Nat.choose 7 7 = 1 from by decide] at h
   omega
 
 theorem c7 : cnt 7 Q 7 = 2017 :=
-  cg7 (cnt 7 Q) (fun N => (linkQ N).symm.trans (pattern_count 7 N Q hQ))
+  cg7 (cnt 7 Q) hfQ
 
 theorem a_sum (n : ℕ) : Mine.S_oeis_a200789.a n =
     (n + 1).choose 1 * 1 + (n + 1).choose 2 * 126 + (n + 1).choose 3 * 1410 + (n + 1).choose 4 * 5304 + (n + 1).choose 5 * 8890 + (n + 1).choose 6 * 6888 + (n + 1).choose 7 * 2017 := by
@@ -413,68 +420,16 @@ theorem a_sum (n : ℕ) : Mine.S_oeis_a200789.a n =
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, c0, c1, c2, c3, c4, c5, c6, c7]
   ring
 
-theorem ch1 (N : ℕ) : (1 : ℤ) * (N.choose 1 : ℤ) = N := by
-  rw [Nat.choose_one_right, one_mul]
-
-theorem ch2 (N : ℕ) : 2 * (N.choose 2 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 2 = N.choose 1 + N.choose 2 := Nat.choose_succ_succ' N 1
-    have h1 := ch1 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch3 (N : ℕ) : 6 * (N.choose 3 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 3 = N.choose 2 + N.choose 3 := Nat.choose_succ_succ' N 2
-    have h1 := ch2 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch4 (N : ℕ) : 24 * (N.choose 4 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 4 = N.choose 3 + N.choose 4 := Nat.choose_succ_succ' N 3
-    have h1 := ch3 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch5 (N : ℕ) : 120 * (N.choose 5 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 5 = N.choose 4 + N.choose 5 := Nat.choose_succ_succ' N 4
-    have h1 := ch4 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch6 (N : ℕ) : 720 * (N.choose 6 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 6 = N.choose 5 + N.choose 6 := Nat.choose_succ_succ' N 5
-    have h1 := ch5 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch7 (N : ℕ) : 5040 * (N.choose 7 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 7 = N.choose 6 + N.choose 7 := Nat.choose_succ_succ' N 6
-    have h1 := ch6 N
-    rw [e]
-    push_cast
-    linarith
+theorem ch (k N : ℕ) : (k.factorial : ℤ) * (N.choose k : ℤ) =
+    ∏ i ∈ Finset.range k, ((N : ℤ) - i) := by
+  by_cases h : k ≤ N
+  · rw [← Nat.cast_mul, ← Nat.descFactorial_eq_factorial_mul_choose,
+      Nat.descFactorial_eq_prod_range, Nat.cast_prod]
+    exact Finset.prod_congr rfl fun i hi =>
+      Nat.cast_sub (le_trans (Finset.mem_range.1 hi).le h)
+  · have h' : N < k := not_le.mp h
+    rw [Nat.choose_eq_zero_of_lt h', Nat.cast_zero, mul_zero,
+      Finset.prod_eq_zero (Finset.mem_range.2 h') (by simp)]
 
 theorem hF (n : ℕ) : 5040 * (Mine.S_oeis_a200789.a n : ℤ) =
     5040 * (((n : ℤ) + 1)) + 317520 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1)) + 1184400 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2)) + 1113840 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3)) + 373380 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4)) + 48216 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5)) + 2017 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6)) := by
@@ -484,33 +439,19 @@ theorem hF (n : ℕ) : 5040 * (Mine.S_oeis_a200789.a n : ℤ) =
     push_cast
     ring
   have h1 : 1 * ((n + 1).choose 1 : ℤ) = ((n : ℤ) + 1) := by
-    have := ch1 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 1 (n + 1)
   have h2 : 2 * ((n + 1).choose 2 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) := by
-    have := ch2 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 2 (n + 1)
   have h3 : 6 * ((n + 1).choose 3 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) := by
-    have := ch3 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 3 (n + 1)
   have h4 : 24 * ((n + 1).choose 4 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) := by
-    have := ch4 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 4 (n + 1)
   have h5 : 120 * ((n + 1).choose 5 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) := by
-    have := ch5 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 5 (n + 1)
   have h6 : 720 * ((n + 1).choose 6 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) := by
-    have := ch6 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 6 (n + 1)
   have h7 : 5040 * ((n + 1).choose 7 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) := by
-    have := ch7 (n + 1)
-    push_cast at this
-    linear_combination this
+    simpa [Finset.prod_range_succ, Nat.factorial] using ch 7 (n + 1)
   linear_combination 5040 * ha + 5040 * h1 + 317520 * h2 + 1184400 * h3 + 1113840 * h4 + 373380 * h5 + 48216 * h6 + 2017 * h7
 
 theorem a_val (n : ℕ) (v : ℤ)

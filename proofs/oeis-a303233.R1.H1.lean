@@ -2,26 +2,20 @@ import OMAReductions.R_oeis_a303233_R1
 import Mathlib.NumberTheory.SumTwoSquares
 -- Credit: @LordMike
 
-theorem oeis303_tri_add (a b m : ℕ) (h : a * (a + 1) / 2 + b * (b + 1) / 2 = m) :
-    2 * m = a * (a + 1) + b * (b + 1) := by
-  have ha : 2 ∣ a * (a + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self a)
-  have hb : 2 ∣ b * (b + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self b)
-  omega
-
-theorem oeis303_of_tri (a b m : ℕ) (h : 2 * m = a * (a + 1) + b * (b + 1)) :
-    a * (a + 1) / 2 + b * (b + 1) / 2 = m := by
-  have ha : 2 ∣ a * (a + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self a)
-  have hb : 2 ∣ b * (b + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self b)
+theorem oeis303_tri (a b m : ℕ) :
+    a * (a + 1) / 2 + b * (b + 1) / 2 = m ↔ 2 * m = a * (a + 1) + b * (b + 1) := by
+  have ha := (Nat.even_mul_succ_self a).two_dvd
+  have hb := (Nat.even_mul_succ_self b).two_dvd
   omega
 
 theorem oeis303_aux (k l m : ℕ) (h : 4 * m + 1 = (2 * k + 1) ^ 2 + (2 * l) ^ 2) :
     ∃ a b : ℕ, a * (a + 1) / 2 + b * (b + 1) / 2 = m := by
   by_cases hlk : l ≤ k
   · obtain ⟨j, rfl⟩ : ∃ j, k = l + j := Nat.exists_eq_add_of_le hlk
-    refine ⟨2 * l + j, j, oeis303_of_tri _ _ _ ?_⟩
+    refine ⟨2 * l + j, j, (oeis303_tri _ _ _).2 ?_⟩
     nlinarith [h]
   · obtain ⟨j, rfl⟩ : ∃ j, l = k + j + 1 := ⟨l - k - 1, by omega⟩
-    refine ⟨2 * k + j + 1, j, oeis303_of_tri _ _ _ ?_⟩
+    refine ⟨2 * k + j + 1, j, (oeis303_tri _ _ _).2 ?_⟩
     nlinarith [h]
 
 theorem oeis303_key (m : ℕ) :
@@ -29,7 +23,7 @@ theorem oeis303_key (m : ℕ) :
       ∃ x y : ℕ, 4 * m + 1 = x ^ 2 + y ^ 2 := by
   constructor
   · rintro ⟨a, b, h⟩
-    have h2 := oeis303_tri_add a b m h
+    have h2 := (oeis303_tri a b m).1 h
     rcases le_total a b with hab | hab
     · obtain ⟨k, rfl⟩ : ∃ k, b = a + k := Nat.exists_eq_add_of_le hab
       exact ⟨a + (a + k) + 1, k, by nlinarith [h2]⟩

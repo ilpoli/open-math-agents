@@ -622,44 +622,14 @@ private theorem liftOmegaPower {b : Ordinal.{0}} (hb : 1 < b) :
     rw [← liftNatPower, lift_le]
     exact (leOmegaPower hb).mp le_rfl n
 
-theorem liftedHeightTwoOrderType :
-    typeLT (ULift.{u,0} (Word (Word ℕ))) = (ω : Ordinal.{u}) ^ ω ^ 2 := by
-  rw [type_lt_ulift,heightTwoOrderType,sq,opow_mul,
-    liftOmegaPower (one_lt_opow.mpr ⟨one_lt_omega0,omega0_ne_zero⟩),
-    liftOmegaPower one_lt_omega0,lift_omega0,← opow_mul,sq]
-
 end Erdos591Proof
 
 namespace Erdos591Proof
 open Ordinal
 
-theorem unionLarge {X : Type} [LinearOrder X] [WellFoundedLT X]
-    (a : Ordinal.{0}) (A B : Set X) (h : ω ^ a ≤ typeLT (A ∪ B : Set X)) :
-    ω ^ a ≤ typeLT A ∨ ω ^ a ≤ typeLT B := by
-  classical
-  let U := A ∪ B
-  let color (x : U) : Bool := decide (x.val ∈ A)
-  obtain ⟨b,hb⟩ := vertexPartition a color h
-  cases b with
-  | true =>
-    let f (x : {x : U // color x = true}) : A := ⟨x.val.val, by simpa [color] using x.property⟩
-    exact Or.inl (hb.trans (monoBound (f := f) (fun _ _ hx => hx)))
-  | false =>
-    let f (x : {x : U // color x = false}) : B := ⟨x.val.val, by
-      have hn : x.val.val ∉ A := by simpa [color] using x.property
-      exact x.val.property.resolve_left hn⟩
-    exact Or.inr (hb.trans (monoBound (f := f) (fun _ _ hx => hx)))
-
 -- Vertices whose neighborhoods belong to the same ultrafilter are independent:
 -- any two of their neighborhoods intersect, and an edge would close a triangle.
 open Filter
-theorem commonFilterIndependent {X : Type*} (G : SimpleGraph X) (hG : G.CliqueFree 3)
-    (U : Ultrafilter X) : G.IsIndepSet {x | G.neighborSet x ∈ U} := by
-  intro x hx y hy hne hxy
-  have hx' : ∀ᶠ z in U, G.Adj x z := hx
-  have hy' : ∀ᶠ z in U, G.Adj y z := hy
-  obtain ⟨z,hxz,hyz⟩ := (hx'.and hy').exists
-  exact G.isIndepSet_neighborSet_of_triangleFree hG z hxz.symm hyz.symm hne hxy
 
 end Erdos591Proof
 
@@ -1275,69 +1245,10 @@ theorem finiteDiagrams (G : SimpleGraph (Word (Word ℕ))) (A : Set ℕ) (hA : A
     obtain ⟨j,_,rfl⟩ := List.mem_map.mp hx
     exact ⟨N+j,(Finset.le_sup hp : cutoff p ≤ N).trans (Nat.le_add_right N j),rfl⟩
 
-theorem canonicalTriangleFree (G : SimpleGraph (Word (Word ℕ))) (hG : G.CliqueFree 3) :
-    ∃ color : PairPattern → Prop,
-      (∀ (k : ℕ) (D : Finset PairPattern) (arity : ∀ p ∈ D, p.arity = k),
-        ∃ l : List ℕ, ∃ hl : l.length = k, l.Pairwise (· < ·) ∧
-          ∀ p (hp : p ∈ D), p.edge G l (hl.trans (arity p hp).symm) ↔ color p) ∧
-      ∀ (k : ℕ) (x y z : Word (Word (Fin k))),
-        ¬ (color ⟨k,x,y⟩ ∧ color ⟨k,x,z⟩ ∧ color ⟨k,y,z⟩) := by
-  classical
-  obtain ⟨c,realize⟩ := finiteDiagrams G univ infinite_univ
-  refine ⟨c,?_,?_⟩
-  · intro k D arity
-    obtain ⟨l,hl,hs,_,hom⟩ := realize k D arity
-    exact ⟨l,hl,hs,hom⟩
-  · intro k x y z ⟨hxy,hxz,hyz⟩
-    let a : PairPattern := ⟨k,x,y⟩
-    let b : PairPattern := ⟨k,x,z⟩
-    let c' : PairPattern := ⟨k,y,z⟩
-    let D : Finset PairPattern := {a,b,c'}
-    have ha : a ∈ D := by simp [D]
-    have hb : b ∈ D := by simp [D]
-    have hc : c' ∈ D := by simp [D]
-    have arity (p : PairPattern) (hp : p ∈ D) : p.arity = k := by
-      simp only [D, Finset.mem_insert,Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl <;> rfl
-    obtain ⟨l,hl,_,_,hom⟩ := realize k D arity
-    let g (i : Fin k) := l[i.val]'(hl.symm ▸ i.isLt)
-    let v (t : Word (Word (Fin k))) := t.map (Word.map g)
-    exact hG {v x,v y,v z} (SimpleGraph.is3Clique_triple_iff.mpr
-      ⟨(hom a ha).mpr hxy,(hom b hb).mpr hxz,(hom c' hc).mpr hyz⟩)
-
 end Erdos591Proof
 
 namespace Erdos591Proof
 open Ordinal
-
--- If a full independent copy is absent, arbitrarily high neighborhood ranks
--- occur on full copies themselves. This applies again inside each full copy.
-theorem highNeighborhoods (G : SimpleGraph (Word (Word ℕ)))
-    (noCopy : ¬ ∃ f : Word (Word ℕ) → Word (Word ℕ),
-      StrictMono f ∧ ∀ x y, ¬ G.Adj (f x) (f y))
-    {b : Ordinal.{0}} (hb : b < typeLT (Word (Word ℕ))) :
-    typeLT (Word (Word ℕ)) ≤ typeLT {x // b < typeLT (G.neighborSet x)} := by
-  classical
-  let X := Word (Word ℕ)
-  let col (x : X) := decide (b < typeLT (G.neighborSet x))
-  have hrank : typeLT X = (ω : Ordinal.{0}) ^ ω ^ 2 := heightTwoOrderType
-  obtain ⟨d,hd⟩ := vertexPartition ((ω : Ordinal.{0}) ^ (2 : ℕ)) col hrank.ge
-  obtain ⟨e,he⟩ := fit (hrank.le.trans hd)
-  cases d with
-  | true =>
-    let f (x : X) : {x // b < typeLT (G.neighborSet x)} :=
-      ⟨(e x).val, by simpa [col] using (e x).property⟩
-    exact monoBound (f := f) (fun _ _ h => he h)
-  | false =>
-    let f (x : X) : X := (e x).val
-    have hf : StrictMono f := fun _ _ h => he h
-    have hs (x : X) : typeLT ((G.comap f).neighborSet x) ≤ b := by
-      let g (y : (G.comap f).neighborSet x) : G.neighborSet (f x) := ⟨f y.val,y.property⟩
-      have hg : StrictMono g := fun _ _ h => hf h
-      apply (monoBound hg).trans
-      simpa [col,f] using (e x).property
-    obtain ⟨g,hg,ind⟩ := boundedNeighborhoods (G.comap f) hb hs
-    exact (noCopy ⟨f ∘ g,hf.comp hg,ind⟩).elim
 
 end Erdos591Proof
 
@@ -1566,39 +1477,6 @@ private theorem moveExistsRight {P : ℕ → ℕ → Prop} {Q : ℕ → Prop} :
   · rintro ⟨j,hq,i,hp⟩
     exact ⟨i,j,hq,hp⟩
 
--- Ignoring the clock, two prescribed one-tree outcomes can be interleaved
--- exactly when their cut counts agree (outside), or the first has one extra
--- cut (inside). In particular an unmatched cut after the end is rejected.
-theorem interleaveCuts {A B : Type} (p : Script A) (q : Script B)
-    (x : A) (y : B) (b : Bool) :
-    Reaches (p.interleave q) (some (x,y,b)) ↔
-      ∃ j, Cuts p x (j + b.toNat) ∧ Cuts q y j := by
-  induction p generalizing q with
-  | done z =>
-    rw [interleave, reachesFinish _ _ _ _ (by simp)]
-    cases b <;> simp [Cuts, Bool.toNat, eq_comm, and_comm]
-  | architect f ih | builder f ih =>
-    simp only [interleave, Reaches, Cuts, ih]
-    exact moveExists
-  | cut rest ih =>
-    rw [interleave]
-    induction q with
-    | done z =>
-      rw [untilCut, reachesFinish _ _ _ _ (by simp)]
-      cases b <;> simp [Cuts, Bool.toNat, eq_comm, and_comm]
-    | architect f hq | builder f hq =>
-      simp only [untilCut, Reaches, Cuts, hq]
-      exact moveExistsRight
-    | cut next =>
-      rw [untilCut, ih]
-      constructor
-      · rintro ⟨j,hx,hy⟩
-        exact ⟨j+1,by simpa only [Nat.succ_add, Cuts] using hx,hy⟩
-      · rintro ⟨j,hx,hy⟩
-        cases j with
-        | zero => exact False.elim hy
-        | succ j => exact ⟨j,by simpa only [Nat.succ_add, Cuts] using hx,hy⟩
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -1684,28 +1562,6 @@ private theorem admissibleFree {X : Type} [LinearOrder X]
       · intro i
         apply ih (menu hist i :: hist) _ (child i) (hf.comp (prependLeafMono _))
         exact fun z hz => ⟨ok _ ⟨⟨i,rfl⟩,hz⟩,z,rfl⟩
-
--- All branching sizes and leaf labels can be thinned simultaneously, even
--- when the allowed infinite sequence depends on every preceding choice.
-theorem admissibleOrderType (menu : List ℕ → ℕ → ℕ) (hm : ∀ p, StrictMono (menu p)) :
-    typeLT {w : Tree // Admissible menu [] (transcript w)} = (ω : Ordinal.{0}) ^ ω ^ 2 := by
-  let s := {w : Tree | Admissible menu [] (transcript w)}
-  change typeLT s = _
-  apply le_antisymm
-  · rw [← heightTwoOrderType]
-    exact monoBound (f := (Subtype.val : s → Tree)) (fun _ _ h => h)
-  · apply freeHeightTwoBound
-    intro k
-    let b := menu [] k
-    refine ⟨b,(hm []).id_le k,?_⟩
-    let f (z : Rest b 0) : Tree := ⟨b,(ofLex z).2⟩
-    have hf : StrictMono f := by
-      rintro ⟨a,x⟩ ⟨c,y⟩ h
-      rcases Prod.Lex.lt_iff.mp h with h | ⟨_,h⟩
-      · exact False.elim (lt_irrefl (PUnit.unit : PUnit.{1}) h)
-      · exact (Word.lt_iff _ _).mpr (Or.inr ⟨rfl,h⟩)
-    apply admissibleFree menu hm b 0 [b] s f hf
-    exact fun z hz => ⟨⟨k,rfl⟩,hz⟩
 
 end Erdos591Proof.HeightTwoGame
 
@@ -1935,18 +1791,6 @@ private theorem treeCompatible (f : ℕ → ℕ) : Compatible (fun P => Force f 
   obtain ⟨i,hi,ki⟩ := (hS.and hT).exists
   exact ⟨f i,hi,ki⟩
 
-theorem zeroOpeningTriangle (G : SimpleGraph Tree) (f : ℕ → ℕ) (inside : Bool)
-    (h : ((increasing ((node 0 block).interleave tree) 0).score (wins G inside)).outcome f true) :
-    ∃ x y z, G.Adj x y ∧ G.Adj x z ∧ G.Adj y z := by
-  let N (x y : Tree) := wins G inside (some (x,y,false))
-  let good (x : Tree) := Force f (N x) tree
-  have hp : NoCuts (node 0 block) := noCutsNode _ (noCutsNode leaf (fun _ => trivial))
-  have hall : Force f good tree := ⟨0,noCutsFirst _ _ hp _ id f 0 h⟩
-  obtain ⟨x,hx⟩ := forceWitness f good tree hall
-  obtain ⟨y,hy,hxy⟩ := treeCompatible f good (N x) hall hx
-  obtain ⟨z,hxz,hyz⟩ := treeCompatible f (N x) (N y) hx hy
-  exact ⟨x,y,z,hxy.1,hxz.1,hyz.1⟩
-
 -- If a winning Architect opens without a marked block, the whole first tree
 -- is built in a single turn. Its neighborhood already has the target type.
 theorem zeroOpeningNeighborhood (G : SimpleGraph Tree) (f : ℕ → ℕ) (hf : StrictMono f)
@@ -2093,32 +1937,6 @@ def Above (cutoff : List ℕ → ℕ) (history : List ℕ) : List ℕ → Prop
   | [] => True
   | k :: ks => cutoff history ≤ k ∧ Above cutoff (history ++ [k]) ks
 
-theorem realizeSchedule {I : Type} [DecidableEq I] (cutoff : I → List ℕ → ℕ)
-    (schedule : List (Finset I)) (hist : I → List ℕ) (lo : ℕ) :
-    ∃ trace : List (Finset I × ℕ), trace.map Prod.fst = schedule ∧
-      (lo :: trace.map Prod.snd).Pairwise (· < ·) ∧
-      ∀ i, Above (cutoff i) (hist i) (projection i trace) := by
-  induction schedule generalizing hist lo with
-  | nil => exact ⟨[],rfl,by simp,fun _ => trivial⟩
-  | cons js todo ih =>
-    let k := max (lo+1) (js.sup fun i => cutoff i (hist i))
-    let next (i : I) := if i ∈ js then hist i ++ [k] else hist i
-    obtain ⟨rest,hr,hs,ha⟩ := ih next k
-    have hl : lo < k := lt_of_lt_of_le (Nat.lt_succ_self lo) (le_max_left _ _)
-    refine ⟨(js,k) :: rest,by simp [hr],?_,?_⟩
-    · apply List.pairwise_cons.mpr
-      refine ⟨?_,hs⟩
-      intro v hv
-      rcases List.mem_cons.mp hv with rfl | hv
-      · exact hl
-      · exact hl.trans ((List.pairwise_cons.mp hs).1 v hv)
-    · intro i
-      by_cases hi : i ∈ js
-      · simp only [projection,if_pos hi,Above]
-        exact ⟨(Finset.le_sup (f := fun j => cutoff j (hist j)) hi).trans (le_max_right _ _),
-          by simpa [next,hi] using ha i⟩
-      · simpa [projection,next,hi] using ha i
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -2144,109 +1962,6 @@ private theorem admissibleTail (menu : List ℕ → ℕ → ℕ) (pool : Set ℕ
       rcases List.mem_cons.mp hx with rfl | hx
       · exact above _ y hy k
       · exact hb y (List.mem_cons_of_mem _ hy) x hx
-
--- Trees at different root arities have disjoint numerical alphabets. Their
--- first leaves occur in root order, before the later tree's root arity. The
--- family still has the entire target order type.
-theorem separatedHeightTwoFamily (H : Set ℕ) (hH : H.Infinite) :
-    ∃ s : Set Tree, typeLT s = (ω : Ordinal.{0}) ^ ω ^ 2 ∧
-      (∀ w ∈ s, (transcript w).Pairwise (· < ·) ∧ ∀ x ∈ transcript w, x ∈ H) ∧
-      ∀ w ∈ s, ∀ z ∈ s, w.len < z.len →
-        (∀ x ∈ transcript w, x ∉ transcript z) ∧
-        ∃ a, (transcript w)[2]? = some a ∧ a < z.len := by
-  classical
-  let h := Nat.nth (· ∈ H)
-  have hh : StrictMono h := Nat.nth_strictMono hH
-  let pool (n k : ℕ) := h (Nat.pair n k)
-  have mon (n : ℕ) : StrictMono (pool n) := fun _ _ hlt => hh (Nat.pair_lt_pair_right n hlt)
-  let start : ℕ → ℕ := Nat.rec 1 (fun n k => pool n (k+2) + 1)
-  let root (n : ℕ) := pool n (start n)
-  let arity (n : ℕ) := pool n (start n+1)
-  let leaf₀ (n : ℕ) := pool n (start n+2)
-  have h₁ (n : ℕ) : root n < arity n := mon n (Nat.lt_succ_self _)
-  have h₂ (n : ℕ) : arity n < leaf₀ n := mon n (Nat.lt_succ_self _)
-  have h₃ (n : ℕ) : leaf₀ n < root (n+1) :=
-    lt_of_lt_of_le (Nat.lt_succ_self _) ((mon (n+1)).id_le (start (n+1)))
-  have hr : StrictMono root := strictMono_nat_of_lt_succ fun n => ((h₁ n).trans (h₂ n)).trans (h₃ n)
-  have hrpos (n : ℕ) : 0 < root n := by
-    apply lt_of_lt_of_le _ ((mon n).id_le (start n))
-    cases n <;> simp [start]
-  let menu (n : ℕ) (p : List ℕ) (i : ℕ) := pool n (p.sum + 1 + i)
-  have hm (n : ℕ) (p : List ℕ) : StrictMono (menu n p) := fun _ _ hij =>
-    mon n (Nat.add_lt_add_left hij _)
-  let s := {w : Tree | ∃ n xs, transcript w = root n :: arity n :: leaf₀ n :: xs ∧
-    Admissible (menu n) [leaf₀ n] xs}
-  have tailFacts (n : ℕ) (xs : List ℕ) (hx : Admissible (menu n) [leaf₀ n] xs) :=
-    admissibleTail (menu n) (range (pool n)) (fun p k => ⟨p.sum+1+k,rfl⟩)
-      (fun p v hv k => lt_of_lt_of_le
-        (by have := ThinFamilies.mem_le_list_sum hv; omega :
-          v < p.sum+1+k) ((mon n).id_le _)) xs _ hx
-  have allPool (n : ℕ) (xs : List ℕ) (hx : Admissible (menu n) [leaf₀ n] xs) :
-      ∀ x ∈ root n :: arity n :: leaf₀ n :: xs, x ∈ range (pool n) := by
-    intro x hx'
-    simp only [List.mem_cons] at hx'
-    rcases hx' with rfl | rfl | rfl | hx'
-    · exact ⟨_,rfl⟩
-    · exact ⟨_,rfl⟩
-    · exact ⟨_,rfl⟩
-    · exact (tailFacts n xs hx).2.1 _ hx'
-  refine ⟨s,le_antisymm ?_ ?_,?_,?_⟩
-  · rw [← heightTwoOrderType]
-    exact monoBound (f := (Subtype.val : s → Tree)) (fun _ _ hxy => hxy)
-  · rw [sq, opow_mul]
-    apply (leOmegaPower (one_lt_opow.mpr ⟨one_lt_omega0,omega0_ne_zero⟩)).mpr
-    intro k
-    let n := k+1
-    let b := root n - 1
-    let l := arity n - 1
-    have hroot : b+1 = root n := Nat.sub_add_cancel (hrpos n)
-    have harity : l+1 = arity n := Nat.sub_add_cancel ((hrpos n).trans (h₁ n))
-    let pack (z : Rest b l) : Tree :=
-      ⟨b+1,toLex (⟨l+1,toLex (leaf₀ n,(ofLex z).1)⟩,(ofLex z).2)⟩
-    have hp : StrictMono pack := by
-      rintro ⟨a,x⟩ ⟨c,y⟩ hlt
-      apply (Word.lt_iff _ _).mpr
-      right
-      refine ⟨rfl,?_⟩
-      rcases Prod.Lex.lt_iff.mp hlt with hlt | ⟨rfl,hlt⟩
-      · exact Prod.Lex.left _ _ ((Word.lt_iff _ _).mpr (Or.inr ⟨rfl,Prod.Lex.right _ hlt⟩))
-      · exact Prod.Lex.right _ hlt
-    have ht := admissibleFree (menu n) (hm n) b l [leaf₀ n] s pack hp
-      (fun z hz => ⟨n,restTokens z,by
-        change (b+1) :: (l+1) :: leaf₀ n :: restTokens z = _
-        rw [hroot,harity],hz⟩)
-    have bound := freeCompletionsBound b l s ht
-    have hkb : k ≤ b := by have hhkn : k+1 ≤ root n := hr.id_le n; dsimp only [b]; omega
-    apply le_trans _ bound
-    calc ((ω : Ordinal.{0}) ^ (ω : Ordinal)) ^ k ≤ (ω ^ (ω : Ordinal)) ^ b := by
-            rw [← opow_natCast, ← opow_natCast]
-            exact opow_le_opow_right (opow_pos _ omega0_pos) (Nat.cast_le.mpr hkb)
-      _ ≤ _ := by
-        conv_lhs => rw [← mul_one ((ω ^ (ω : Ordinal)) ^ b)]
-        exact (isNormal_mul_right (pow_pos (opow_pos _ omega0_pos) b)).monotone
-          (Order.one_le_iff_pos.mpr (pow_pos omega0_pos l))
-  · rintro w ⟨n,xs,he,hx⟩
-    rw [he]
-    obtain ⟨hs,_,hb⟩ := tailFacts n xs hx
-    have hl := hb (leaf₀ n) (List.mem_singleton_self _)
-    constructor
-    · simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp]
-      exact ⟨⟨h₁ n,(h₁ n).trans (h₂ n),fun x hx => ((h₁ n).trans (h₂ n)).trans (hl x hx)⟩,
-        ⟨h₂ n,fun x hx => (h₂ n).trans (hl x hx)⟩,hl,hs⟩
-    · intro x hx'
-      obtain ⟨i,rfl⟩ := allPool n xs hx x hx'
-      exact Nat.nth_mem_of_infinite hH _
-  · rintro w ⟨n,xs,hw,hx⟩ z ⟨m,ys,hz,hy⟩ hlt
-    have hrootW : w.len = root n := List.cons.inj hw |>.1
-    have hrootZ : z.len = root m := List.cons.inj hz |>.1
-    rw [hrootW,hrootZ] at hlt
-    have hnm := hr.lt_iff_lt.mp hlt
-    rw [hw,hz,hrootZ]
-    refine ⟨?_,leaf₀ n,rfl,(h₃ n).trans_le (hr.monotone hnm)⟩
-    intro x hxx hyy
-    obtain ⟨i,hi⟩ := allPool n xs hx x hxx
-    obtain ⟨j,hj⟩ := allPool m ys hy x hyy
-    exact hnm.ne (Nat.pair_eq_pair.mp (hh.injective (hi.trans hj.symm))).1
 
 end Erdos591Proof.HeightTwoGame
 
@@ -2729,22 +2444,6 @@ private theorem pruneWord (keep : ℕ → ℕ → Bool) (i : ℕ) (bs : List Mar
     let add (w : Tree) : Tree := ⟨w.len+1,toLex (b.word,w.letters)⟩
     exact congrArg add (ih (i+1))
 
--- Dropping any collection of marked leaves deletes Builder moves and keeps
--- the completed tree. Each surviving marked block still has a legal positive
--- branching move, even when pruning has removed every mark in other blocks.
-theorem coarsenDecoration (bs : List MarkedBlock) (keep : ℕ → ℕ → Bool) :
-    let coarse := decorate (pruneBlocks keep 1 bs)
-    let full := decorate bs
-    Reads Script.tree coarse.moves full.word ∧
-      (coarse.moves.filterMap Event.number).Sublist (full.moves.filterMap Event.number) := by
-  dsimp only
-  constructor
-  · rw [← pruneWord keep 1 bs]
-    exact readsDecoration _
-  · rw [MarkedTree.builderMoves,MarkedTree.builderMoves]
-    simp only [MarkedTree.numbers,decorate,pruneLength]
-    exact (pruneActive _ _ _).append ((pruneBlockNumbers _ _ _).cons_cons _)
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -3193,11 +2892,6 @@ theorem coarsenMoves (bs : List MarkedBlock) (keep : ℕ → ℕ → Bool) :
   simp only [MarkedTree.moves,decorate,pruneLength]
   exact .architect hm.length_le (shrinksNode hm _ (shrinksBlocks keep 1 1 bs))
 
-theorem coarsenRoom {g : ℕ → ℕ} (bs : List MarkedBlock) (keep : ℕ → ℕ → Bool)
-    (n : ℕ) (h : Room g n (decorate bs).moves) :
-    Room g n (decorate (pruneBlocks keep 1 bs)).moves :=
-  (coarsenMoves bs keep).room n h
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -3631,29 +3325,6 @@ private theorem movesBeforeWeave {l r s : List Event} {b : Bool} (p : List Event
     have h := ih (fun hm => hn (List.mem_cons_of_mem _ hm))
     exact ⟨fun hw => .leftMove he (h.1 hw),fun hw => .rightMove he (h.2 hw)⟩
 
-theorem weaveRuns (runs : List (List Event)) (hc : ∀ p ∈ runs, Event.cut ∉ p) :
-    ∃ b, Weave true (runProjection runs) (runProjection runs.tail) runs.flatten b ∧
-      Weave false (runProjection runs.tail) (runProjection runs) runs.flatten (!b) := by
-  induction runs with
-  | nil => exact ⟨false,.finishLeft (by simp [runProjection]),.finishRight (by simp [runProjection])⟩
-  | cons p rs ih =>
-    have hp := hc p List.mem_cons_self
-    have hrest := fun q hq => hc q (List.mem_cons_of_mem p hq)
-    obtain _ | ⟨q,rs⟩ := rs
-    · exact ⟨false,by simpa [runProjection] using
-        (movesBeforeWeave p hp).1 (Weave.finishLeft (by simp) : Weave true [] [] [] false),
-        by simpa [runProjection] using
-        (movesBeforeWeave p hp).2 (Weave.finishRight (by simp) : Weave false [] [] [] true)⟩
-    · obtain _ | ⟨r,rs⟩ := rs
-      · have hq := hrest q List.mem_cons_self
-        exact ⟨false,by simpa [runProjection] using (movesBeforeWeave p hp).1 (.finishLeft hq),
-          by simpa [runProjection] using (movesBeforeWeave p hp).2 (.finishRight hq)⟩
-      · obtain ⟨b,hl,hr⟩ := ih hrest
-        refine ⟨!b,?_,?_⟩
-        · exact (movesBeforeWeave p hp).1 (.leftCut hr)
-        · rw [Bool.not_not]
-          exact (movesBeforeWeave p hp).2 (.rightCut hl)
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -3920,49 +3591,10 @@ private theorem activeLength (i : ℕ) (bs : List MarkedBlock) :
 def stagedWords (g : ℕ → ℕ) : Set Tree :=
   {x | ∃ j, (stageTable g Script.tree j).slot j = .inl x}
 
-theorem unboundedStagedWords (g : ℕ → ℕ) (hg : StrictMono g) (k : ℕ) :
-    ∃ x ∈ stagedWords g, k < x.len := by
-  obtain ⟨t,_,hparent,hrank,hbatch⟩ := arbitrarilyLateChild g Script.tree 0 k Script.tree rfl
-  obtain ⟨j,x,u,hj,hu⟩ := finalExtension g Script.tree (t+1)
-  obtain ⟨bs,hword,htrace,_⟩ := finalCanonicalDecoration g hg j x hj
-  rw [branchTrace,hparent,branchTrace,List.nil_append,hbatch] at hu
-  let rank := (stageTable g Script.tree t).bound+1
-  have he : Event.architect (activeBlocks 1 bs).length = .architect rank :=
-    List.cons.inj (htrace.trans hu) |>.1
-  have hlen := Event.architect.inj he
-  refine ⟨x,⟨j,hj⟩,?_⟩
-  rw [← hword]
-  change k < bs.length
-  exact (hrank.trans_le (hlen.ge.trans (activeLength 1 bs)))
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
 open Script
-
--- The three projected histories may use different actions at the same
--- vertex. Each history is checked from just after its fixed opening move.
-theorem positiveOpeningEdges (G : SimpleGraph Tree) (f : ℕ → ℕ) (d : ℕ) (b : Bool)
-    (h : ((increasing ((node (d+1) block).interleave tree) 0).score (wins G b)).outcome f true) :
-    ∃ policy : PairGame.Policy, ∀ (t u : MarkedTree) (s : List Event) (c : Bool),
-      t.consistent → u.consistent →
-      Weave true t.moves u.moves (.architect (d+1) :: s) c →
-      (0 :: s.filterMap Event.number).Pairwise (· < ·) →
-      Timely f policy.cutoff [] s → Prescribed policy.action [] s →
-      G.Adj t.word u.word ∧ c = b := by
-  let game' := increasing ((node (d+1) block).interleave tree) 0
-  let root := game'.score (wins G b)
-  obtain ⟨policy,hp⟩ := PairGame.policyOfOutcome root f true h
-  refine ⟨policy,?_⟩
-  intro t u s c ht hu hw hs htime ha
-  have hw' := followsGame t u ht hu _ c hw hs
-  have follow : Follows game' s (some (t.word,u.word,c)) := by
-    cases hw' with | architect h => exact h
-  obtain ⟨legal,terminal⟩ := timelyPlay _ root f true policy follow [] htime (fun _ => ha) rfl
-  have hv := hp _ legal
-  rw [List.nil_append] at terminal
-  rw [terminal] at hv
-  exact hv
 
 end Erdos591Proof.HeightTwoGame
 
@@ -5329,13 +4961,6 @@ private theorem outsideShared (G : SimpleGraph Tree) (f : ℕ → ℕ) (p q r : 
         exact ihr _ (hr _) hk hk'
       | cut r => exact ih q r hp hq hr hpq hpr hqr
 
-theorem outsideBuilderScriptTriangle (G : SimpleGraph Tree) (f : ℕ → ℕ) (p : Script Tree)
-    (hp : BuilderScript p)
-    (h : ((increasing (p.interleave p) 0).score (wins G false)).outcome f true) :
-    ∃ x y z, G.Adj x y ∧ G.Adj x z ∧ G.Adj y z := by
-  have hw := forgetClock _ (wins G false) id f 0 h
-  exact outsideShared G f p p p hp hp hp hw hw hw
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.PairGame
@@ -6094,46 +5719,6 @@ def insideLeafLayout (s c m r : ℕ) : List HeaderReader :=
   List.replicate s .first ++ [.both] ++ List.replicate (c-s-1) .first ++
     List.replicate r .second ++ List.replicate (m+1-c) .first
 
--- The layout uses the fixed pivot before any leaf index of either game
--- is drawn. The saved histories and both continuations are still live.
-theorem prepareSharedLeafArity (G : SimpleGraph Tree) (f : ℕ → ℕ) (hf : StrictMono f)
-    (m r k : ℕ) (pivot : Fin (k+1) × Fin (k+1)) (hk : k ≤ m)
-    (u v : Word ℕ → Script Tree) (a b floor : ℕ)
-    (h₁ : ((increasing ((markCounts ((node (m+1) leaf).bind u) []).interleave
-      (markCounts tree [])) a).score
-      (fun z => wins G true (forgetCounts z) ∧ opponentPivot k z = pivot)).outcome f true)
-    (h₂ : LeftWin f G true ((node (r+1) leaf).bind v) b) :
-    ∃ (xs : List (HeaderReader × ℕ)) (total : ℕ),
-      xs.map Prod.fst = insideLeafLayout pivot.2.val (k+1) m r ∧
-      (floor :: (xs.map Prod.snd ++ [total])).Pairwise (· < ·) ∧
-      ((increasing ((markCounts ((nodeBody leaf (headerIndices false xs) total).bind u) []).interleave
-        (markCounts tree [])) total).score
-        (fun z => wins G true (forgetCounts z) ∧ opponentPivot k z = pivot)).outcome f true ∧
-      LeftWin f G true ((nodeBody leaf (headerIndices true xs) total).bind v) total := by
-  let L (p : Script (Word ℕ)) (last : ℕ) := ((increasing ((markCounts (p.bind u) []).interleave
-    (markCounts tree [])) last).score
-    (fun z => wins G true (forgetCounts z) ∧ opponentPivot k z = pivot)).outcome f true
-  let R (p : Script (Word ℕ)) (last : ℕ) := LeftWin f G true (p.bind v) last
-  have leftCount : headerCount false (insideLeafLayout pivot.2.val (k+1) m r) = m+1 := by
-    have hs := pivot.2.isLt
-    simp [headerCount,insideLeafLayout,HeaderReader.reads]
-    omega
-  have rightCount : headerCount true (insideLeafLayout pivot.2.val (k+1) m r) = r+1 := by
-    simp [headerCount,insideLeafLayout,HeaderReader.reads]
-  refine synchronizeNodes f hf _ leaf leaf L R ?_ ?_ a b floor ?_ ?_
-  · intro t last h
-    apply h.mono
-    intro i hi
-    change ((if last < f i then increasing ((markCounts ((t (f i)).bind u) []).interleave
-      (markCounts tree [])) (f i) else LabelledGame.terminal none).score _).outcome f true at hi
-    split at hi
-    · exact hi
-    · exact hi.1.elim
-  · intro t last h
-    exact leftWinStep f G true (fun n => (t n).bind v) last h
-  · rwa [leftCount]
-  · rwa [rightCount]
-
 end Erdos591Proof.HeightTwoGame
 
 namespace Erdos591Proof.HeightTwoGame
@@ -6606,38 +6191,6 @@ private theorem chooseBlockCount {A : Type} (L : Script A → ℕ → Prop)
     obtain ⟨n,hn⟩ := step _ _ h
     exact ⟨n+1,by simp,hn⟩
 
--- Both counts are chosen with the actual past in scope. Only after seeing
--- the counts do we select the order and overlap of the leaf marks.
-theorem playSharedBlock {V B C : Type} (f : ℕ → ℕ) (hf : StrictMono f)
-    (L : Script B → ℕ → Prop) (R : Script C → ℕ → Prop)
-    (hL : BuilderStep f L) (hR : BuilderStep f R)
-    (cL : ArchitectStep L) (cR : ArchitectStep R)
-    (ms ts : List ℕ) (i n : ℕ) (assemble : Tuple (Word ℕ) (n+1) → V)
-    (u : V → Script B) (v : V → Script C) (a b floor : ℕ)
-    (hl : L (childRun (blockAt ms) (n+1) i assemble u) a)
-    (hr : R (childRun (blockAt ts) (n+1) i assemble v) b) :
-    ∃ m r, (0 < m ↔ i ∈ ms) ∧ (0 < r ↔ i ∈ ts) ∧
-      ∀ plan, headerCount false plan = m → headerCount true plan = r →
-        ∃ (xs : List (HeaderReader × ℕ)) (total : ℕ), xs.map Prod.fst = plan ∧
-          (floor :: (xs.map Prod.snd ++ [total])).Pairwise (· < ·) ∧
-          L ((nodeBody leaf (headerIndices false xs) total).bind fun x =>
-            childRun (blockAt ms) n (i+1) (fun ys => assemble (toLex (x,ys))) u) total ∧
-          R ((nodeBody leaf (headerIndices true xs) total).bind fun x =>
-            childRun (blockAt ts) n (i+1) (fun ys => assemble (toLex (x,ys))) v) total := by
-  rw [childRunSucc] at hl hr
-  obtain ⟨m,hm,hp⟩ := chooseBlockCount L cL (decide (i ∈ ms)) _ a hl
-  obtain ⟨r,ht,hq⟩ := chooseBlockCount R cR (decide (i ∈ ts)) _ b hr
-  refine ⟨m,r,by simpa using hm,by simpa using ht,?_⟩
-  intro plan h₁ h₂
-  let k (x : Word ℕ) := childRun (blockAt ms) n (i+1) (fun ys => assemble (toLex (x,ys))) u
-  let l (x : Word ℕ) := childRun (blockAt ts) n (i+1) (fun ys => assemble (toLex (x,ys))) v
-  apply synchronizeNodes f hf plan leaf leaf
-    (fun p t => L (p.bind k) t) (fun p t => R (p.bind l) t)
-    (fun t last h => hL (fun j => (t j).bind k) last h)
-    (fun t last h => hR (fun j => (t j).bind l) last h) a b floor
-  · rwa [h₁]
-  · rwa [h₂]
-
 -- A one-cut game 13 can finish the argument on its own even when game
 -- 12 has several cuts. In each case the unmarked root suffix is plain.
 theorem insideOtherSingleCut (G : SimpleGraph Tree) (f : ℕ → ℕ)
@@ -6700,14 +6253,6 @@ theorem playToNextLeaf {V B C : Type} (f : ℕ → ℕ) (hf : StrictMono f)
 def PairTurn {A B : Type} (f : ℕ → ℕ) (P : Option (A × B × Bool) → Prop)
     (left : Bool) (p : Script A) (q : Script B) (last : ℕ) : Prop :=
   ((increasing ((if left then p else .cut p).interleave q) last).score P).outcome f true
-
-theorem leftCutTurn {A B : Type} (f : ℕ → ℕ) (P : Option (A × B × Bool) → Prop)
-    (p : Script A) (q : Script B) (a : ℕ) :
-    PairTurn f P true (.cut p) q a ↔ PairTurn f P false p q a := Iff.rfl
-
-theorem rightCutTurn {A B : Type} (f : ℕ → ℕ) (P : Option (A × B × Bool) → Prop)
-    (p : Script A) (q : Script B) (a : ℕ) :
-    PairTurn f P false p (.cut q) a ↔ PairTurn f P true p q a := Iff.rfl
 
 private theorem clockBuilder {A : Type} (f : ℕ → ℕ) (P : Option A → Prop) (hb : ¬ P none)
     (t : ℕ → LabelledGame (Option A)) (a : ℕ)

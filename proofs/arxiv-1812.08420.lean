@@ -163,44 +163,23 @@ private lemma counterG_card_edges_ge [DecidableRel counterG.Adj] :
 
 private lemma two_le_edist_of_ne_of_not_adj {V : Type*} {G : SimpleGraph V} {u v : V}
     (hne : u ≠ v) (hnadj : ¬ G.Adj u v) : (2 : ℕ∞) ≤ G.edist u v := by
-  rw [SimpleGraph.edist]
-  refine le_iInf fun p => ?_
-  cases p with
-  | nil => exact (hne rfl).elim
-  | cons h q =>
-    cases q with
-    | nil => exact (hnadj h).elim
-    | cons _ _ =>
-      simp only [SimpleGraph.Walk.length_cons]
-      exact_mod_cast (by omega : 2 ≤ _ + 1 + 1)
+  exact Order.add_one_le_of_lt (lt_of_not_ge fun h =>
+    (G.edist_le_one_iff_adj_or_eq.mp h).elim hnadj hne)
 
 private lemma three_le_edist_of_no_short_path {V : Type*} {G : SimpleGraph V} {u v : V}
     (hne : u ≠ v) (hnadj : ¬ G.Adj u v)
     (hn2 : ∀ w : V, ¬ (G.Adj u w ∧ G.Adj w v)) : (3 : ℕ∞) ≤ G.edist u v := by
-  rw [SimpleGraph.edist]
-  refine le_iInf fun p => ?_
-  cases p with
-  | nil => exact (hne rfl).elim
-  | cons h1 q1 =>
-    cases q1 with
-    | nil => exact (hnadj h1).elim
-    | cons h2 q2 =>
-      cases q2 with
-      | nil => exact (hn2 _ ⟨h1, h2⟩).elim
-      | cons _ _ =>
-        simp only [SimpleGraph.Walk.length_cons]
-        exact_mod_cast (by omega : 3 ≤ _ + 1 + 1 + 1)
+  change (2 : ℕ∞) + 1 ≤ G.edist u v
+  apply Order.add_one_le_of_lt
+  apply SimpleGraph.two_lt_edist_iff.mpr
+  refine ⟨hne, hnadj, Set.eq_empty_of_forall_notMem fun w hw => ?_⟩
+  exact hn2 w ⟨hw.1, hw.2.symm⟩
 
 private lemma diam_ne_two_of_three_le_ediam {V : Type*} {G : SimpleGraph V}
     (h : (3 : ℕ∞) ≤ G.ediam) : G.diam ≠ 2 := by
-  rw [SimpleGraph.diam]
-  cases hed : G.ediam with
-  | top => simp
-  | coe k =>
-    rw [hed] at h
-    have hk : 3 ≤ k := by exact_mod_cast h
-    simp only [ENat.toNat_natCast]
-    omega
+  intro hdiam
+  have hediam : G.ediam = 2 := (ENat.toNat_eq_iff (by decide : 2 ≠ 0)).mp hdiam
+  norm_num [hediam] at h
 
 private lemma adj_diam_le_two :
     ∀ u v : Fin 12,
@@ -232,28 +211,10 @@ private lemma crit_check :
 
 private lemma adjDel_of_deleteEdges_adj {a b x y : Fin 12}
     (h : (counterG.deleteEdges {s(a, b)}).Adj x y) : adjDel a b x y = true := by
-  rw [SimpleGraph.deleteEdges_adj] at h
-  rcases h with ⟨hadj, hne⟩
-  have hadj' : adj x y = true := hadj
-  have hneq : s(x, y) ≠ s(a, b) := by simpa using hne
-  have hnot : ¬ ((x = a ∧ y = b) ∨ (x = b ∧ y = a)) := by
-    intro hor
-    exact hneq (Sym2.eq_iff.mpr hor)
-  simp only [adjDel, hadj', Bool.true_and, Bool.not_eq_true', Bool.or_eq_false_iff,
+  simp only [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, Sym2.eq_iff] at h
+  simp only [adjDel, Bool.and_eq_true, Bool.not_eq_true', Bool.or_eq_false_iff,
     Bool.and_eq_false_iff, beq_eq_false_iff_ne]
-  constructor
-  · by_cases hxa : x = a
-    · right
-      intro hyb
-      exact hnot (Or.inl ⟨hxa, hyb⟩)
-    · left
-      exact hxa
-  · by_cases hxb : x = b
-    · right
-      intro hya
-      exact hnot (Or.inr ⟨hxb, hya⟩)
-    · left
-      exact hxb
+  exact ⟨h.1, by tauto⟩
 
 private lemma counterG_isDiameter2Critical :
     OMA.S_arxiv_1812_08420.IsDiameter2Critical counterG := by

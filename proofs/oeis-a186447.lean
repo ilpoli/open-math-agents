@@ -10,9 +10,7 @@ namespace A186447
 open OMA.S_oeis_a186447
 
 theorem tbl_length (k : ℕ) : (tbl k).length = k + 2 := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [tbl, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+  induction k <;> simp_all [tbl]
 
 theorem tbl_extend (k r : ℕ) (hr : r < k + 2) (d : ℕ) :
     (tbl (k + d)).getD r false = (tbl k).getD r false := by
@@ -24,10 +22,8 @@ theorem tbl_extend (k r : ℕ) (hr : r < k + 2) (d : ℕ) :
     exact ih
 
 theorem tbl_getD (k r : ℕ) (hr : r < k + 2) : (tbl k).getD r false = a r := by
-  calc
-    (tbl k).getD r false = (tbl (k + r)).getD r false := (tbl_extend k r hr r).symm
-    _ = (tbl (r + k)).getD r false := by rw [Nat.add_comm k r]
-    _ = a r := tbl_extend r r (by omega) k
+  rw [← tbl_extend k r hr r, Nat.add_comm]
+  exact tbl_extend r r (by omega) k
 
 theorem new_bit (k : ℕ) : a (k + 2) = step (k + 2) (tbl k) := by
   calc
@@ -54,20 +50,12 @@ theorem aligned_zero (j : ℕ) (hj : 7 ≤ j) (hm : j % 6 = 1)
 
 def word : List Bool := List.ofFn fun r : Fin 30 => decide (r.val % 5 = 4)
 
-theorem word_length : word.length = 30 := List.length_ofFn
-
-theorem word_get (r : Fin word.length) : word.get r = decide (r.val % 5 = 4) :=
-  List.get_ofFn (fun k : Fin 30 => decide (k.val % 5 = 4)) r
-
 theorem no_occurrence (i : ℕ) (h : ∀ r : Fin word.length, a (i + r) = word.get r) : False := by
   let t := (i + 3) % 6
   have ht : t < 6 := Nat.mod_lt _ (by decide)
   have bit (d : ℕ) (hd : d < 5) : a (i + (5 * t + d)) = decide (d = 4) := by
-    have hr : 5 * t + d < word.length := by rw [word_length]; omega
-    have hb := h ⟨5 * t + d, hr⟩
-    rw [word_get] at hb
-    change a (i + (5 * t + d)) = decide ((5 * t + d) % 5 = 4) at hb
-    simpa only [show (5 * t + d) % 5 = d by omega] using hb
+    have hr : 5 * t + d < word.length := by simp [word]; omega
+    simpa only [word, List.get_ofFn, Fin.val_cast, show (5 * t + d) % 5 = d by omega] using h ⟨5 * t + d, hr⟩
   let j := i + (5 * t + 4)
   have hm : j % 6 = 1 := by dsimp [j, t]; omega
   have hj : 7 ≤ j := by dsimp [j] at *; omega

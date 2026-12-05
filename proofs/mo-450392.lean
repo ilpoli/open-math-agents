@@ -52,14 +52,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_450392.main := by
       intro h hh
       rw [mem_range] at hh
       apply lower_term _ _ (by linarith) (Nat.cast_nonneg h)
-      have h3 : (h : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : h ≤ 2 * n + 1)
-      push_cast at h3
-      linarith
-    have hg : ∑ h ∈ range (2 * n + 2), (h : ℝ)
-        = ((2 * n + 1 : ℕ) : ℝ) * (((2 * n + 1 : ℕ) : ℝ) + 1) / 2 := gauss (2 * n + 1)
+      exact_mod_cast (show h ≤ 2*n+1 by omega)
     have h2 : ∑ h ∈ range (2 * n + 2), ((n : ℝ) + (h : ℝ) / (2 * (n : ℝ) + 1))
         = 2 * (n : ℝ) ^ 2 + 3 * n + 1 := by
-      rw [sum_add_distrib, ← sum_div, sum_const, card_range, hg,
+      rw [sum_add_distrib, ← sum_div, sum_const, card_range, gauss (2*n+1),
         nsmul_eq_mul]
       have hd : (2 * (n : ℝ) + 1) ≠ 0 := by linarith
       push_cast

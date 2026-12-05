@@ -4,10 +4,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
 /-!
-The Narayana sum is seven times a coefficient of a power of
-1+13X+42X². Two Euler derivative identities express the neighboring
-coefficients and give a recurrence for the central ones. Eliminating
-those central coefficients gives the desired recurrence.
+The Narayana sum is a coefficient of a power of \(1+13X+42X^2\).
+A single Euler-derivative identity gives the recurrence on those coefficients.
 -/
 
 namespace OMA.S_oeis_a133307
@@ -29,7 +27,7 @@ private theorem j_coeff (u : ℚ) (n k : ℕ) :
       nth_rw 1 [J]
       rw [add_mul,one_mul],coeff_add,mul_assoc,coeff_C_mul]
     cases k with
-    | zero => simp [coeff_X_mul_zero,ih]
+    | zero => simp [ih]
     | succ k =>
       rw [coeff_X_mul,ih,ih,Nat.choose_succ_succ,pow_succ]
       push_cast
@@ -57,91 +55,56 @@ private theorem a_coeff (n : ℕ) (hn : 1≤n) :
     show n-i=(n-1-i)+1 by omega,pow_succ (7:ℚ)]
   ring
 
-private noncomputable def b (n : ℕ) : ℚ := (P^n).coeff n
-
 private theorem euler_zero (f : R) (k : ℕ) :
     (Polynomial.X*derivative f-Polynomial.C (k:ℚ)*f).coeff k=0 := by
   cases k with
-  | zero => simp [coeff_X_mul_zero]
+  | zero => simp
   | succ k =>
     rw [coeff_sub,coeff_X_mul,coeff_derivative,coeff_C_mul]
     push_cast
     ring
 
-private theorem central_rec (m : ℕ) :
-    ((m:ℚ)+2)*b (m+2)=13*(2*(m:ℚ)+3)*b (m+1)-((m:ℚ)+1)*b m := by
-  let H : R := 42*Polynomial.X^2-1
-  let g := H*P^(m+1)
-  have h :
-      Polynomial.X*derivative g-Polynomial.C ((m:ℚ)+2)*g =
-        Polynomial.C ((m:ℚ)+2)*P^(m+2) -
-          Polynomial.C (13*(2*(m:ℚ)+3))*(Polynomial.X*P^(m+1)) +
-          Polynomial.C ((m:ℚ)+1)*(Polynomial.X^2*P^m) := by
+
+private theorem recurrence_shifted (m : ℕ) :
+    ((m : ℚ) + 4) * a (m + 3) - 13 * (2 * (m : ℚ) + 5) * a (m + 2) +
+      ((m : ℚ) + 1) * a (m + 1) = 0 := by
+  let Q : R := -C ((m : ℚ) + 4) - 13 * X + C (42 * ((m : ℚ) + 2)) * X ^ 2
+  let g := Q * P ^ (m + 2)
+  have hpoly :
+      X * derivative g - C ((m : ℚ) + 2) * g =
+        C (((m : ℚ) + 4) * ((m : ℚ) + 2)) * P ^ (m + 3) -
+          C (13 * (2 * (m : ℚ) + 5) * ((m : ℚ) + 3)) * (X * P ^ (m + 2)) +
+          C (((m : ℚ) + 2) * ((m : ℚ) + 3)) * (X ^ 2 * P ^ (m + 1)) := by
     unfold g
-    rw [derivative_mul,derivative_pow_succ,pow_add P m 2,pow_add P m 1]
-    simp only [P,H,derivative_mul,derivative_pow,derivative_one,derivative_ofNat,
-      derivative_X,map_add,map_mul,map_sub,map_one,map_ofNat,Nat.cast_ofNat]
+    rw [derivative_mul, derivative_pow_succ, pow_add P m 3, pow_add P m 2, pow_add P m 1]
+    simp only [P, Q, derivative_neg, derivative_C,
+      derivative_mul, derivative_pow, derivative_one, derivative_ofNat, derivative_X,
+      map_add, map_mul, map_sub, map_one, map_ofNat, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
     ring
-  have h0 := euler_zero g (m+2)
-  rw [show ((m+2:ℕ):ℚ)=(m:ℚ)+2 by push_cast; rfl,h] at h0
-  simp only [coeff_add,coeff_sub,coeff_C_mul,coeff_X_mul,coeff_X_pow_mul,b] at h0
-  unfold b
-  linear_combination h0
-
-private theorem neighbor_coeff (m : ℕ) :
-    (P^(m+1)).coeff (m+2)=42*(P^(m+1)).coeff m := by
-  have h := euler_zero (P^(m+2)) (m+2)
-  have he :
-      Polynomial.X*derivative (P^(m+2))-Polynomial.C ((m+2:ℕ):ℚ)*P^(m+2) =
-        Polynomial.C ((m+2:ℕ):ℚ)*
-          (Polynomial.C 42*(Polynomial.X^2*P^(m+1))-P^(m+1)) := by
-    rw [show m+2=(m+1)+1 by omega,derivative_pow_succ,pow_succ P (m+1)]
-    simp only [P,derivative_mul,derivative_pow,derivative_one,derivative_ofNat,map_add,
-      map_sub,map_mul,map_ofNat,map_one,map_natCast,derivative_X,Nat.cast_one,Nat.cast_add]
-    ring
-  rw [he,coeff_C_mul,coeff_sub,coeff_C_mul,coeff_X_pow_mul] at h
-  have hh : ((m+2:ℕ):ℚ)≠0 := by positivity
-  have hz := (mul_eq_zero.mp h).resolve_left hh
-  linear_combination -hz
-
-private theorem related (m : ℕ) :
-    b (m+2)-13*b (m+1)=12*((m:ℚ)+1)*a (m+1) := by
-  have h := a_coeff (m+1) (by omega)
-  rw [Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one] at h
-  have he : b (m+2) = (P^(m+1)).coeff (m+2) +
-      13*(P^(m+1)).coeff (m+1)+42*(P^(m+1)).coeff m := by
-    unfold b
-    rw [show P^(m+2)=P*P^(m+1) by rw [pow_succ'],show P*P^(m+1)=
-      P^(m+1)+Polynomial.C 13*(Polynomial.X*P^(m+1))+
-        Polynomial.C 42*(Polynomial.X^2*P^(m+1)) by unfold P; simp only [map_ofNat]; ring]
-    simp only [coeff_add,coeff_C_mul,coeff_X_mul,coeff_X_pow_mul]
-  rw [neighbor_coeff] at he
-  unfold b at *
-  linear_combination he - 12*h
-
-private theorem recur (m : ℕ) :
-    ((m:ℚ)+4)*a (m+3) + 13*(-2*(m:ℚ)-5)*a (m+2) + ((m:ℚ)+1)*a (m+1)=0 := by
-  have hr0 := central_rec (m+1)
-  have hr1 := central_rec (m+2)
-  have hs0 := related m
-  have hs1 := related (m+1)
-  have hs2 := related (m+2)
-  have hn : 12*((m:ℚ)+2)*((m:ℚ)+3) ≠ 0 := by positivity
-  simp only [Nat.add_assoc,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat] at *
-  apply mul_left_cancel₀ hn
-  linear_combination ((m:ℚ)+2)*hr1-13*((m:ℚ)+3)*hr0 -
-    ((m:ℚ)+2)*((m:ℚ)+4)*hs2+13*(2*(m:ℚ)+5)*((m:ℚ)+3)*hs1 -
-    ((m:ℚ)+2)*((m:ℚ)+3)*hs0
+  have he := euler_zero g (m + 2)
+  rw [Nat.cast_add, Nat.cast_ofNat, hpoly] at he
+  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_pow_mul] at he
+  have h1 := a_coeff (m + 1) (by omega)
+  have h2 := a_coeff (m + 2) (by omega)
+  have h3 := a_coeff (m + 3) (by omega)
+  simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, Nat.add_sub_cancel,
+    show m + 2 - 1 = m + 1 by omega, show m + 3 - 1 = m + 2 by omega] at h1 h2 h3
+  apply mul_left_cancel₀ (show ((m : ℚ) + 2) * ((m : ℚ) + 3) ≠ 0 by positivity)
+  linear_combination 7 * he + ((m : ℚ) + 4) * ((m : ℚ) + 2) * h3 -
+    13 * (2 * (m : ℚ) + 5) * ((m : ℚ) + 3) * h2 + ((m : ℚ) + 2) * ((m : ℚ) + 3) * h1
 
 end OMA.S_oeis_a133307
 
 open OMA.S_oeis_a133307 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a133307.main := by
   intro n hn
-  by_cases h : n=2
+  by_cases h : n = 2
   · subst n
     decide +kernel
-  · let m := n-3
-    have hm : n=m+3 := by omega
-    rw [hm,show m+3-1=m+2 by omega,show m+3-2=m+1 by omega,Nat.cast_add,Nat.cast_ofNat]
-    linear_combination recur m
+  · let m := n - 3
+    have hm : n = m + 3 := by omega
+    rw [hm, show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega,
+      Nat.cast_add, Nat.cast_ofNat]
+    linear_combination recurrence_shifted m
+
+

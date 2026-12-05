@@ -105,13 +105,6 @@ theorem r1_inv : Function.Involutive r1 := by
   funext j
   fin_cases j <;> simp [r1] <;> ring
 
-/-- Control: the product `s_1 s_2 s_3` of the three reflections is the Coxeter matrix. -/
-theorem controls_product (x : Fin 3 → ℝ) :
-    sRefl U0 0 (sRefl U0 1 (sRefl U0 2 x)) = coxeterMatrix U0 *ᵥ x := by
-  rw [sRefl0, sRefl1, sRefl2, coxeter_U0]
-  funext j
-  fin_cases j <;> simp [r0, r1, r2, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-
 noncomputable def σ0 : Equiv.Perm (Fin 3 → ℝ) := Function.Involutive.toPerm r0 r0_inv
 noncomputable def σ1 : Equiv.Perm (Fin 3 → ℝ) := Function.Involutive.toPerm r1 r1_inv
 

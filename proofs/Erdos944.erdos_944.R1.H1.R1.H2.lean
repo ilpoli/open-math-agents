@@ -371,36 +371,6 @@ theorem colorable_delete_vertex_of_punctured {V : Type*} (G : SimpleGraph V) {k 
 
 /-- Punctured colorings and a lower bound on bad edges imply the exact graph-theoretic
 conclusion needed by Erdős 944. -/
-theorem critical_robust_of_punctured {V : Type*} [Finite V] [Nonempty V]
-    (G : SimpleGraph V) {k r : Nat}
-    (hholes : ∀ v, ∃ c : V → Fin k,
-      ∀ u w, u ≠ v → w ≠ v → G.Adj u w → c u ≠ c w)
-    (hbad : ∀ c : V → Fin k, r < (badEdges G c).ncard) :
-    Erdos944.SimpleGraph.IsErdos944 G (k + 1) r := by
-  change G.IsCritical (k + 1) ∧
-    ∀ edges : Set (Sym2 V), G.IsCriticalEdges edges → r < edges.ncard
-  obtain ⟨v⟩ := ‹Nonempty V›
-  obtain ⟨c, hc⟩ := hholes v
-  have hfull := colorable_succ_of_punctured G v c hc
-  have hnot := not_colorable_of_badEdges_bound G hbad
-  have hχ : G.chromaticNumber = (k : ENat) + 1 :=
-    SimpleGraph.chromaticNumber_eq_iff_colorable_not_colorable.mpr ⟨hfull, hnot⟩
-  refine ⟨⟨by simpa using hχ, ?_⟩, ?_⟩
-  · intro x
-    obtain ⟨cx, hcx⟩ := hholes x
-    have hcol := colorable_delete_vertex_of_punctured G x cx hcx
-    change ((⊤ : G.Subgraph).deleteVerts {x}).coe.chromaticNumber <
-      (⊤ : G.Subgraph).coe.chromaticNumber
-    rw [SimpleGraph.chromaticNumber_congr SimpleGraph.Subgraph.topIso, hχ]
-    exact lt_of_le_of_lt hcol.chromaticNumber_le (ENat.lt_natCast_add_one_iff.mpr le_rfl)
-  · intro edges hcrit
-    have hlt : (G.deleteEdges edges).chromaticNumber < (k : ENat) + 1 := by
-      simpa only [SimpleGraph.IsCriticalEdges, hχ] using hcrit
-    have hle := ENat.lt_natCast_add_one_iff.mp hlt
-    obtain ⟨ce⟩ := SimpleGraph.chromaticNumber_le_iff_colorable.mp hle
-    exact lt_of_lt_of_le (hbad ce) (Set.ncard_le_ncard (badEdges_subset_of_deleted G edges ce))
-
-/-- With no inverse pair among the chosen directions, oriented connection edges are unique. -/
 theorem connection_edge_injective {A : Type*} [AddCommGroup A] {a b v w : A}
     (hab : a ≠ -b) (he : s(v, v + a) = s(w, w + b)) : a = b ∧ v = w := by
   rcases Sym2.eq_iff.mp he with ⟨hv, hs⟩ | ⟨hv, hs⟩
@@ -1087,16 +1057,6 @@ theorem card_bad_direction_family_le {A I : Type*} [AddCommGroup A] [Finite A] [
   have hcard := Fintype.card_le_of_injective edge hinj
   simpa only [Set.fintypeCard_eq_ncard] using hcard
 
-theorem exists_good_direction {A I : Type*} [AddCommGroup A] [Finite A] [Fintype I]
-    (G : SimpleGraph A) (c : A → Fin 3) (s : I → A)
-    (hsep : ∀ i j, i ≠ j → SignedDistinct (s i) (s j))
-    (hadj : ∀ i v, G.Adj v (v + s i))
-    (hsize : (badEdges G c).ncard < Fintype.card I) : ∃ i, GoodDirection c (s i) := by
-  by_contra hnone
-  have hbad : ∀ i, ¬ GoodDirection c (s i) := fun i hi => hnone ⟨i, hi⟩
-  exact (card_bad_direction_family_le G c s hsep hadj hbad).not_gt hsize
-
-/-- Among `r` disjoint three-step words avoiding a bad target direction, one word is wholly proper. -/
 theorem exists_good_word {A : Type*} [AddCommGroup A] [Finite A]
     (G : SimpleGraph A) (c : A → Fin 3) (r : Nat) (target : A) (W : Fin r → Fin 3 → A)
     (htarget : ∀ v, G.Adj v (v + target))
@@ -1159,25 +1119,7 @@ def HasRobustWords {A : Type*} [AddCommGroup A] (G : SimpleGraph A) (r : Nat) (s
     (∀ i p, SignedDistinct s (W i p)) ∧
     (∀ i j, i ≠ j → ∀ p q, SignedDistinct (W i p) (W j q))
 
-theorem threeStepReachable_of_robust_words {A : Type*} [AddCommGroup A] [Finite A]
-    (G : SimpleGraph A) (c : A → Fin 3) {r : Nat} {s : A}
-    (hs : ∀ v, G.Adj v (v + s)) (hwords : HasRobustWords G r s)
-    (hbad : (badEdges G c).ncard ≤ r) : ThreeStepReachable c s := by
-  by_cases hg : GoodDirection c s
-  · exact hg.threeStepReachable
-  obtain ⟨W, hsum, hadj, havoid, hdisjoint⟩ := hwords
-  obtain ⟨i, hi⟩ := exists_good_word G c r s W hs hg hadj havoid hdisjoint hbad
-  exact ⟨W i 0, W i 1, W i 2, hsum i, hi 0, hi 1, hi 2⟩
 
-theorem flux_exceeds_period_of_positive_deficit {n : Nat} (hn : 0 < n) {x z W : Int}
-    (hflux : W = 3 * (n : Int) + 6 * x + 6 * n * z)
-    (hdef : 0 < characterDeficit n x) : (n : Int) < W ∨ W < -(n : Int) := by
-  by_contra h
-  have hlo : -(n : Int) ≤ W := by omega
-  have hhi : W ≤ (n : Int) := by omega
-  have hzero := characterDeficit_le_of_flux hn (show (0 : Int) ≤ 0 by omega) hflux
-    (by omega : -(n : Int) - 2 * 0 ≤ W) (by omega : W ≤ (n : Int) + 2 * 0)
-  omega
 
 theorem partialSum_eq_sum_range (f : Nat → Int) (n : Nat) :
     partialSum f n = ∑ j ∈ Finset.range n, f j := by
@@ -1367,33 +1309,6 @@ theorem IsColorLift.deficit_le {n : Nat} [NeZero n] {c : ZMod n → Fin 3}
     (by simpa only [Int.mul_assoc] using hflux) hb.1 hb.2
 
 /-- Both the total deficit estimate and all compatible flux witnesses use the same character. -/
-theorem exists_character_with_lifts {n : Nat} [NeZero n]
-    (G : SimpleGraph (ZMod n)) (c : ZMod n → Fin 3) (J : Finset (ZMod n)) (u : (ZMod n)ˣ)
-    (hJ : ∀ a ∈ J, ∀ b ∈ J, a ≠ -b)
-    (hadj : ∀ a ∈ J, ∀ v, G.Adj v (v + a)) (hu : GoodDirection c u)
-    (hwalk : ∀ s ∈ J, ThreeStepReachable c s) :
-    ∃ K : Int,
-      (∑ s ∈ J, characterDeficit n (K * (s.val : Int))) ≤ (badEdges G c).ncard ∧
-      (∀ s, ThreeStepReachable c s → ∃ (e : ZMod n → Int) (z : Int),
-        IsColorLift c u s e ∧
-          (∑ v : ZMod n, e v) = 3 * (n : Int) + 6 * K * s.val + 6 * n * z) := by
-  obtain ⟨K, hK⟩ := exists_group_flux_character c u
-  refine ⟨K, ?_, ?_⟩
-  · have hb : ∀ s ∈ J, characterDeficit n (K * (s.val : Int)) ≤
-        ({v : ZMod n | c v = c (v + s)}.ncard : Int) := by
-      intro s hs
-      obtain ⟨e, he⟩ := exists_colorLift c hu (hwalk s hs)
-      obtain ⟨z, hz⟩ := hK s e he
-      exact he.deficit_le hz
-    have hsum := Finset.sum_le_sum hb
-    have hcard := sum_bad_connections_le G c J hJ hadj
-    have hcard' : (∑ s ∈ J, ({v : ZMod n | c v = c (v + s)}.ncard : Int)) ≤
-        (badEdges G c).ncard := by exact_mod_cast hcard
-    exact hsum.trans hcard'
-  · intro s hs
-    obtain ⟨e, he⟩ := exists_colorLift c hu hs
-    obtain ⟨z, hz⟩ := hK s e he
-    exact ⟨e, z, he, hz⟩
 
 theorem ThreeStepReachable.neg {A : Type*} [AddCommGroup A] {c : A → Fin 3} {s : A}
     (hs : ThreeStepReachable c s) : ThreeStepReachable c (-s) := by
@@ -1488,87 +1403,6 @@ def HasAndrasfaiGaps {n : Nat} (G : SimpleGraph (ZMod n)) (a : (ZMod n)ˣ) (t : 
         (x + ((b * (3 * t + 1) + j : Nat) : ZMod n) * (a : ZMod n))
 
 /-- Few bad edges bound the flux in any unit direction whose cycle has filled gaps. -/
-theorem flux_bounds_of_andrasfai_gaps {n : Nat} [NeZero n]
-    (G : SimpleGraph (ZMod n)) (c : ZMod n → Fin 3) (a : (ZMod n)ˣ) {t : Nat}
-    (ht : 3 * t + 1 < n) (hgaps : HasAndrasfaiGaps G a t)
-    (hbad : (badEdges G c).ncard ≤ t) (e : ZMod n → Int)
-    (hstep : ∀ v, e v ≤ maxStep (c v) (c (v + (a : ZMod n))) ∧
-      -e v ≤ maxStep (c (v + (a : ZMod n))) (c v)) :
-    -(n : Int) ≤ ∑ v : ZMod n, e v ∧ (∑ v : ZMod n, e v) ≤ (n : Int) := by
-  obtain ⟨m, x, hn, hg⟩ := hgaps
-  let q := 3 * t + 1
-  let F : Nat → Int := fun j => e (x + (j : ZMod n) * (a : ZMod n))
-  have hgap : ∀ b < m, -(3 * (t : Int) + 1) ≤ windowSum F (b * q) q ∧
-      windowSum F (b * q) q ≤ 3 * (t : Int) + 1 := by
-    intro b hb
-    let f : Nat → ZMod n := fun j => x + ((b * q + j : Nat) : ZMod n) * (a : ZMod n)
-    apply path_gain_bounds_of_badEdges_bound G c t f (fun j => F (b * q + j))
-    · intro i hi j hj he
-      exact affine_unit_injective_on_interval x a (b * q) (by omega) (by omega) he
-    · exact hg b hb
-    · exact hbad
-    · intro j _
-      have hnext : f (j + 1) = f j + (a : ZMod n) := by
-        dsimp [f]
-        simp only [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-        abel
-      change e (f j) ≤ maxStep (c (f j)) (c (f (j + 1))) ∧
-        -e (f j) ≤ maxStep (c (f (j + 1))) (c (f j))
-      rw [hnext]
-      exact hstep (f j)
-  have hhi := partialSum_le (fun b => windowSum F (b * q) q) (3 * (t : Int) + 1) m
-    (fun b hb => (hgap b hb).2)
-  have hlo := partialSum_le (fun b => -windowSum F (b * q) q) (3 * (t : Int) + 1) m
-    (fun b hb => by have h := (hgap b hb).1; omega)
-  rw [partialSum_neg, ← partialSum_blocks, ← hn] at hlo
-  rw [← partialSum_blocks, ← hn] at hhi
-  have hsum : partialSum F n = ∑ v : ZMod n, e v := sum_affine_unit e x a
-  have hn' : (n : Int) = (m : Int) * (3 * (t : Int) + 1) := by exact_mod_cast hn
-  rw [hsum, ← hn'] at hlo hhi
-  exact ⟨by omega, hhi⟩
-
-/-- A finite construction criterion for the full robustness and vertex criticality at four colors. -/
-theorem erdos944_four_of_filled_gaps {n : Nat} [NeZero n] {I : Type*} [Fintype I]
-    (G : SimpleGraph (ZMod n)) (J : Finset (ZMod n)) (a : I → (ZMod n)ˣ) {r t : Nat}
-    (hrt : r ≤ t) (htn : 3 * t + 1 < n) (hsize : r < Fintype.card I)
-    (hholes : ∀ v, ∃ c : ZMod n → Fin 3,
-      ∀ u w, u ≠ v → w ≠ v → G.Adj u w → c u ≠ c w)
-    (hJ : ∀ s ∈ J, ∀ s' ∈ J, s ≠ -s')
-    (hadj : ∀ s ∈ J, ∀ v, G.Adj v (v + s))
-    (hsep : ∀ i j, i ≠ j → SignedDistinct (a i : ZMod n) (a j : ZMod n))
-    (hrep : ∀ i, (a i : ZMod n) ∈ J ∨ -(a i : ZMod n) ∈ J)
-    (hwords : ∀ s ∈ J, HasRobustWords G r s)
-    (hgaps : ∀ i, HasAndrasfaiGaps G (a i) t)
-    (hcharacter : ∀ K : Int, (∑ s ∈ J, characterDeficit n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit n (K * ((a i : ZMod n).val : Int))) :
-    Erdos944.SimpleGraph.IsErdos944 G 4 r := by
-  apply critical_robust_of_punctured G hholes
-  intro c
-  by_contra hmany
-  have hbad : (badEdges G c).ncard ≤ r := by omega
-  have haadj : ∀ i v, G.Adj v (v + (a i : ZMod n)) := by
-    intro i v
-    rcases hrep i with hi | hi
-    · exact hadj _ hi v
-    · have h := (hadj _ hi (v + (a i : ZMod n))).symm
-      simpa only [add_assoc, add_neg_cancel, add_zero] using h
-  obtain ⟨i₀, hi₀⟩ := exists_good_direction G c (fun i => (a i : ZMod n)) hsep haadj
-    (hbad.trans_lt hsize)
-  have hwalk : ∀ s ∈ J, ThreeStepReachable c s := fun s hs =>
-    threeStepReachable_of_robust_words G c (hadj s hs) (hwords s hs) hbad
-  obtain ⟨K, hK, hlifts⟩ := exists_character_with_lifts G c J (a i₀) hJ hadj hi₀ hwalk
-  have hKr : (∑ s ∈ J, characterDeficit n (K * (s.val : Int))) ≤ (r : Int) :=
-    hK.trans (by exact_mod_cast hbad)
-  obtain ⟨i, hi⟩ := hcharacter K hKr
-  have hai : ThreeStepReachable c (a i : ZMod n) := by
-    rcases hrep i with hi | hi
-    · exact hwalk _ hi
-    · simpa only [neg_neg] using (hwalk _ hi).neg
-  obtain ⟨e, z, he, hz⟩ := hlifts (a i : ZMod n) hai
-  have hb := flux_bounds_of_andrasfai_gaps G c (a i) htn (hgaps i) (hbad.trans hrt) e he.max_bounds
-  have hlarge := flux_exceeds_period_of_positive_deficit (NeZero.pos n)
-    (by simpa only [Int.mul_assoc] using hz) hi
-  omega
 
 theorem normalizedCoordinate_dvd_of_same_residue {n q : Nat} [NeZero n]
     (hq : q ∣ n) (a : (ZMod n)ˣ) {v x : ZMod n}
@@ -1635,88 +1469,10 @@ def FilledGapEdge {n q : Nat} (hq : q ∣ n) (a : ZMod q → (ZMod n)ˣ)
       u = x + (j : ZMod n) * (a i : ZMod n) ∧ w = x + (k : ZMod n) * (a i : ZMod n)
 
 /-- The cyclic connection graph with an Andrásfai graph inserted into every designated gap. -/
-def augmentedGraph {n q : Nat} (hq : q ∣ n) (a : ZMod q → (ZMod n)ˣ)
-    (J : Finset (ZMod n)) : SimpleGraph (ZMod n) where
-  Adj u w := u ≠ w ∧ (w - u ∈ J ∨ u - w ∈ J ∨ FilledGapEdge hq a u w ∨ FilledGapEdge hq a w u)
-  symm.symm u w h := by
-    refine ⟨h.1.symm, ?_⟩
-    rcases h.2 with h | h | h | h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inr h))
-    · exact Or.inr (Or.inr (Or.inl h))
-  loopless.irrefl u h := h.1 rfl
 
-theorem augmentedGraph_core_adj {n q : Nat} (hq : q ∣ n) (a : ZMod q → (ZMod n)ˣ)
-    (J : Finset (ZMod n)) (hJ : ∀ s ∈ J, ∀ s' ∈ J, s ≠ -s') {s : ZMod n} (hs : s ∈ J)
-    (v : ZMod n) : (augmentedGraph hq a J).Adj v (v + s) := by
-  refine ⟨?_, Or.inl (by simpa only [add_sub_cancel_left] using hs)⟩
-  intro he
-  have hz : s = 0 := by simpa only [add_eq_left] using he.symm
-  exact hJ s hs s hs (by simp only [hz, neg_zero])
 
-theorem filledGapEdge_puncturedColor {n q : Nat} [NeZero n]
-    (hn : n % 3 = 1) (hq : q ∣ n) (a : ZMod q → (ZMod n)ˣ)
-    (hoff : ∀ i j : ZMod q, i ≠ j → ∀ ℓ : Nat, ℓ ≤ q → ℓ % 3 = 1 →
-      NormalDifference n (((↑(a i)⁻¹ : ZMod n) * (ℓ : ZMod n) * (a j : ZMod n)).val))
-    {v u w : ZMod n} (hu : u ≠ v) (hw : w ≠ v) (hgap : FilledGapEdge hq a u w) :
-    puncturedColor (a (ZMod.castHom hq (ZMod q) v)) v u ≠
-      puncturedColor (a (ZMod.castHom hq (ZMod q) v)) v w := by
-  obtain ⟨i, x, j, k, hx, hjk, hk, hd, rfl, rfl⟩ := hgap
-  let p := ZMod.castHom hq (ZMod q) v
-  by_cases hip : i = p
-  · simp only [hip] at hx hu hw ⊢
-    exact puncturedColor_ne_in_same_gap hq (a p) hx hjk hk hd hu hw
-  · apply puncturedColor_ne_of_normalDifference hn (a p) hu hw
-    have he : normalizedCoordinate (a p)
-        (x + (j : ZMod n) * (a i : ZMod n)) (x + (k : ZMod n) * (a i : ZMod n)) =
-        (((↑(a p)⁻¹ : ZMod n) * ((k - j : Nat) : ZMod n) * (a i : ZMod n)).val) := by
-      unfold normalizedCoordinate
-      congr 1
-      rw [Nat.cast_sub (by omega : j ≤ k)]
-      ring
-    rw [he]
-    exact hoff p i (Ne.symm hip) (k - j) (by omega) hd
 
-theorem augmentedGraph_punctured {n q : Nat} [NeZero n]
-    (hn : n % 3 = 1) (hq : q ∣ n) (a : ZMod q → (ZMod n)ˣ) (J : Finset (ZMod n))
-    (hnormal : ∀ i : ZMod q, ∀ s ∈ J, NormalDifference n (((↑(a i)⁻¹ : ZMod n) * s).val))
-    (hoff : ∀ i j : ZMod q, i ≠ j → ∀ ℓ : Nat, ℓ ≤ q → ℓ % 3 = 1 →
-      NormalDifference n (((↑(a i)⁻¹ : ZMod n) * (ℓ : ZMod n) * (a j : ZMod n)).val))
-    (v : ZMod n) : ∃ c : ZMod n → Fin 3,
-      ∀ u w, u ≠ v → w ≠ v → (augmentedGraph hq a J).Adj u w → c u ≠ c w := by
-  let p := ZMod.castHom hq (ZMod q) v
-  refine ⟨puncturedColor (a p) v, ?_⟩
-  intro u w hu hw hedge
-  rcases hedge.2 with hs | hs | hg | hg
-  · exact puncturedColor_ne_of_normalDifference hn (a p) hu hw (hnormal p (w - u) hs)
-  · exact (puncturedColor_ne_of_normalDifference hn (a p) hw hu (hnormal p (u - w) hs)).symm
-  · exact filledGapEdge_puncturedColor hn hq a hoff hu hw hg
-  · exact (filledGapEdge_puncturedColor hn hq a hoff hw hu hg).symm
 
-theorem augmentedGraph_filled_gaps {n t : Nat} [NeZero n]
-    (hq : 3 * t + 1 ∣ n) (hn : 3 * t + 1 < n)
-    (a : ZMod (3 * t + 1) → (ZMod n)ˣ) (J : Finset (ZMod n)) (i : ZMod (3 * t + 1)) :
-    HasAndrasfaiGaps (augmentedGraph hq a J) (a i) t := by
-  let q := 3 * t + 1
-  let : NeZero q := ⟨by dsimp [q]; omega⟩
-  let x : ZMod n := (i.val : ZMod n)
-  have hx : ZMod.castHom hq (ZMod q) x = i := by
-    simp only [x, map_natCast, ZMod.natCast_zmod_val]
-  refine ⟨n / q, x, (Nat.div_mul_cancel hq).symm, ?_⟩
-  intro b _ j hj k hk hjk hd
-  refine ⟨?_, Or.inr (Or.inr (Or.inl ?_))⟩
-  · intro he
-    have h := affine_unit_injective_on_interval x (a i) (b * q) (by omega) (by omega) he
-    omega
-  · refine ⟨i, x + ((b * q : Nat) : ZMod n) * (a i : ZMod n), j, k, ?_, hjk, by omega, hd, ?_, ?_⟩
-    · have hzero : ((b * q : Nat) : ZMod q) = 0 := by
-        simp only [Nat.cast_mul, ZMod.natCast_self, mul_zero]
-      simpa only [map_add, map_mul, map_natCast, hzero, zero_mul, add_zero] using hx
-    · simp only [q, Nat.cast_add, add_mul, add_assoc]
-    · simp only [q, Nat.cast_add, add_mul, add_assoc]
-
-/-- An arithmetic version of the robust-word requirement, before a graph is assembled. -/
 def HasSignedWords {A : Type*} [AddCommGroup A] (J : Finset A) (r : Nat) (s : A) : Prop :=
   ∃ W : Fin r → Fin 3 → A,
     (∀ i, W i 0 + W i 1 + W i 2 = s) ∧
@@ -1736,30 +1492,6 @@ theorem HasSignedWords.to_robust_words {A : Type*} [AddCommGroup A]
     simpa only [add_assoc, add_neg_cancel, add_zero] using he
 
 /-- The entire graph construction is reduced to finite arithmetic conditions on cyclic data. -/
-theorem erdos944_four_of_cyclic_data {n r t : Nat} [NeZero n]
-    (hrt : r ≤ t) (hn : n % 3 = 1) (hq : 3 * t + 1 ∣ n) (htn : 3 * t + 1 < n)
-    (a : ZMod (3 * t + 1) → (ZMod n)ˣ) (J : Finset (ZMod n))
-    (hJ : ∀ s ∈ J, ∀ s' ∈ J, s ≠ -s')
-    (hsep : ∀ i j, i ≠ j → SignedDistinct (a i : ZMod n) (a j : ZMod n))
-    (hrep : ∀ i, (a i : ZMod n) ∈ J ∨ -(a i : ZMod n) ∈ J)
-    (hnormal : ∀ i, ∀ s ∈ J, NormalDifference n (((↑(a i)⁻¹ : ZMod n) * s).val))
-    (hoff : ∀ i j, i ≠ j → ∀ ℓ : Nat, ℓ ≤ 3 * t + 1 → ℓ % 3 = 1 →
-      NormalDifference n (((↑(a i)⁻¹ : ZMod n) * (ℓ : ZMod n) * (a j : ZMod n)).val))
-    (hwords : ∀ s ∈ J, HasSignedWords J r s)
-    (hcharacter : ∀ K : Int, (∑ s ∈ J, characterDeficit n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit n (K * ((a i : ZMod n).val : Int))) :
-    ∃ G : SimpleGraph (ZMod n), Erdos944.SimpleGraph.IsErdos944 G 4 r := by
-  let : NeZero (3 * t + 1) := ⟨by omega⟩
-  let G := augmentedGraph hq a J
-  have hadj : ∀ s ∈ J, ∀ v, G.Adj v (v + s) := fun s hs v =>
-    augmentedGraph_core_adj hq a J hJ hs v
-  refine ⟨G, erdos944_four_of_filled_gaps G J a hrt htn ?_ ?_ hJ hadj hsep hrep ?_ ?_ hcharacter⟩
-  · rw [ZMod.card]
-    omega
-  · exact augmentedGraph_punctured hn hq a J hnormal hoff
-  · intro s hs
-    exact (hwords s hs).to_robust_words G hadj
-  · exact augmentedGraph_filled_gaps hq htn a J
 
 theorem normalDifference_pos {n s : Nat} (hn : 1 < n) (hs : NormalDifference n s) :
     0 < s := by
@@ -1901,20 +1633,6 @@ theorem ShortCompatible.rep {n : Nat} [NeZero n] {I : Type*} {q : Nat}
     (unit_ne_neg hn' (a i)) (fun j => ha.normal (by omega) j i)
 
 /-- Only the word and character conditions remain after constructing short compatible units. -/
-theorem erdos944_four_of_short_compatible {n r t : Nat} [NeZero n]
-    (hrt : r ≤ t) (hn : n % 3 = 1) (hq : 3 * t + 1 ∣ n) (htn : 3 * t + 1 < n)
-    (a : ZMod (3 * t + 1) → (ZMod n)ˣ) (ha : ShortCompatible (3 * t + 1) a)
-    (hwords : ∀ s ∈ canonicalConnections a, HasSignedWords (canonicalConnections a) r s)
-    (hcharacter : ∀ K : Int,
-      (∑ s ∈ canonicalConnections a, characterDeficit n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit n (K * ((a i : ZMod n).val : Int))) :
-    ∃ G : SimpleGraph (ZMod n), Erdos944.SimpleGraph.IsErdos944 G 4 r := by
-  have hn' : 2 < n := by omega
-  apply erdos944_four_of_cyclic_data hrt hn hq htn a (canonicalConnections a)
-    (canonicalConnections_no_inverse_pairs a)
-    (fun _ _ hij => ha.signedDistinct hn hn' hij) (ha.rep hn hn')
-    (fun i _ hs => canonicalConnections_normal a i hs)
-    (fun _ _ hij _ hℓ hmod => ha.off_lengths htn hij hℓ hmod) hwords hcharacter
 
 theorem disjoint_words_of_avoidance {A : Type*} [AddCommGroup A] (J : Finset A)
     (s : A) (B r : Nat)
@@ -2000,63 +1718,9 @@ theorem hasSignedWords_of_avoidance {A : Type*} [AddCommGroup A]
     simpa only [F, Finset.mem_insert, Finset.mem_singleton, not_or] using havoid i p
   exact (show SignedDistinct (W i p) s from hw).symm
 
-theorem badEdges_le_of_injective_map {V W : Type*} [Finite W]
-    (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (hf : Function.Injective f)
-    (hadj : ∀ v w, G.Adj v w → H.Adj (f v) (f w)) {k : Nat} (c : W → Fin k) :
-    (badEdges G (fun v => c (f v))).ncard ≤ (badEdges H c).ncard := by
-  apply Set.ncard_le_ncard_of_injOn (Sym2.map f)
-  · rintro e ⟨v, w, rfl, hvw, hc⟩
-    exact ⟨f v, f w, Sym2.map_mk f v w, hadj v w hvw, hc⟩
-  · exact (Sym2.map.injective hf).injOn
 
-theorem punctured_coloring_of_critical {V : Type*} (G : SimpleGraph V) {k : Nat}
-    (hk : 0 < k) (hG : G.IsCritical (k + 1)) (v : V) :
-    ∃ c : V → Fin k, ∀ u w, u ≠ v → w ≠ v → G.Adj u w → c u ≠ c w := by
-  classical
-  have hlt := hG.2 v
-  change ((⊤ : G.Subgraph).deleteVerts {v}).coe.chromaticNumber <
-    (⊤ : G.Subgraph).coe.chromaticNumber at hlt
-  rw [SimpleGraph.chromaticNumber_congr SimpleGraph.Subgraph.topIso, hG.1, Nat.cast_add,
-    Nat.cast_one] at hlt
-  obtain ⟨C⟩ := SimpleGraph.chromaticNumber_le_iff_colorable.mp (ENat.lt_natCast_add_one_iff.mp hlt)
-  let c : V → Fin k := fun w => if h : w = v then ⟨0, hk⟩ else C ⟨w, by simpa using h⟩
-  refine ⟨c, ?_⟩
-  intro u w hu hw hadj
-  simp only [c, dif_neg hu, dif_neg hw]
-  apply C.valid
-  exact SimpleGraph.Subgraph.deleteVerts_adj.mpr
-    ⟨by simp, by simpa using hu, by simp, by simpa using hw, hadj⟩
 
-theorem badEdges_bound_of_erdos944 {V : Type*} (G : SimpleGraph V) {k r : Nat}
-    (hG : Erdos944.SimpleGraph.IsErdos944 G (k + 1) r) (c : V → Fin k) :
-    r < (badEdges G c).ncard := by
-  apply hG.2
-  have hcol : (G.deleteEdges (badEdges G c)).Colorable k := by
-    refine ⟨SimpleGraph.Coloring.mk c ?_⟩
-    intro v w hadj heq
-    have h := SimpleGraph.deleteEdges_adj.mp hadj
-    exact h.2 ⟨v, w, rfl, h.1, heq⟩
-  change (G.deleteEdges (badEdges G c)).chromaticNumber < G.chromaticNumber
-  rw [hG.1.1, Nat.cast_add, Nat.cast_one]
-  exact lt_of_le_of_lt hcol.chromaticNumber_le (ENat.lt_natCast_add_one_iff.mpr le_rfl)
 
-theorem erdos944_of_equiv {V W : Type*} [Finite V] [Nonempty V]
-    (G : SimpleGraph V) (e : W ≃ V) {k r : Nat} (hk : 0 < k)
-    (hG : Erdos944.SimpleGraph.IsErdos944 G (k + 1) r) :
-    Erdos944.SimpleGraph.IsErdos944 (G.comap e) (k + 1) r := by
-  let : Finite W := Finite.of_equiv V e.symm
-  let : Nonempty W := ⟨e.symm (Classical.choice (inferInstance : Nonempty V))⟩
-  apply critical_robust_of_punctured
-  · intro v
-    obtain ⟨c, hc⟩ := punctured_coloring_of_critical G hk hG.1 (e v)
-    refine ⟨fun w => c (e w), ?_⟩
-    intro u w hu hw hadj
-    exact hc (e u) (e w) (fun he => hu (e.injective he)) (fun he => hw (e.injective he)) hadj
-  · intro c
-    have hb := badEdges_bound_of_erdos944 G hG (fun v => c (e.symm v))
-    have hle := badEdges_le_of_injective_map G (G.comap e) e.symm e.symm.injective
-      (by intro v w h; simpa only [SimpleGraph.comap_adj, Equiv.apply_symm_apply] using h) c
-    exact hb.trans_le hle
 
 theorem exists_large_crt {I : Type*} [Fintype I] (m a : I → Nat)
     (hm : ∀ i, 0 < m i) (hcop : Pairwise (fun i j => (m i).Coprime (m j))) (B : Nat) :
@@ -2994,50 +2658,7 @@ theorem parameter_coordinates_determine_class {q N : Nat} (hq : 0 < q)
   exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h15, hprod⟩
 
 /-- A finite witness in the representation required by the parent reduction. -/
-def Witness (s r : ℕ) : Prop :=
-  ∃ (n : ℕ) (G : SimpleGraph (Fin (n + 1))),
-    (∀ v, ∃ c : {x : Fin (n + 1) // x ≠ v} → Fin s,
-      ∀ x y, G.Adj x.val y.val → c x ≠ c y) ∧
-    ∀ D : Finset (Sym2 (Fin (n + 1))), D.card ≤ r →
-      ¬ (G.deleteEdges (D : Set _)).Colorable s
 
-theorem witness_of_finite {V : Type} [Fintype V] [Nonempty V] (G : SimpleGraph V)
-    {s r : ℕ} (hs : 0 < s) (hG : Erdos944.SimpleGraph.IsErdos944 G (s + 1) r) :
-    Witness s r := by
-  classical
-  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (Fintype.card_pos (α := V)))
-  let e := (Fintype.equivFinOfCardEq hn).symm
-  let H := G.comap e
-  have hH : Erdos944.SimpleGraph.IsErdos944 H (s + 1) r := erdos944_of_equiv G e hs hG
-  refine ⟨n, H, ?_, ?_⟩
-  · intro v
-    obtain ⟨c, hc⟩ := punctured_coloring_of_critical H hs hH.1 v
-    exact ⟨fun x => c x.val, fun x y => hc x.val y.val x.property y.property⟩
-  · intro D hD hc
-    have hdrop : (H.deleteEdges (D : Set _)).chromaticNumber < H.chromaticNumber := by
-      rw [hH.1.1, Nat.cast_add, Nat.cast_one]
-      exact lt_of_le_of_lt hc.chromaticNumber_le (ENat.lt_natCast_add_one_iff.mpr le_rfl)
-    change H.IsCriticalEdges (D : Set (Sym2 (Fin (n+1)))) at hdrop
-    have hbound : r < (D : Set (Sym2 (Fin (n+1)))).ncard := hH.2 D hdrop
-    rw [Set.ncard_coe_finset] at hbound
-    omega
-
-/-- The arithmetic hypotheses give a finite four-chromatic graph with the required deletion properties. -/
-theorem erdos944_four_from_arithmetic_conditions {n r t : Nat} [NeZero n]
-    (hrt : r ≤ t) (hn : n % 3 = 1) (hq : 3 * t + 1 ∣ n) (htn : 3 * t + 1 < n)
-    (a : ZMod (3 * t + 1) → (ZMod n)ˣ) (ha : ShortCompatible (3 * t + 1) a)
-    (hwords : ∀ s ∈ canonicalConnections a, ∀ F : Finset (ZMod n), F.card ≤ 6 * r + 2 →
-      ∃ w : Fin 3 → ZMod n, w 0 + w 1 + w 2 = s ∧
-        (∀ p, w p ∈ canonicalConnections a ∨ -w p ∈ canonicalConnections a) ∧
-        (∀ p, w p ∉ F))
-    (hcharacter : ∀ K : Int,
-      (∑ s ∈ canonicalConnections a, characterDeficit n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit n (K * ((a i : ZMod n).val : Int))) :
-    Witness 3 r := by
-  have hrobust : ∀ s ∈ canonicalConnections a, HasSignedWords (canonicalConnections a) r s :=
-    fun s hs => hasSignedWords_of_avoidance (canonicalConnections a) r s (hwords s hs)
-  obtain ⟨G, hG⟩ := erdos944_four_of_short_compatible hrt hn hq htn a ha hrobust hcharacter
-  exact witness_of_finite G (by decide : 0 < 3) hG
 
 theorem exists_fin_value_outside {A : Type*} [DecidableEq A] {M : Nat}
     (f : Fin (M + 1) → A) (hf : Function.Injective f) (F : Finset A) (hF : F.card ≤ M) :
@@ -3187,17 +2808,6 @@ theorem cyclic_data_canonical_ne_neg_unit {r : Nat} (p : CyclicIntegerData r) [N
   have hv := ZMod.val_lt (p.unitDirection i : ZMod p.n)
   omega
 
-theorem erdos944_four_of_integer_data {r : Nat} (p : CyclicIntegerData r) [NeZero p.n]
-    (hwords : ∀ s ∈ canonicalConnections p.unitDirection, ∀ F : Finset (ZMod p.n), F.card ≤ 6 * r + 2 →
-      ∃ w : Fin 3 → ZMod p.n, w 0 + w 1 + w 2 = s ∧
-        (∀ j, w j ∈ canonicalConnections p.unitDirection ∨ -w j ∈ canonicalConnections p.unitDirection) ∧
-        (∀ j, w j ∉ F))
-    (hcharacter : ∀ K : Int,
-      (∑ s ∈ canonicalConnections p.unitDirection, characterDeficit p.n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit p.n (K * ((p.unitDirection i : ZMod p.n).val : Int))) :
-    Witness 3 r :=
-  erdos944_four_from_arithmetic_conditions p.gap_lower p.order_three p.gap_divides
-    (cyclic_data_gap_lt_order p) p.unitDirection (cyclic_data_shortCompatible p) hwords hcharacter
 
 theorem cyclic_data_unitDirection_zero {r : Nat} (p : CyclicIntegerData r) :
     p.unitDirection 0 = 1 := by
@@ -3579,13 +3189,6 @@ theorem int_eq_zero_or_unit_of_natAbs_le_one {z : Int} (h : z.natAbs ≤ 1) :
       rcases (show n = 0 ∨ n = 1 by omega) with rfl | rfl <;> decide
   | negSucc n => change n + 1 ≤ 1 at h; omega
 
-theorem erdos944_four_of_character_condition {r : Nat} (p : CyclicIntegerData r) [NeZero p.n]
-    (hcharacter : ∀ K : Int,
-      (∑ s ∈ canonicalConnections p.unitDirection, characterDeficit p.n (K * (s.val : Int))) ≤ (r : Int) →
-      ∃ i, 0 < characterDeficit p.n (K * ((p.unitDirection i : ZMod p.n).val : Int))) :
-    Witness 3 r :=
-  erdos944_four_of_integer_data p
-    (fun _ hs F hF => cyclic_data_word_avoidance p hs F hF) hcharacter
 
 theorem characterDeficit_nonneg (n : Nat) (x : Int) : 0 ≤ characterDeficit n x :=
   le_max_left _ _
@@ -3888,15 +3491,6 @@ theorem middle_third_phase_shift {L X b : Int} (hL : 0 < L) (hb : 2 * |b| < L)
   have he := int_modEq_eq_of_twice_abs_lt hdiff hb hmod
   omega
 
-theorem erdos944_four_of_periodic_rigidity {r : Nat} (p : CyclicIntegerData r) [NeZero p.n]
-    (hrigidity : ∀ K P b : Int, K * p.family.period = P * p.n + b →
-      2 * |b| < (p.family.period : Int) → p.family.MiddleThirdCharacter P b →
-      ∃ i, 0 < characterDeficit p.n (K * ((p.unitDirection i : ZMod p.n).val : Int))) :
-    Witness 3 r := by
-  apply erdos944_four_of_character_condition p
-  intro K hK
-  obtain ⟨P, b, he, hb, hphases⟩ := cyclic_data_rounded_character p K hK
-  exact hrigidity K P b he hb hphases
 
 theorem integer_box_affine_of_constant_steps {I : Type*} [Fintype I] [DecidableEq I]
     (m : I → Nat) (f : (I → Nat) → Int) (δ : I → Int)

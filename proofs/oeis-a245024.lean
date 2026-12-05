@@ -50,10 +50,11 @@ theorem nt53 {n : ℕ} (h6 : n % 6 = 2) (h5 : n % 5 = 3) : ¬ isTerm n := by
     mf_ge (by omega) (fun q hq1 hq2 hd => by interval_cases q <;> omega)
   omega
 
-theorem yes {n : ℕ} (h6 : n % 2 = 0) (h4 : 4 ≤ n) (hm : (n - 1).minFac < (n - 3).minFac) :
+theorem yes {n : ℕ} (h6 : n % 2 = 0 := by norm_num) (h4 : 4 ≤ n := by norm_num)
+    (hm : (n - 1).minFac < (n - 3).minFac := by norm_num) :
     isTerm n := ⟨h4, Nat.even_iff.2 h6, hm⟩
 
-theorem no {n : ℕ} (hm : ¬ (n - 1).minFac < (n - 3).minFac) : ¬ isTerm n :=
+theorem no {n : ℕ} (hm : ¬ (n - 1).minFac < (n - 3).minFac := by norm_num) : ¬ isTerm n :=
   fun h => hm h.2.2
 
 theorem hinf : (Set.ofPred isTerm).Infinite :=
@@ -76,14 +77,16 @@ theorem next_eq {i m : ℕ} (hm : a i < m) (ht : isTerm m)
   · have h3 : m ≤ a i := Nat.le_nth_of_lt_nth_succ (p := isTerm) h ht
     omega
 
-theorem s2 {i t u : ℕ} (h : a i = t) (h6 : t % 6 = 2) (hu : t + 2 = u) : a (i + 1) = u := by
+theorem s2 {i t u : ℕ} (h : a i = t) (h6 : t % 6 = 2 := by norm_num) (hu : t + 2 = u := by norm_num) :
+    a (i + 1) = u := by
   have h10 := (term_mod (tm i)).1
   refine next_eq (by omega) (term_of4 (by omega) (by omega)) ?_
   intro x h1 h2 hx
   have := (term_mod hx).2
   omega
 
-theorem s4y {i t u : ℕ} (h : a i = t) (h6 : t % 6 = 4) (ht : isTerm (t + 4)) (hu : t + 4 = u) :
+theorem s4y {i t u : ℕ} (h : a i = t) (ht : isTerm (t + 4)) (h6 : t % 6 = 4 := by norm_num)
+    (hu : t + 4 = u := by norm_num) :
     a (i + 1) = u := by
   subst hu
   refine next_eq (by omega) ht ?_
@@ -91,7 +94,8 @@ theorem s4y {i t u : ℕ} (h : a i = t) (h6 : t % 6 = 4) (ht : isTerm (t + 4)) (
   have := (term_mod hx).2
   omega
 
-theorem s4n {i t u : ℕ} (h : a i = t) (h6 : t % 6 = 4) (hn : ¬ isTerm (t + 4)) (hu : t + 6 = u) :
+theorem s4n {i t u : ℕ} (h : a i = t) (hn : ¬ isTerm (t + 4)) (h6 : t % 6 = 4 := by norm_num)
+    (hu : t + 6 = u := by norm_num) :
     a (i + 1) = u := by
   have h10 := (term_mod (tm i)).1
   subst hu
@@ -116,10 +120,10 @@ theorem step (i : ℕ) : (a i % 6 = 2 ∧ d i = 2) ∨ (a i % 6 = 4 ∧ isTerm (
     left
     exact ⟨h, by omega⟩
   · by_cases ht : isTerm (a i + 4)
-    · have := s4y (i := i) rfl h ht rfl
+    · have := s4y (i := i) rfl ht h rfl
       right; left
       exact ⟨h, ht, by omega⟩
-    · have := s4n (i := i) rfl h ht rfl
+    · have := s4n (i := i) rfl ht h rfl
       right; right
       exact ⟨h, ht, by omega⟩
 
@@ -182,131 +186,130 @@ theorem c6 (i : Nat) : ¬ (∀ j < 5, d (i + 2 * j) = 4 ∧ d (i + 2 * j + 1) = 
   have info (j : Nat) (hj : j < 5) := ft (h j hj).1 (h j hj).2
   obtain ⟨j, hj, hr⟩ := hitsModFive (fun j => a (i + 2 * j)) 3 (by decide) (by
     intro j hj
-    change a (i + 2 * (j + 1)) = a (i + 2 * j) + 6
     rw [show i + 2 * (j + 1) = i + 2 * j + 2 by omega]
     exact (info j hj).2.2)
   exact nt53 (info j hj).1 hr (info j hj).2.1
 theorem w6_1 : ∃ i, (i = 0 ∨ d (i - 1) ≠ 6) ∧ (∀ j < 1, d (i + j) = 6) ∧ d (i + 1) ≠ 6 := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 134) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 136 := s2 h0 (by norm_num) (by norm_num)
-  have h2 : a (c + 2) = 142 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 146 := s4y h2 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 134) (yes)
+  have h1 : a (c + 1) = 136 := s2 h0
+  have h2 : a (c + 2) = 142 := s4n h1 (no)
+  have h3 : a (c + 3) = 146 := s4y h2 (yes)
   refine ⟨c + 1, Or.inr ?_, ?_, ?_⟩
-  · rw [Nat.add_sub_cancel]; simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+  · rw [Nat.add_sub_cancel]; simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w6_2 : ∃ i, (i = 0 ∨ d (i - 1) ≠ 6) ∧ (∀ j < 2, d (i + j) = 6) ∧ d (i + 2) ≠ 6 := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 116) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 118 := s2 h0 (by norm_num) (by norm_num)
-  have h2 : a (c + 2) = 124 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 130 := s4n h2 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 134 := s4y h3 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 116) (yes)
+  have h1 : a (c + 1) = 118 := s2 h0
+  have h2 : a (c + 2) = 124 := s4n h1 (no)
+  have h3 : a (c + 3) = 130 := s4n h2 (no)
+  have h4 : a (c + 4) = 134 := s4y h3 (yes)
   refine ⟨c + 1, Or.inr ?_, ?_, ?_⟩
-  · rw [Nat.add_sub_cancel]; simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+  · rw [Nat.add_sub_cancel]; simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w6_3 : ∃ i, (i = 0 ∨ d (i - 1) ≠ 6) ∧ (∀ j < 3, d (i + j) = 6) ∧ d (i + 3) ≠ 6 := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 26) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 28 := s2 h0 (by norm_num) (by norm_num)
-  have h2 : a (c + 2) = 34 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 40 := s4n h2 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 46 := s4n h3 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h5 : a (c + 5) = 50 := s4y h4 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 26) (yes)
+  have h1 : a (c + 1) = 28 := s2 h0
+  have h2 : a (c + 2) = 34 := s4n h1 (no)
+  have h3 : a (c + 3) = 40 := s4n h2 (no)
+  have h4 : a (c + 4) = 46 := s4n h3 (no)
+  have h5 : a (c + 5) = 50 := s4y h4 (yes)
   refine ⟨c + 1, Or.inr ?_, ?_, ?_⟩
-  · rw [Nat.add_sub_cancel]; simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+  · rw [Nat.add_sub_cancel]; simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w6_4 : ∃ i, (i = 0 ∨ d (i - 1) ≠ 6) ∧ (∀ j < 4, d (i + j) = 6) ∧ d (i + 4) ≠ 6 := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 56) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 58 := s2 h0 (by norm_num) (by norm_num)
-  have h2 : a (c + 2) = 64 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 70 := s4n h2 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 76 := s4n h3 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h5 : a (c + 5) = 82 := s4n h4 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h6 : a (c + 6) = 86 := s4y h5 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 56) (yes)
+  have h1 : a (c + 1) = 58 := s2 h0
+  have h2 : a (c + 2) = 64 := s4n h1 (no)
+  have h3 : a (c + 3) = 70 := s4n h2 (no)
+  have h4 : a (c + 4) = 76 := s4n h3 (no)
+  have h5 : a (c + 5) = 82 := s4n h4 (no)
+  have h6 : a (c + 6) = 86 := s4y h5 (yes)
   refine ⟨c + 1, Or.inr ?_, ?_, ?_⟩
-  · rw [Nat.add_sub_cancel]; simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+  · rw [Nat.add_sub_cancel]; simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w42_1 : ∃ i, (i < 2 ∨ ¬ (d (i - 2) = 4 ∧ d (i - 1) = 2)) ∧
     (∀ j < 1, d (i + 2 * j) = 4 ∧ d (i + 2 * j + 1) = 2) ∧
     ¬ (d (i + 2 * 1) = 4 ∧ d (i + 2 * 1 + 1) = 2) := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 10) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 16 := s4n h0 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h2 : a (c + 2) = 22 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 26 := s4y h2 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 28 := s2 h3 (by norm_num) (by norm_num)
-  have h5 : a (c + 5) = 34 := s4n h4 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h6 : a (c + 6) = 40 := s4n h5 (by norm_num) (no (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 10) (yes)
+  have h1 : a (c + 1) = 16 := s4n h0 (no)
+  have h2 : a (c + 2) = 22 := s4n h1 (no)
+  have h3 : a (c + 3) = 26 := s4y h2 (yes)
+  have h4 : a (c + 4) = 28 := s2 h3
+  have h5 : a (c + 5) = 34 := s4n h4 (no)
+  have h6 : a (c + 6) = 40 := s4n h5 (no)
   refine ⟨c + 2, Or.inr ?_, ?_, ?_⟩
   · rw [show c + 2 - 2 = c by omega, show c + 2 - 1 = c + 1 by omega]
-    simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+    simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w42_2 : ∃ i, (i < 2 ∨ ¬ (d (i - 2) = 4 ∧ d (i - 1) = 2)) ∧
     (∀ j < 2, d (i + 2 * j) = 4 ∧ d (i + 2 * j + 1) = 2) ∧
     ¬ (d (i + 2 * 2) = 4 ∧ d (i + 2 * 2 + 1) = 2) := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 34) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 40 := s4n h0 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h2 : a (c + 2) = 46 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 50 := s4y h2 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 52 := s2 h3 (by norm_num) (by norm_num)
-  have h5 : a (c + 5) = 56 := s4y h4 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h6 : a (c + 6) = 58 := s2 h5 (by norm_num) (by norm_num)
-  have h7 : a (c + 7) = 64 := s4n h6 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h8 : a (c + 8) = 70 := s4n h7 (by norm_num) (no (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 34) (yes)
+  have h1 : a (c + 1) = 40 := s4n h0 (no)
+  have h2 : a (c + 2) = 46 := s4n h1 (no)
+  have h3 : a (c + 3) = 50 := s4y h2 (yes)
+  have h4 : a (c + 4) = 52 := s2 h3
+  have h5 : a (c + 5) = 56 := s4y h4 (yes)
+  have h6 : a (c + 6) = 58 := s2 h5
+  have h7 : a (c + 7) = 64 := s4n h6 (no)
+  have h8 : a (c + 8) = 70 := s4n h7 (no)
   refine ⟨c + 2, Or.inr ?_, ?_, ?_⟩
   · rw [show c + 2 - 2 = c by omega, show c + 2 - 1 = c + 1 by omega]
-    simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+    simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w42_3 : ∃ i, (i < 2 ∨ ¬ (d (i - 2) = 4 ∧ d (i - 1) = 2)) ∧
     (∀ j < 3, d (i + 2 * j) = 4 ∧ d (i + 2 * j + 1) = 2) ∧
     ¬ (d (i + 2 * 3) = 4 ∧ d (i + 2 * 3 + 1) = 2) := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 238) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 244 := s4n h0 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h2 : a (c + 2) = 250 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 254 := s4y h2 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 256 := s2 h3 (by norm_num) (by norm_num)
-  have h5 : a (c + 5) = 260 := s4y h4 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h6 : a (c + 6) = 262 := s2 h5 (by norm_num) (by norm_num)
-  have h7 : a (c + 7) = 266 := s4y h6 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h8 : a (c + 8) = 268 := s2 h7 (by norm_num) (by norm_num)
-  have h9 : a (c + 9) = 274 := s4n h8 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h10 : a (c + 10) = 280 := s4n h9 (by norm_num) (no (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 238) (yes)
+  have h1 : a (c + 1) = 244 := s4n h0 (no)
+  have h2 : a (c + 2) = 250 := s4n h1 (no)
+  have h3 : a (c + 3) = 254 := s4y h2 (yes)
+  have h4 : a (c + 4) = 256 := s2 h3
+  have h5 : a (c + 5) = 260 := s4y h4 (yes)
+  have h6 : a (c + 6) = 262 := s2 h5
+  have h7 : a (c + 7) = 266 := s4y h6 (yes)
+  have h8 : a (c + 8) = 268 := s2 h7
+  have h9 : a (c + 9) = 274 := s4n h8 (no)
+  have h10 : a (c + 10) = 280 := s4n h9 (no)
   refine ⟨c + 2, Or.inr ?_, ?_, ?_⟩
   · rw [show c + 2 - 2 = c by omega, show c + 2 - 1 = c + 1 by omega]
-    simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+    simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 
 theorem w42_4 : ∃ i, (i < 2 ∨ ¬ (d (i - 2) = 4 ∧ d (i - 1) = 2)) ∧
     (∀ j < 4, d (i + 2 * j) = 4 ∧ d (i + 2 * j + 1) = 2) ∧
     ¬ (d (i + 2 * 4) = 4 ∧ d (i + 2 * 4 + 1) = 2) := by
-  obtain ⟨c, h0⟩ := exists_idx (t := 1892) (yes (by norm_num) (by norm_num) (by norm_num))
-  have h1 : a (c + 1) = 1894 := s2 h0 (by norm_num) (by norm_num)
-  have h2 : a (c + 2) = 1900 := s4n h1 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h3 : a (c + 3) = 1904 := s4y h2 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h4 : a (c + 4) = 1906 := s2 h3 (by norm_num) (by norm_num)
-  have h5 : a (c + 5) = 1910 := s4y h4 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h6 : a (c + 6) = 1912 := s2 h5 (by norm_num) (by norm_num)
-  have h7 : a (c + 7) = 1916 := s4y h6 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h8 : a (c + 8) = 1918 := s2 h7 (by norm_num) (by norm_num)
-  have h9 : a (c + 9) = 1922 := s4y h8 (by norm_num) (yes (by norm_num) (by norm_num) (by norm_num)) (by norm_num)
-  have h10 : a (c + 10) = 1924 := s2 h9 (by norm_num) (by norm_num)
-  have h11 : a (c + 11) = 1930 := s4n h10 (by norm_num) (no (by norm_num)) (by norm_num)
-  have h12 : a (c + 12) = 1936 := s4n h11 (by norm_num) (no (by norm_num)) (by norm_num)
+  obtain ⟨c, h0⟩ := exists_idx (t := 1892) (yes)
+  have h1 : a (c + 1) = 1894 := s2 h0
+  have h2 : a (c + 2) = 1900 := s4n h1 (no)
+  have h3 : a (c + 3) = 1904 := s4y h2 (yes)
+  have h4 : a (c + 4) = 1906 := s2 h3
+  have h5 : a (c + 5) = 1910 := s4y h4 (yes)
+  have h6 : a (c + 6) = 1912 := s2 h5
+  have h7 : a (c + 7) = 1916 := s4y h6 (yes)
+  have h8 : a (c + 8) = 1918 := s2 h7
+  have h9 : a (c + 9) = 1922 := s4y h8 (yes)
+  have h10 : a (c + 10) = 1924 := s2 h9
+  have h11 : a (c + 11) = 1930 := s4n h10 (no)
+  have h12 : a (c + 12) = 1936 := s4n h11 (no)
   refine ⟨c + 2, Or.inr ?_, ?_, ?_⟩
   · rw [show c + 2 - 2 = c by omega, show c + 2 - 1 = c + 1 by omega]
-    simp [d, Nat.add_assoc, *]
-  · intro j hj; interval_cases j <;> simp [d, Nat.add_assoc, *]
-  · simp [d, Nat.add_assoc, *]
+    simp [d, *]
+  · intro j hj; interval_cases j <;> simp [d, *]
+  · simp [d, *]
 end R245024
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a245024.main := by

@@ -61,7 +61,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_594023 : Nat.Prime 594023 := by
   refine prime_of_cert 594023 5 [2, 11, 13, 31, 67] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -69,7 +69,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_52859 : Nat.Prime 52859 := by
   refine prime_of_cert 52859 6 [2, 13, 19, 107] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -77,7 +77,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_153701 : Nat.Prime 153701 := by
   refine prime_of_cert 153701 3 [2, 2, 5, 5, 29, 53] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -85,7 +85,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_31267 : Nat.Prime 31267 := by
   refine prime_of_cert 31267 2 [2, 3, 3, 3, 3, 193] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -93,7 +93,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_29390981 : Nat.Prime 29390981 := by
   refine prime_of_cert 29390981 10 [2, 2, 5, 47, 31267] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | exact prime_31267 | norm_num
 
@@ -101,7 +101,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_477572942758053959 : Nat.Prime 477572942758053959 := by
   refine prime_of_cert 477572942758053959 11 [2, 52859, 153701, 29390981] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl <;>
     first | exact prime_52859 | exact prime_153701 | exact prime_29390981 | norm_num
 
@@ -109,7 +109,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_176596029450915408652219208387 : Nat.Prime 176596029450915408652219208387 := by
   refine prime_of_cert 176596029450915408652219208387 5 [2, 409, 761, 594023, 477572942758053959] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | exact prime_594023 | exact prime_477572942758053959 | norm_num
 
@@ -117,7 +117,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_729301 : Nat.Prime 729301 := by
   refine prime_of_cert 729301 7 [2, 2, 3, 5, 5, 11, 13, 17] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -125,7 +125,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_55624103 : Nat.Prime 55624103 := by
   refine prime_of_cert 55624103 5 [2, 17, 73, 73, 307] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -133,7 +133,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_76757 : Nat.Prime 76757 := by
   refine prime_of_cert 76757 2 [2, 2, 31, 619] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl <;>
     first | norm_num
 
@@ -141,7 +141,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_1303947917 : Nat.Prime 1303947917 := by
   refine prime_of_cert 1303947917 2 [2, 2, 31, 137, 76757] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | exact prime_76757 | norm_num
 
@@ -149,7 +149,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_1481112700037870778417029 : Nat.Prime 1481112700037870778417029 := by
   refine prime_of_cert 1481112700037870778417029 2 [2, 2, 7, 729301, 55624103, 1303947917] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | exact prime_729301 | exact prime_55624103 | exact prime_1303947917 | norm_num
 
@@ -157,7 +157,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_26660028600681674011506523 : Nat.Prime 26660028600681674011506523 := by
   refine prime_of_cert 26660028600681674011506523 2 [2, 3, 3, 1481112700037870778417029] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl <;>
     first | exact prime_1481112700037870778417029 | norm_num
 
@@ -165,7 +165,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_4905445262525428018117200233 : Nat.Prime 4905445262525428018117200233 := by
   refine prime_of_cert 4905445262525428018117200233 3 [2, 2, 2, 23, 26660028600681674011506523] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl <;>
     first | exact prime_26660028600681674011506523 | norm_num
 
@@ -173,7 +173,7 @@ set_option maxRecDepth 20000 in
 private theorem prime_101917 : Nat.Prime 101917 := by
   refine prime_of_cert 101917 5 [2, 2, 3, 3, 19, 149] (by decide) ?_
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+  simp at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | norm_num
 

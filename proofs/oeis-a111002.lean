@@ -11,9 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a111002.main := by
   have key : ∀ x : ZMod 7, (x ^ 2 - x + 1 = 0 ∧ x ^ 2 + 3 * x + 3 = 0) ↔ x = 3 := by decide
   have hc : ∀ n : ℕ, a n = (n ^ 2 + n + 1) * (if n % 7 = 3 then 7 else 1) := by
     intro n
-    have hle : n ≤ n ^ 2 := by
-      rw [sq]
-      exact Nat.le_mul_self n
+    have hle : n ≤ n ^ 2 := Nat.le_self_pow two_ne_zero n
     have hf1 : f n = (n ^ 2 + n + 1) * (n ^ 2 - n + 1) := by
       unfold f
       zify [hle]
@@ -41,13 +39,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a111002.main := by
       rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff]
       push_cast [Nat.cast_sub hle]
       rw [key]
-      constructor
-      · intro h
-        have hv := congrArg ZMod.val h
-        rw [ZMod.val_natCast] at hv
-        exact hv
-      · intro h
-        exact (ZMod.natCast_mod n 7).symm.trans (congrArg (Nat.cast : ℕ → ZMod 7) h)
+      exact ⟨fun h => (ZMod.val_natCast 7 n).symm.trans (congrArg ZMod.val h), fun h => by rw [← ZMod.natCast_mod, h]; rfl⟩
     have hmem : Nat.gcd (n ^ 2 - n + 1) (n ^ 2 + 3 * n + 3) ∈ Nat.divisors 14 :=
       Nat.mem_divisors.mpr ⟨h14, by norm_num⟩
     rw [show Nat.divisors 14 = {1, 2, 7, 14} by decide] at hmem
@@ -61,17 +53,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a111002.main := by
         rw [h] at h7g
         omega
       rw [h, if_neg hn]
-    · exfalso
-      rw [h] at hgB
-      exact hoddB hgB
+    · rw [h] at hgB; exact (hoddB hgB).elim
     · rw [h, if_pos (h7.mp ⟨h ▸ hgB, h ▸ hgC⟩)]
-    · exfalso
-      rw [h] at hgB
-      exact hoddB (dvd_trans ⟨7, by norm_num⟩ hgB)
+    · rw [h] at hgB; exact (hoddB (dvd_trans ⟨7, rfl⟩ hgB)).elim
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 21 := ⟨n - 21, by omega⟩
-  rw [show m + 21 - 7 = m + 14 by omega, show m + 21 - 14 = m + 7 by omega,
-    show m + 21 - 21 = m by omega, hc (m + 21), hc (m + 14), hc (m + 7), hc m,
-    show (m + 21) % 7 = m % 7 by omega, show (m + 14) % 7 = m % 7 by omega,
-    show (m + 7) % 7 = m % 7 by omega]
-  split_ifs <;> push_cast <;> ring
+  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel]
+  rw [hc (m + 21), hc (m + 14), hc (m + 7), hc m]
+  split_ifs <;> first | omega | push_cast; ring

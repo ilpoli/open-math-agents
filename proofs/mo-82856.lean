@@ -14,21 +14,21 @@ namespace OMA.MO82856Disproof
 open OMA.S_mo_82856
 
 /-- The five centers. -/
-def C0 : Finset (Fin 4 → Bool) :=
+def d : Finset (Fin 4 → Bool) :=
   {![false, false, false, false], ![true, true, false, false], ![true, false, true, false],
    ![false, true, true, false], ![true, false, false, true]}
 
-theorem hEven : ∀ c ∈ C0, Even (wt c) := by decide +kernel
+theorem b : ∀ c ∈ d, Even (wt c) := by decide +kernel
 
-theorem hcard : C0.card = 5 := by decide +kernel
+theorem a : d.card = 5 := by decide +kernel
 
-theorem hcov : kcov 3 C0 = 4 := by decide +kernel
+theorem e : kcov 3 d = 4 := by decide +kernel
 
 end OMA.MO82856Disproof
 
 open OMA.MO82856Disproof in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_82856.main) := by
   intro h
-  have hle := h 4 3 (by norm_num) (by norm_num) C0 hEven (by rw [hcard]; norm_num)
-  rw [hcard, hcov] at hle
+  have f := h 4 3 (by norm_num) (by norm_num) d b (by rw [a]; norm_num)
+  rw [a, e] at f
   omega

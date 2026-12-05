@@ -424,78 +424,14 @@ theorem a_sum (n : ℕ) : Mine.S_oeis_a200891.a n =
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, c0, c1, c2, c3, c4, c5, c6, c7, c8]
   ring
 
-theorem ch1 (N : ℕ) : (1 : ℤ) * (N.choose 1 : ℤ) = N := by
-  rw [Nat.choose_one_right, one_mul]
-
-theorem ch2 (N : ℕ) : 2 * (N.choose 2 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 2 = N.choose 1 + N.choose 2 := Nat.choose_succ_succ' N 1
-    have h1 := ch1 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch3 (N : ℕ) : 6 * (N.choose 3 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 3 = N.choose 2 + N.choose 3 := Nat.choose_succ_succ' N 2
-    have h1 := ch2 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch4 (N : ℕ) : 24 * (N.choose 4 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 4 = N.choose 3 + N.choose 4 := Nat.choose_succ_succ' N 3
-    have h1 := ch3 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch5 (N : ℕ) : 120 * (N.choose 5 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 5 = N.choose 4 + N.choose 5 := Nat.choose_succ_succ' N 4
-    have h1 := ch4 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch6 (N : ℕ) : 720 * (N.choose 6 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 6 = N.choose 5 + N.choose 6 := Nat.choose_succ_succ' N 5
-    have h1 := ch5 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch7 (N : ℕ) : 5040 * (N.choose 7 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 7 = N.choose 6 + N.choose 7 := Nat.choose_succ_succ' N 6
-    have h1 := ch6 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch8 (N : ℕ) : 40320 * (N.choose 8 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) * ((N : ℤ) - 7) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 8 = N.choose 7 + N.choose 8 := Nat.choose_succ_succ' N 7
-    have h1 := ch7 N
-    rw [e]
-    push_cast
-    linarith
+theorem ch (N k : ℕ) :
+    (k.factorial : ℤ) * (N.choose k : ℤ) = ∏ i ∈ range k, ((N : ℤ) - i) := by
+  rcases le_or_gt k N with hk | hk
+  · rw [← Nat.cast_mul, ← Nat.descFactorial_eq_factorial_mul_choose,
+      Nat.descFactorial_eq_prod_range, Nat.cast_prod]
+    exact prod_congr rfl fun i hi => Nat.cast_sub ((mem_range.1 hi).le.trans hk)
+  · rw [Nat.choose_eq_zero_of_lt hk, Nat.cast_zero, mul_zero,
+      prod_eq_zero (mem_range.2 hk) (by simp)]
 
 theorem hF (n : ℕ) : 40320 * (Mine.S_oeis_a200891.a n : ℤ) =
     40320 * (((n : ℤ) + 1)) + 2257920 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1)) + 9085440 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2)) + 9051840 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3)) + 3161760 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4)) + 425600 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5)) + 19712 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6)) + 128 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7)) := by
@@ -505,37 +441,29 @@ theorem hF (n : ℕ) : 40320 * (Mine.S_oeis_a200891.a n : ℤ) =
     push_cast
     ring
   have h1 : 1 * ((n + 1).choose 1 : ℤ) = ((n : ℤ) + 1) := by
-    have := ch1 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 1
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h2 : 2 * ((n + 1).choose 2 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) := by
-    have := ch2 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 2
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h3 : 6 * ((n + 1).choose 3 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) := by
-    have := ch3 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 3
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h4 : 24 * ((n + 1).choose 4 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) := by
-    have := ch4 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 4
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h5 : 120 * ((n + 1).choose 5 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) := by
-    have := ch5 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 5
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h6 : 720 * ((n + 1).choose 6 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) := by
-    have := ch6 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 6
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h7 : 5040 * ((n + 1).choose 7 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) := by
-    have := ch7 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 7
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   have h8 : 40320 * ((n + 1).choose 8 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7) := by
-    have := ch8 (n + 1)
-    push_cast at this
-    linear_combination this
+    have hc := ch (n + 1) 8
+    norm_num [Finset.prod_range_succ] at hc ⊢ <;> linarith
   linear_combination 40320 * ha + 40320 * h1 + 2257920 * h2 + 9085440 * h3 + 9051840 * h4 + 3161760 * h5 + 425600 * h6 + 19712 * h7 + 128 * h8
 
 theorem a_val (n : ℕ) (v : ℤ)
@@ -548,6 +476,8 @@ theorem a_val (n : ℕ) (v : ℤ)
 def b (n : ℕ) : ℤ := if n = 0 then (0 : ℤ) else (Mine.S_oeis_a200891.a n : ℤ)
 
 end A200891
+
+open A200891
 
 set_option maxHeartbeats 4000000 in
 theorem Mine.sol : Mine.S_oeis_a200891.MainProp := by
@@ -566,16 +496,16 @@ theorem Mine.sol : Mine.S_oeis_a200891.MainProp := by
     have e8 : j + 10 - 8 = j + 2 := by omega
     have e9 : j + 10 - 9 = j + 1 := by omega
     rw [e1, e2, e3, e4, e5, e6, e7, e8, e9]
-    have g0 := A200891.hF (j + 10)
-    have g1 := A200891.hF (j + 9)
-    have g2 := A200891.hF (j + 8)
-    have g3 := A200891.hF (j + 7)
-    have g4 := A200891.hF (j + 6)
-    have g5 := A200891.hF (j + 5)
-    have g6 := A200891.hF (j + 4)
-    have g7 := A200891.hF (j + 3)
-    have g8 := A200891.hF (j + 2)
-    have g9 := A200891.hF (j + 1)
+    have g0 := hF (j + 10)
+    have g1 := hF (j + 9)
+    have g2 := hF (j + 8)
+    have g3 := hF (j + 7)
+    have g4 := hF (j + 6)
+    have g5 := hF (j + 5)
+    have g6 := hF (j + 4)
+    have g7 := hF (j + 3)
+    have g8 := hF (j + 2)
+    have g9 := hF (j + 1)
     push_cast at g0 g1 g2 g3 g4 g5 g6 g7 g8 g9
     have keyF : 40320 * (Mine.S_oeis_a200891.a (j + 10) : ℤ) =
         40320 * (9 * (Mine.S_oeis_a200891.a (j + 9) : ℤ) - 36 * (Mine.S_oeis_a200891.a (j + 8) : ℤ) + 84 * (Mine.S_oeis_a200891.a (j + 7) : ℤ) - 126 * (Mine.S_oeis_a200891.a (j + 6) : ℤ) + 126 * (Mine.S_oeis_a200891.a (j + 5) : ℤ) - 84 * (Mine.S_oeis_a200891.a (j + 4) : ℤ) + 36 * (Mine.S_oeis_a200891.a (j + 3) : ℤ) - 9 * (Mine.S_oeis_a200891.a (j + 2) : ℤ) + (Mine.S_oeis_a200891.a (j + 1) : ℤ)) := by
@@ -584,33 +514,33 @@ theorem Mine.sol : Mine.S_oeis_a200891.MainProp := by
   have hcf : ∀ n : ℕ, 40320 * (Mine.S_oeis_a200891.a n : ℤ) =
       128 * (n : ℤ) ^ 8 + 17152 * (n : ℤ) ^ 7 + 169344 * (n : ℤ) ^ 6 + 639520 * (n : ℤ) ^ 5 + 1237152 * (n : ℤ) ^ 4 + 1354528 * (n : ℤ) ^ 3 + 851296 * (n : ℤ) ^ 2 + 287040 * (n : ℤ) + 40320 := by
     intro n
-    linear_combination A200891.hF n
+    linear_combination hF n
   refine ⟨hcf, hrec, ?_⟩
-  have v1 : (Mine.S_oeis_a200891.a 1 : ℤ) = 114 := A200891.a_val 1 114 (by norm_num)
-  have v2 : (Mine.S_oeis_a200891.a 2 : ℤ) = 1691 := A200891.a_val 2 1691 (by norm_num)
-  have v3 : (Mine.S_oeis_a200891.a 3 : ℤ) = 11472 := A200891.a_val 3 11472 (by norm_num)
-  have v4 : (Mine.S_oeis_a200891.a 4 : ℤ) = 50995 := A200891.a_val 4 50995 (by norm_num)
-  have v5 : (Mine.S_oeis_a200891.a 5 : ℤ) = 173606 := A200891.a_val 5 173606 (by norm_num)
-  have v6 : (Mine.S_oeis_a200891.a 6 : ℤ) = 491533 := A200891.a_val 6 491533 (by norm_num)
-  have v7 : (Mine.S_oeis_a200891.a 7 : ℤ) = 1215616 := A200891.a_val 7 1215616 (by norm_num)
-  have v8 : (Mine.S_oeis_a200891.a 8 : ℤ) = 2710413 := A200891.a_val 8 2710413 (by norm_num)
-  have v9 : (Mine.S_oeis_a200891.a 9 : ℤ) = 5567530 := A200891.a_val 9 5567530 (by norm_num)
-  have hb : ∀ m : ℕ, 0 < m → A200891.b m = (Mine.S_oeis_a200891.a m : ℤ) :=
+  have v1 : (Mine.S_oeis_a200891.a 1 : ℤ) = 114 := a_val 1 114 (by norm_num)
+  have v2 : (Mine.S_oeis_a200891.a 2 : ℤ) = 1691 := a_val 2 1691 (by norm_num)
+  have v3 : (Mine.S_oeis_a200891.a 3 : ℤ) = 11472 := a_val 3 11472 (by norm_num)
+  have v4 : (Mine.S_oeis_a200891.a 4 : ℤ) = 50995 := a_val 4 50995 (by norm_num)
+  have v5 : (Mine.S_oeis_a200891.a 5 : ℤ) = 173606 := a_val 5 173606 (by norm_num)
+  have v6 : (Mine.S_oeis_a200891.a 6 : ℤ) = 491533 := a_val 6 491533 (by norm_num)
+  have v7 : (Mine.S_oeis_a200891.a 7 : ℤ) = 1215616 := a_val 7 1215616 (by norm_num)
+  have v8 : (Mine.S_oeis_a200891.a 8 : ℤ) = 2710413 := a_val 8 2710413 (by norm_num)
+  have v9 : (Mine.S_oeis_a200891.a 9 : ℤ) = 5567530 := a_val 9 5567530 (by norm_num)
+  have hb : ∀ m : ℕ, 0 < m → b m = (Mine.S_oeis_a200891.a m : ℤ) :=
     fun m hm => if_neg (by omega)
-  have key : ∀ n : ℕ, A200891.b n
-      - 9 * (if 1 ≤ n then A200891.b (n - 1) else 0)
-      + 36 * (if 2 ≤ n then A200891.b (n - 2) else 0)
-      - 84 * (if 3 ≤ n then A200891.b (n - 3) else 0)
-      + 126 * (if 4 ≤ n then A200891.b (n - 4) else 0)
-      - 126 * (if 5 ≤ n then A200891.b (n - 5) else 0)
-      + 84 * (if 6 ≤ n then A200891.b (n - 6) else 0)
-      - 36 * (if 7 ≤ n then A200891.b (n - 7) else 0)
-      + 9 * (if 8 ≤ n then A200891.b (n - 8) else 0)
-      - (if 9 ≤ n then A200891.b (n - 9) else 0)
+  have key : ∀ n : ℕ, b n
+      - 9 * (if 1 ≤ n then b (n - 1) else 0)
+      + 36 * (if 2 ≤ n then b (n - 2) else 0)
+      - 84 * (if 3 ≤ n then b (n - 3) else 0)
+      + 126 * (if 4 ≤ n then b (n - 4) else 0)
+      - 126 * (if 5 ≤ n then b (n - 5) else 0)
+      + 84 * (if 6 ≤ n then b (n - 6) else 0)
+      - 36 * (if 7 ≤ n then b (n - 7) else 0)
+      + 9 * (if 8 ≤ n then b (n - 8) else 0)
+      - (if 9 ≤ n then b (n - 9) else 0)
       = 114 * (if n = 1 then 1 else 0) + 665 * (if n = 2 then 1 else 0) + 357 * (if n = 3 then 1 else 0) - 953 * (if n = 4 then 1 else 0) - 37 * (if n = 5 then 1 else 0) - 47 * (if n = 6 then 1 else 0) + 37 * (if n = 7 then 1 else 0) - 9 * (if n = 8 then 1 else 0) + (if n = 9 then 1 else 0) := by
     intro n
     by_cases hn : n < 10
-    · interval_cases n <;> simp [A200891.b, v1, v2, v3, v4, v5, v6, v7, v8, v9]
+    · interval_cases n <;> simp [b, v1, v2, v3, v4, v5, v6, v7, v8, v9]
     · have h := hrec n (by omega)
       rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
         hb n (by omega), hb (n - 1) (by omega), hb (n - 2) (by omega), hb (n - 3) (by omega), hb (n - 4) (by omega), hb (n - 5) (by omega), hb (n - 6) (by omega), hb (n - 7) (by omega), hb (n - 8) (by omega), hb (n - 9) (by omega), h]
@@ -625,19 +555,19 @@ theorem Mine.sol : Mine.S_oeis_a200891.MainProp := by
   have k357 : (PowerSeries.C (357 : ℤ)) = 357 := map_ofNat _ 357
   have k665 : (PowerSeries.C (665 : ℤ)) = 665 := map_ofNat _ 665
   have k953 : (PowerSeries.C (953 : ℤ)) = 953 := map_ofNat _ 953
-  show (1 - PowerSeries.X) ^ 9 * PowerSeries.mk A200891.b =
+  show (1 - PowerSeries.X) ^ 9 * PowerSeries.mk b =
       PowerSeries.X * (114 + 665 * PowerSeries.X + 357 * PowerSeries.X ^ 2 - 953 * PowerSeries.X ^ 3 - 37 * PowerSeries.X ^ 4 - 47 * PowerSeries.X ^ 5 + 37 * PowerSeries.X ^ 6 - 9 * PowerSeries.X ^ 7 + PowerSeries.X ^ 8)
-  have el : (1 - PowerSeries.X) ^ 9 * PowerSeries.mk A200891.b
-      = PowerSeries.mk A200891.b
-        - PowerSeries.C (9 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 1)
-        + PowerSeries.C (36 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 2)
-        - PowerSeries.C (84 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 3)
-        + PowerSeries.C (126 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 4)
-        - PowerSeries.C (126 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 5)
-        + PowerSeries.C (84 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 6)
-        - PowerSeries.C (36 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 7)
-        + PowerSeries.C (9 : ℤ) * (PowerSeries.mk A200891.b * PowerSeries.X ^ 8)
-        - PowerSeries.mk A200891.b * PowerSeries.X ^ 9 := by
+  have el : (1 - PowerSeries.X) ^ 9 * PowerSeries.mk b
+      = PowerSeries.mk b
+        - PowerSeries.C (9 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 1)
+        + PowerSeries.C (36 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 2)
+        - PowerSeries.C (84 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 3)
+        + PowerSeries.C (126 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 4)
+        - PowerSeries.C (126 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 5)
+        + PowerSeries.C (84 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 6)
+        - PowerSeries.C (36 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 7)
+        + PowerSeries.C (9 : ℤ) * (PowerSeries.mk b * PowerSeries.X ^ 8)
+        - PowerSeries.mk b * PowerSeries.X ^ 9 := by
     rw [k9, k36, k84, k126]
     ring
   have er : (PowerSeries.X : PowerSeries ℤ) * (114 + 665 * PowerSeries.X + 357 * PowerSeries.X ^ 2 - 953 * PowerSeries.X ^ 3 - 37 * PowerSeries.X ^ 4 - 47 * PowerSeries.X ^ 5 + 37 * PowerSeries.X ^ 6 - 9 * PowerSeries.X ^ 7 + PowerSeries.X ^ 8)

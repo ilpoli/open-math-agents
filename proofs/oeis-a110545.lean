@@ -307,6 +307,8 @@ theorem bad_two {m : ℕ} (h : Bad 2 m) : m = 0 := by
   subst j
   exact not_bad_one 2 (by decide) hj
 
+private def qc (a : ℤ) (b : ℕ) : ℚ := ((a : ℚ) / (b : ℚ))
+
 -- Exact rational certificates for the finite 3-adic check.  Each step
 -- checks one rational addition rather than reducing a large harmonic sum.
 theorem harmonic_cert_step (j : ℕ) (x y : ℚ)
@@ -316,277 +318,277 @@ theorem harmonic_cert_step (j : ℕ) (x y : ℚ)
 
 theorem harmonic_cert_0 : harmonic 0 = (0 : ℚ) := by simp
 
-theorem harmonic_cert_1 : harmonic 1 = ((1 : ℤ) : ℚ) / ((1 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 0 ((0 : ℚ)) (((1 : ℤ) : ℚ) / ((1 : ℕ) : ℚ)) harmonic_cert_0
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_2 : harmonic 2 = ((3 : ℤ) : ℚ) / ((2 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 1 (((1 : ℤ) : ℚ) / ((1 : ℕ) : ℚ)) (((3 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)) harmonic_cert_1
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_3 : harmonic 3 = ((11 : ℤ) : ℚ) / ((6 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 2 (((3 : ℤ) : ℚ) / ((2 : ℕ) : ℚ)) (((11 : ℤ) : ℚ) / ((6 : ℕ) : ℚ)) harmonic_cert_2
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_4 : harmonic 4 = ((25 : ℤ) : ℚ) / ((12 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 3 (((11 : ℤ) : ℚ) / ((6 : ℕ) : ℚ)) (((25 : ℤ) : ℚ) / ((12 : ℕ) : ℚ)) harmonic_cert_3
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_5 : harmonic 5 = ((137 : ℤ) : ℚ) / ((60 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 4 (((25 : ℤ) : ℚ) / ((12 : ℕ) : ℚ)) (((137 : ℤ) : ℚ) / ((60 : ℕ) : ℚ)) harmonic_cert_4
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_6 : harmonic 6 = ((49 : ℤ) : ℚ) / ((20 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 5 (((137 : ℤ) : ℚ) / ((60 : ℕ) : ℚ)) (((49 : ℤ) : ℚ) / ((20 : ℕ) : ℚ)) harmonic_cert_5
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_7 : harmonic 7 = ((363 : ℤ) : ℚ) / ((140 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 6 (((49 : ℤ) : ℚ) / ((20 : ℕ) : ℚ)) (((363 : ℤ) : ℚ) / ((140 : ℕ) : ℚ)) harmonic_cert_6
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_8 : harmonic 8 = ((761 : ℤ) : ℚ) / ((280 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 7 (((363 : ℤ) : ℚ) / ((140 : ℕ) : ℚ)) (((761 : ℤ) : ℚ) / ((280 : ℕ) : ℚ)) harmonic_cert_7
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_9 : harmonic 9 = ((7129 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 8 (((761 : ℤ) : ℚ) / ((280 : ℕ) : ℚ)) (((7129 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ)) harmonic_cert_8
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_10 : harmonic 10 = ((7381 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 9 (((7129 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ)) (((7381 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ)) harmonic_cert_9
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_11 : harmonic 11 = ((83711 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 10 (((7381 : ℤ) : ℚ) / ((2520 : ℕ) : ℚ)) (((83711 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ)) harmonic_cert_10
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_12 : harmonic 12 = ((86021 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 11 (((83711 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ)) (((86021 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ)) harmonic_cert_11
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_13 : harmonic 13 = ((1145993 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 12 (((86021 : ℤ) : ℚ) / ((27720 : ℕ) : ℚ)) (((1145993 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) harmonic_cert_12
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_14 : harmonic 14 = ((1171733 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 13 (((1145993 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) (((1171733 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) harmonic_cert_13
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_15 : harmonic 15 = ((1195757 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 14 (((1171733 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) (((1195757 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) harmonic_cert_14
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_16 : harmonic 16 = ((2436559 : ℤ) : ℚ) / ((720720 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 15 (((1195757 : ℤ) : ℚ) / ((360360 : ℕ) : ℚ)) (((2436559 : ℤ) : ℚ) / ((720720 : ℕ) : ℚ)) harmonic_cert_15
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_17 : harmonic 17 = ((42142223 : ℤ) : ℚ) / ((12252240 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 16 (((2436559 : ℤ) : ℚ) / ((720720 : ℕ) : ℚ)) (((42142223 : ℤ) : ℚ) / ((12252240 : ℕ) : ℚ)) harmonic_cert_16
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_18 : harmonic 18 = ((14274301 : ℤ) : ℚ) / ((4084080 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 17 (((42142223 : ℤ) : ℚ) / ((12252240 : ℕ) : ℚ)) (((14274301 : ℤ) : ℚ) / ((4084080 : ℕ) : ℚ)) harmonic_cert_17
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_19 : harmonic 19 = ((275295799 : ℤ) : ℚ) / ((77597520 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 18 (((14274301 : ℤ) : ℚ) / ((4084080 : ℕ) : ℚ)) (((275295799 : ℤ) : ℚ) / ((77597520 : ℕ) : ℚ)) harmonic_cert_18
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_20 : harmonic 20 = ((55835135 : ℤ) : ℚ) / ((15519504 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 19 (((275295799 : ℤ) : ℚ) / ((77597520 : ℕ) : ℚ)) (((55835135 : ℤ) : ℚ) / ((15519504 : ℕ) : ℚ)) harmonic_cert_19
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_21 : harmonic 21 = ((18858053 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 20 (((55835135 : ℤ) : ℚ) / ((15519504 : ℕ) : ℚ)) (((18858053 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ)) harmonic_cert_20
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_22 : harmonic 22 = ((19093197 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 21 (((18858053 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ)) (((19093197 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ)) harmonic_cert_21
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_23 : harmonic 23 = ((444316699 : ℤ) : ℚ) / ((118982864 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 22 (((19093197 : ℤ) : ℚ) / ((5173168 : ℕ) : ℚ)) (((444316699 : ℤ) : ℚ) / ((118982864 : ℕ) : ℚ)) harmonic_cert_22
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_24 : harmonic 24 = ((1347822955 : ℤ) : ℚ) / ((356948592 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 23 (((444316699 : ℤ) : ℚ) / ((118982864 : ℕ) : ℚ)) (((1347822955 : ℤ) : ℚ) / ((356948592 : ℕ) : ℚ)) harmonic_cert_23
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_25 : harmonic 25 = ((34052522467 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 24 (((1347822955 : ℤ) : ℚ) / ((356948592 : ℕ) : ℚ)) (((34052522467 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ)) harmonic_cert_24
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_26 : harmonic 26 = ((34395742267 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 25 (((34052522467 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ)) (((34395742267 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ)) harmonic_cert_25
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_27 : harmonic 27 = ((312536252003 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 26 (((34395742267 : ℤ) : ℚ) / ((8923714800 : ℕ) : ℚ)) (((312536252003 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ)) harmonic_cert_26
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_28 : harmonic 28 = ((315404588903 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 27 (((312536252003 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ)) (((315404588903 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ)) harmonic_cert_27
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_29 : harmonic 29 = ((9227046511387 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 28 (((315404588903 : ℤ) : ℚ) / ((80313433200 : ℕ) : ℚ)) (((9227046511387 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ)) harmonic_cert_28
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_30 : harmonic 30 = ((9304682830147 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 29 (((9227046511387 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ)) (((9304682830147 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ)) harmonic_cert_29
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_31 : harmonic 31 = ((290774257297357 : ℤ) : ℚ) / ((72201776446800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 30 (((9304682830147 : ℤ) : ℚ) / ((2329089562800 : ℕ) : ℚ)) (((290774257297357 : ℤ) : ℚ) / ((72201776446800 : ℕ) : ℚ)) harmonic_cert_30
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_32 : harmonic 32 = ((586061125622639 : ℤ) : ℚ) / ((144403552893600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 31 (((290774257297357 : ℤ) : ℚ) / ((72201776446800 : ℕ) : ℚ)) (((586061125622639 : ℤ) : ℚ) / ((144403552893600 : ℕ) : ℚ)) harmonic_cert_31
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_33 : harmonic 33 = ((53676090078349 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 32 (((586061125622639 : ℤ) : ℚ) / ((144403552893600 : ℕ) : ℚ)) (((53676090078349 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) harmonic_cert_32
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_34 : harmonic 34 = ((54062195834749 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 33 (((53676090078349 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) (((54062195834749 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) harmonic_cert_33
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_35 : harmonic 35 = ((54437269998109 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 34 (((54062195834749 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) (((54437269998109 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) harmonic_cert_34
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_36 : harmonic 36 = ((54801925434709 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 35 (((54437269998109 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) (((54801925434709 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) harmonic_cert_35
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_37 : harmonic 37 = ((2040798836801833 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 36 (((54801925434709 : ℤ) : ℚ) / ((13127595717600 : ℕ) : ℚ)) (((2040798836801833 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) harmonic_cert_36
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_38 : harmonic 38 = ((2053580969474233 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 37 (((2040798836801833 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) (((2053580969474233 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) harmonic_cert_37
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_39 : harmonic 39 = ((2066035355155033 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 38 (((2053580969474233 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) (((2066035355155033 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) harmonic_cert_38
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_40 : harmonic 40 = ((2078178381193813 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 39 (((2066035355155033 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) (((2078178381193813 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) harmonic_cert_39
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_41 : harmonic 41 = ((85691034670497533 : ℤ) : ℚ) / ((19914562703599200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 40 (((2078178381193813 : ℤ) : ℚ) / ((485721041551200 : ℕ) : ℚ)) (((85691034670497533 : ℤ) : ℚ) / ((19914562703599200 : ℕ) : ℚ)) harmonic_cert_40
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_42 : harmonic 42 = ((12309312989335019 : ℤ) : ℚ) / ((2844937529085600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 41 (((85691034670497533 : ℤ) : ℚ) / ((19914562703599200 : ℕ) : ℚ)) (((12309312989335019 : ℤ) : ℚ) / ((2844937529085600 : ℕ) : ℚ)) harmonic_cert_41
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_43 : harmonic 43 = ((532145396070491417 : ℤ) : ℚ) / ((122332313750680800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 42 (((12309312989335019 : ℤ) : ℚ) / ((2844937529085600 : ℕ) : ℚ)) (((532145396070491417 : ℤ) : ℚ) / ((122332313750680800 : ℕ) : ℚ)) harmonic_cert_42
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_44 : harmonic 44 = ((5884182435213075787 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 43 (((532145396070491417 : ℤ) : ℚ) / ((122332313750680800 : ℕ) : ℚ)) (((5884182435213075787 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) harmonic_cert_43
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_45 : harmonic 45 = ((5914085889685464427 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 44 (((5884182435213075787 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) (((5914085889685464427 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) harmonic_cert_44
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_46 : harmonic 46 = ((5943339269060627227 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 45 (((5914085889685464427 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) (((5943339269060627227 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) harmonic_cert_45
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_47 : harmonic 47 = ((280682601097106968469 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 46 (((5943339269060627227 : ℤ) : ℚ) / ((1345655451257488800 : ℕ) : ℚ)) (((280682601097106968469 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ)) harmonic_cert_46
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_48 : harmonic 48 = ((282000222059796592919 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 47 (((280682601097106968469 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ)) (((282000222059796592919 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ)) harmonic_cert_47
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_49 : harmonic 49 = ((13881256687139135026631 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 48 (((282000222059796592919 : ℤ) : ℚ) / ((63245806209101973600 : ℕ) : ℚ)) (((13881256687139135026631 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) harmonic_cert_48
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_50 : harmonic 50 = ((13943237577224054960759 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 49 (((13881256687139135026631 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) (((13943237577224054960759 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) harmonic_cert_49
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_51 : harmonic 51 = ((14004003155738682347159 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 50 (((13943237577224054960759 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) (((14004003155738682347159 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) harmonic_cert_50
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_52 : harmonic 52 = ((14063600165435720745359 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 51 (((14004003155738682347159 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) (((14063600165435720745359 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) harmonic_cert_51
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_53 : harmonic 53 = ((748469853272339196210427 : ℤ) : ℚ) / ((164249358725037825439200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 52 (((14063600165435720745359 : ℤ) : ℚ) / ((3099044504245996706400 : ℕ) : ℚ)) (((748469853272339196210427 : ℤ) : ℚ) / ((164249358725037825439200 : ℕ) : ℚ)) harmonic_cert_52
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_54 : harmonic 54 = ((250503836021181200128409 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 53 (((748469853272339196210427 : ℤ) : ℚ) / ((164249358725037825439200 : ℕ) : ℚ)) (((250503836021181200128409 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) harmonic_cert_53
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_55 : harmonic 55 = ((251499286680120823312889 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 54 (((250503836021181200128409 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) (((251499286680120823312889 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) harmonic_cert_54
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_56 : harmonic 56 = ((252476961434436524654789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 55 (((251499286680120823312889 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) (((252476961434436524654789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) harmonic_cert_55
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_57 : harmonic 57 = ((253437484000080020709989 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 56 (((252476961434436524654789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) (((253437484000080020709989 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) harmonic_cert_56
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_58 : harmonic 58 = ((254381445831833111660789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 57 (((253437484000080020709989 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) (((254381445831833111660789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) harmonic_cert_57
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_59 : harmonic 59 = ((15063255090319832863132951 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 58 (((254381445831833111660789 : ℤ) : ℚ) / ((54749786241679275146400 : ℕ) : ℚ)) (((15063255090319832863132951 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ)) harmonic_cert_58
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_60 : harmonic 60 = ((15117092380124150817026911 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 59 (((15063255090319832863132951 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ)) (((15117092380124150817026911 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ)) harmonic_cert_59
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_61 : harmonic 61 = ((925372872575832277072279171 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 60 (((15117092380124150817026911 : ℤ) : ℚ) / ((3230237388259077233637600 : ℕ) : ℚ)) (((925372872575832277072279171 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ)) harmonic_cert_60
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_62 : harmonic 62 = ((928551009361054917576341971 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 61 (((925372872575832277072279171 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ)) (((928551009361054917576341971 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ)) harmonic_cert_61
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_63 : harmonic 63 = ((310559566510213034489743057 : ℤ) : ℚ) / ((65681493561267903750631200 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 62 (((928551009361054917576341971 : ℤ) : ℚ) / ((197044480683803711251893600 : ℕ) : ℚ)) (((310559566510213034489743057 : ℤ) : ℚ) / ((65681493561267903750631200 : ℕ) : ℚ)) harmonic_cert_62
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_64 : harmonic 64 = ((623171679694215690971693339 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 63 (((310559566510213034489743057 : ℤ) : ℚ) / ((65681493561267903750631200 : ℕ) : ℚ)) (((623171679694215690971693339 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ)) harmonic_cert_63
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_65 : harmonic 65 = ((625192648726870088010174299 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 64 (((623171679694215690971693339 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ)) (((625192648726870088010174299 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ)) harmonic_cert_64
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_66 : harmonic 66 = ((209060999005535159677640233 : ℤ) : ℚ) / ((43787662374178602500420800 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 65 (((625192648726870088010174299 : ℤ) : ℚ) / ((131362987122535807501262400 : ℕ) : ℚ)) (((209060999005535159677640233 : ℤ) : ℚ) / ((43787662374178602500420800 : ℕ) : ℚ)) harmonic_cert_65
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_67 : harmonic 67 = ((14050874595745034300902316411 : ℤ) : ℚ) / ((2933773379069966367528193600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 66 (((209060999005535159677640233 : ℤ) : ℚ) / ((43787662374178602500420800 : ℕ) : ℚ)) (((14050874595745034300902316411 : ℤ) : ℚ) / ((2933773379069966367528193600 : ℕ) : ℚ)) harmonic_cert_66
-    (by norm_num <;> decide +kernel)
-
-theorem harmonic_cert_68 : harmonic 68 = ((14094018321907827923954201611 : ℤ) : ℚ) / ((2933773379069966367528193600 : ℕ) : ℚ) := by
-  exact harmonic_cert_step 67 (((14050874595745034300902316411 : ℤ) : ℚ) / ((2933773379069966367528193600 : ℕ) : ℚ)) (((14094018321907827923954201611 : ℤ) : ℚ) / ((2933773379069966367528193600 : ℕ) : ℚ)) harmonic_cert_67
-    (by norm_num <;> decide +kernel)
+theorem harmonic_cert_1 : harmonic 1 = qc 1 1 := by
+  exact harmonic_cert_step 0 ((0 : ℚ)) (qc 1 1) harmonic_cert_0
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_2 : harmonic 2 = qc 3 2 := by
+  exact harmonic_cert_step 1 (qc 1 1) (qc 3 2) harmonic_cert_1
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_3 : harmonic 3 = qc 11 6 := by
+  exact harmonic_cert_step 2 (qc 3 2) (qc 11 6) harmonic_cert_2
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_4 : harmonic 4 = qc 25 12 := by
+  exact harmonic_cert_step 3 (qc 11 6) (qc 25 12) harmonic_cert_3
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_5 : harmonic 5 = qc 137 60 := by
+  exact harmonic_cert_step 4 (qc 25 12) (qc 137 60) harmonic_cert_4
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_6 : harmonic 6 = qc 49 20 := by
+  exact harmonic_cert_step 5 (qc 137 60) (qc 49 20) harmonic_cert_5
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_7 : harmonic 7 = qc 363 140 := by
+  exact harmonic_cert_step 6 (qc 49 20) (qc 363 140) harmonic_cert_6
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_8 : harmonic 8 = qc 761 280 := by
+  exact harmonic_cert_step 7 (qc 363 140) (qc 761 280) harmonic_cert_7
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_9 : harmonic 9 = qc 7129 2520 := by
+  exact harmonic_cert_step 8 (qc 761 280) (qc 7129 2520) harmonic_cert_8
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_10 : harmonic 10 = qc 7381 2520 := by
+  exact harmonic_cert_step 9 (qc 7129 2520) (qc 7381 2520) harmonic_cert_9
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_11 : harmonic 11 = qc 83711 27720 := by
+  exact harmonic_cert_step 10 (qc 7381 2520) (qc 83711 27720) harmonic_cert_10
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_12 : harmonic 12 = qc 86021 27720 := by
+  exact harmonic_cert_step 11 (qc 83711 27720) (qc 86021 27720) harmonic_cert_11
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_13 : harmonic 13 = qc 1145993 360360 := by
+  exact harmonic_cert_step 12 (qc 86021 27720) (qc 1145993 360360) harmonic_cert_12
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_14 : harmonic 14 = qc 1171733 360360 := by
+  exact harmonic_cert_step 13 (qc 1145993 360360) (qc 1171733 360360) harmonic_cert_13
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_15 : harmonic 15 = qc 1195757 360360 := by
+  exact harmonic_cert_step 14 (qc 1171733 360360) (qc 1195757 360360) harmonic_cert_14
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_16 : harmonic 16 = qc 2436559 720720 := by
+  exact harmonic_cert_step 15 (qc 1195757 360360) (qc 2436559 720720) harmonic_cert_15
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_17 : harmonic 17 = qc 42142223 12252240 := by
+  exact harmonic_cert_step 16 (qc 2436559 720720) (qc 42142223 12252240) harmonic_cert_16
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_18 : harmonic 18 = qc 14274301 4084080 := by
+  exact harmonic_cert_step 17 (qc 42142223 12252240) (qc 14274301 4084080) harmonic_cert_17
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_19 : harmonic 19 = qc 275295799 77597520 := by
+  exact harmonic_cert_step 18 (qc 14274301 4084080) (qc 275295799 77597520) harmonic_cert_18
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_20 : harmonic 20 = qc 55835135 15519504 := by
+  exact harmonic_cert_step 19 (qc 275295799 77597520) (qc 55835135 15519504) harmonic_cert_19
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_21 : harmonic 21 = qc 18858053 5173168 := by
+  exact harmonic_cert_step 20 (qc 55835135 15519504) (qc 18858053 5173168) harmonic_cert_20
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_22 : harmonic 22 = qc 19093197 5173168 := by
+  exact harmonic_cert_step 21 (qc 18858053 5173168) (qc 19093197 5173168) harmonic_cert_21
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_23 : harmonic 23 = qc 444316699 118982864 := by
+  exact harmonic_cert_step 22 (qc 19093197 5173168) (qc 444316699 118982864) harmonic_cert_22
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_24 : harmonic 24 = qc 1347822955 356948592 := by
+  exact harmonic_cert_step 23 (qc 444316699 118982864) (qc 1347822955 356948592) harmonic_cert_23
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_25 : harmonic 25 = qc 34052522467 8923714800 := by
+  exact harmonic_cert_step 24 (qc 1347822955 356948592) (qc 34052522467 8923714800) harmonic_cert_24
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_26 : harmonic 26 = qc 34395742267 8923714800 := by
+  exact harmonic_cert_step 25 (qc 34052522467 8923714800) (qc 34395742267 8923714800) harmonic_cert_25
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_27 : harmonic 27 = qc 312536252003 80313433200 := by
+  exact harmonic_cert_step 26 (qc 34395742267 8923714800) (qc 312536252003 80313433200) harmonic_cert_26
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_28 : harmonic 28 = qc 315404588903 80313433200 := by
+  exact harmonic_cert_step 27 (qc 312536252003 80313433200) (qc 315404588903 80313433200) harmonic_cert_27
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_29 : harmonic 29 = qc 9227046511387 2329089562800 := by
+  exact harmonic_cert_step 28 (qc 315404588903 80313433200) (qc 9227046511387 2329089562800) harmonic_cert_28
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_30 : harmonic 30 = qc 9304682830147 2329089562800 := by
+  exact harmonic_cert_step 29 (qc 9227046511387 2329089562800) (qc 9304682830147 2329089562800) harmonic_cert_29
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_31 : harmonic 31 = qc 290774257297357 72201776446800 := by
+  exact harmonic_cert_step 30 (qc 9304682830147 2329089562800) (qc 290774257297357 72201776446800) harmonic_cert_30
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_32 : harmonic 32 = qc 586061125622639 144403552893600 := by
+  exact harmonic_cert_step 31 (qc 290774257297357 72201776446800) (qc 586061125622639 144403552893600) harmonic_cert_31
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_33 : harmonic 33 = qc 53676090078349 13127595717600 := by
+  exact harmonic_cert_step 32 (qc 586061125622639 144403552893600) (qc 53676090078349 13127595717600) harmonic_cert_32
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_34 : harmonic 34 = qc 54062195834749 13127595717600 := by
+  exact harmonic_cert_step 33 (qc 53676090078349 13127595717600) (qc 54062195834749 13127595717600) harmonic_cert_33
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_35 : harmonic 35 = qc 54437269998109 13127595717600 := by
+  exact harmonic_cert_step 34 (qc 54062195834749 13127595717600) (qc 54437269998109 13127595717600) harmonic_cert_34
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_36 : harmonic 36 = qc 54801925434709 13127595717600 := by
+  exact harmonic_cert_step 35 (qc 54437269998109 13127595717600) (qc 54801925434709 13127595717600) harmonic_cert_35
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_37 : harmonic 37 = qc 2040798836801833 485721041551200 := by
+  exact harmonic_cert_step 36 (qc 54801925434709 13127595717600) (qc 2040798836801833 485721041551200) harmonic_cert_36
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_38 : harmonic 38 = qc 2053580969474233 485721041551200 := by
+  exact harmonic_cert_step 37 (qc 2040798836801833 485721041551200) (qc 2053580969474233 485721041551200) harmonic_cert_37
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_39 : harmonic 39 = qc 2066035355155033 485721041551200 := by
+  exact harmonic_cert_step 38 (qc 2053580969474233 485721041551200) (qc 2066035355155033 485721041551200) harmonic_cert_38
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_40 : harmonic 40 = qc 2078178381193813 485721041551200 := by
+  exact harmonic_cert_step 39 (qc 2066035355155033 485721041551200) (qc 2078178381193813 485721041551200) harmonic_cert_39
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_41 : harmonic 41 = qc 85691034670497533 19914562703599200 := by
+  exact harmonic_cert_step 40 (qc 2078178381193813 485721041551200) (qc 85691034670497533 19914562703599200) harmonic_cert_40
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_42 : harmonic 42 = qc 12309312989335019 2844937529085600 := by
+  exact harmonic_cert_step 41 (qc 85691034670497533 19914562703599200) (qc 12309312989335019 2844937529085600) harmonic_cert_41
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_43 : harmonic 43 = qc 532145396070491417 122332313750680800 := by
+  exact harmonic_cert_step 42 (qc 12309312989335019 2844937529085600) (qc 532145396070491417 122332313750680800) harmonic_cert_42
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_44 : harmonic 44 = qc 5884182435213075787 1345655451257488800 := by
+  exact harmonic_cert_step 43 (qc 532145396070491417 122332313750680800) (qc 5884182435213075787 1345655451257488800) harmonic_cert_43
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_45 : harmonic 45 = qc 5914085889685464427 1345655451257488800 := by
+  exact harmonic_cert_step 44 (qc 5884182435213075787 1345655451257488800) (qc 5914085889685464427 1345655451257488800) harmonic_cert_44
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_46 : harmonic 46 = qc 5943339269060627227 1345655451257488800 := by
+  exact harmonic_cert_step 45 (qc 5914085889685464427 1345655451257488800) (qc 5943339269060627227 1345655451257488800) harmonic_cert_45
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_47 : harmonic 47 = qc 280682601097106968469 63245806209101973600 := by
+  exact harmonic_cert_step 46 (qc 5943339269060627227 1345655451257488800) (qc 280682601097106968469 63245806209101973600) harmonic_cert_46
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_48 : harmonic 48 = qc 282000222059796592919 63245806209101973600 := by
+  exact harmonic_cert_step 47 (qc 280682601097106968469 63245806209101973600) (qc 282000222059796592919 63245806209101973600) harmonic_cert_47
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_49 : harmonic 49 = qc 13881256687139135026631 3099044504245996706400 := by
+  exact harmonic_cert_step 48 (qc 282000222059796592919 63245806209101973600) (qc 13881256687139135026631 3099044504245996706400) harmonic_cert_48
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_50 : harmonic 50 = qc 13943237577224054960759 3099044504245996706400 := by
+  exact harmonic_cert_step 49 (qc 13881256687139135026631 3099044504245996706400) (qc 13943237577224054960759 3099044504245996706400) harmonic_cert_49
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_51 : harmonic 51 = qc 14004003155738682347159 3099044504245996706400 := by
+  exact harmonic_cert_step 50 (qc 13943237577224054960759 3099044504245996706400) (qc 14004003155738682347159 3099044504245996706400) harmonic_cert_50
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_52 : harmonic 52 = qc 14063600165435720745359 3099044504245996706400 := by
+  exact harmonic_cert_step 51 (qc 14004003155738682347159 3099044504245996706400) (qc 14063600165435720745359 3099044504245996706400) harmonic_cert_51
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_53 : harmonic 53 = qc 748469853272339196210427 164249358725037825439200 := by
+  exact harmonic_cert_step 52 (qc 14063600165435720745359 3099044504245996706400) (qc 748469853272339196210427 164249358725037825439200) harmonic_cert_52
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_54 : harmonic 54 = qc 250503836021181200128409 54749786241679275146400 := by
+  exact harmonic_cert_step 53 (qc 748469853272339196210427 164249358725037825439200) (qc 250503836021181200128409 54749786241679275146400) harmonic_cert_53
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_55 : harmonic 55 = qc 251499286680120823312889 54749786241679275146400 := by
+  exact harmonic_cert_step 54 (qc 250503836021181200128409 54749786241679275146400) (qc 251499286680120823312889 54749786241679275146400) harmonic_cert_54
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_56 : harmonic 56 = qc 252476961434436524654789 54749786241679275146400 := by
+  exact harmonic_cert_step 55 (qc 251499286680120823312889 54749786241679275146400) (qc 252476961434436524654789 54749786241679275146400) harmonic_cert_55
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_57 : harmonic 57 = qc 253437484000080020709989 54749786241679275146400 := by
+  exact harmonic_cert_step 56 (qc 252476961434436524654789 54749786241679275146400) (qc 253437484000080020709989 54749786241679275146400) harmonic_cert_56
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_58 : harmonic 58 = qc 254381445831833111660789 54749786241679275146400 := by
+  exact harmonic_cert_step 57 (qc 253437484000080020709989 54749786241679275146400) (qc 254381445831833111660789 54749786241679275146400) harmonic_cert_57
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_59 : harmonic 59 = qc 15063255090319832863132951 3230237388259077233637600 := by
+  exact harmonic_cert_step 58 (qc 254381445831833111660789 54749786241679275146400) (qc 15063255090319832863132951 3230237388259077233637600) harmonic_cert_58
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_60 : harmonic 60 = qc 15117092380124150817026911 3230237388259077233637600 := by
+  exact harmonic_cert_step 59 (qc 15063255090319832863132951 3230237388259077233637600) (qc 15117092380124150817026911 3230237388259077233637600) harmonic_cert_59
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_61 : harmonic 61 = qc 925372872575832277072279171 197044480683803711251893600 := by
+  exact harmonic_cert_step 60 (qc 15117092380124150817026911 3230237388259077233637600) (qc 925372872575832277072279171 197044480683803711251893600) harmonic_cert_60
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_62 : harmonic 62 = qc 928551009361054917576341971 197044480683803711251893600 := by
+  exact harmonic_cert_step 61 (qc 925372872575832277072279171 197044480683803711251893600) (qc 928551009361054917576341971 197044480683803711251893600) harmonic_cert_61
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_63 : harmonic 63 = qc 310559566510213034489743057 65681493561267903750631200 := by
+  exact harmonic_cert_step 62 (qc 928551009361054917576341971 197044480683803711251893600) (qc 310559566510213034489743057 65681493561267903750631200) harmonic_cert_62
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_64 : harmonic 64 = qc 623171679694215690971693339 131362987122535807501262400 := by
+  exact harmonic_cert_step 63 (qc 310559566510213034489743057 65681493561267903750631200) (qc 623171679694215690971693339 131362987122535807501262400) harmonic_cert_63
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_65 : harmonic 65 = qc 625192648726870088010174299 131362987122535807501262400 := by
+  exact harmonic_cert_step 64 (qc 623171679694215690971693339 131362987122535807501262400) (qc 625192648726870088010174299 131362987122535807501262400) harmonic_cert_64
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_66 : harmonic 66 = qc 209060999005535159677640233 43787662374178602500420800 := by
+  exact harmonic_cert_step 65 (qc 625192648726870088010174299 131362987122535807501262400) (qc 209060999005535159677640233 43787662374178602500420800) harmonic_cert_65
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_67 : harmonic 67 = qc 14050874595745034300902316411 2933773379069966367528193600 := by
+  exact harmonic_cert_step 66 (qc 209060999005535159677640233 43787662374178602500420800) (qc 14050874595745034300902316411 2933773379069966367528193600) harmonic_cert_66
+    (by norm_num [qc] <;> decide +kernel)
+
+theorem harmonic_cert_68 : harmonic 68 = qc 14094018321907827923954201611 2933773379069966367528193600 := by
+  exact harmonic_cert_step 67 (qc 14050874595745034300902316411 2933773379069966367528193600) (qc 14094018321907827923954201611 2933773379069966367528193600) harmonic_cert_67
+    (by norm_num [qc] <;> decide +kernel)
 
 theorem not_bad_three_6 : ¬ Bad 3 6 := by
   intro h

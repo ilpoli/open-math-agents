@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_339618
-import Mathlib
 
 -- Problem mo-339618: for every n ≥ 1 there is an arithmetic progression of odd numbers whose
 -- composite terms m all have at least n divisors of φ(m) that do not divide m - 1.
@@ -10,12 +9,7 @@ import Mathlib
 -- odd, 3^(n+1) ∣ m gives φ(3^(n+1)) = 2·3^n ∣ φ(m), and m ≡ 0 (mod 3) gives m - 1 ≡ 2 (mod 3), so
 -- none of 3, 3^2, ..., 3^n divides m - 1.
 
-namespace OMA.P_mo_339618
-
-theorem main :
-    ∀ n : ℕ, 1 ≤ n → ∃ a b : ℕ, 1 ≤ a ∧ (∀ k : ℕ, Odd (a * k + b)) ∧
-      ∀ k : ℕ, 1 < a * k + b → ¬ (a * k + b).Prime →
-        n ≤ ((Nat.totient (a * k + b)).divisors.filter (fun d => ¬ d ∣ a * k + b - 1)).card := by
+theorem OMA.solution : type_of% @OMA.S_mo_339618.main := by
   intro n _
   refine ⟨2 * 3 ^ (n + 1), 3 ^ (n + 1), Nat.one_le_iff_ne_zero.mpr (by positivity), ?_, ?_⟩
   · intro k
@@ -52,7 +46,3 @@ theorem main :
             rw [Finset.card_image_of_injective _ (Nat.pow_right_injective (by norm_num : 2 ≤ 3))]
             simp
       _ ≤ _ := Finset.card_le_card hsub
-
-end OMA.P_mo_339618
-
-theorem OMA.solution : type_of% @OMA.S_mo_339618.main := OMA.P_mo_339618.main

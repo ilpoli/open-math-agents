@@ -1,4 +1,8 @@
 import FormalConjectures.Paper.DegreeSequencesTriangleFree
+
+/-! Use Mathlib's adjacency sum for the degrees in the existing block graph.
+The first proof is credited to DarkWingMcQuack. -/
+
 open SimpleGraph Finset Fintype
 
 namespace OMA
@@ -30,20 +34,18 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
   let V := (Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)
   let e : Fin (8 * n) ≃ V := Fintype.equivOfCardEq (by simp [V]; omega)
   let G := (blockGraph n).comap e
-  have hdeg_sum (i : V) : (blockGraph n).degree i = ∑ j : V, if (blockGraph n).Adj i j then 1 else 0 := by
-    unfold SimpleGraph.degree neighborFinset neighborSet; rw [sum_boole, Set.toFinset_ofPred]; simp
-  have hcard_ge (i : Fin n) : (univ.filter fun j : Fin n => i ≤ j).card = n - (i : ℕ) := by
-    rw [filter_le_eq_Ici, Fin.card_Ici]
+  have ds := (blockGraph n).degree_eq_sum_if_adj (R := ℕ)
+  simp only [Nat.cast_id] at ds
   have hdl (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inl (b, i)) = lB b * n + (i : ℕ) + 1 := by
-    rw [hdeg_sum, sum_sum_type]
+    rw [ds, sum_sum_type]
     simp only [sum_prod_type]
-    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, hcard_ge, Fin.val_rev] <;> omega
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, filter_le_eq_Ici, Fin.card_Ici, Fin.val_rev] <;> omega
   have hdr (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inr (b, i)) = rB b * n + (i : ℕ) + 1 := by
     have h (j : Fin n) : j.rev ≤ i ↔ i.rev ≤ j := Fin.rev_le_iff
-    rw [hdeg_sum, sum_sum_type]
+    rw [ds, sum_sum_type]
     simp only [sum_prod_type]
-    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, rB, h, hcard_ge, Fin.val_rev] <;> omega
-  have hdeg (v : Fin (8 * n)) : G.degree v = (blockGraph n).degree (e v) := ((Iso.comap e (blockGraph n)).degree_eq v).symm
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, rB, h, filter_le_eq_Ici, Fin.card_Ici, Fin.val_rev] <;> omega
+  have hdeg (v) : G.degree v = (blockGraph n).degree (e v) := ((Iso.comap e (blockGraph n)).degree_eq v).symm
   have hcnt (d : ℕ) : countDegreeK G d =
       (if n < d ∧ d ≤ n + n then 3 else 0) + (if 2 * n < d ∧ d ≤ 2 * n + n then 2 else 0) +
       (if 3 * n < d ∧ d ≤ 3 * n + n then 3 else 0) := by

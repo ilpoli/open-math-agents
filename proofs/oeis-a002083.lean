@@ -47,28 +47,22 @@ private theorem ad (n : ℕ) : a (n+2) = u (n+1) - u n := by
           omega
 
 private theorem um : Monotone u := by
-  have h : ∀ n m : ℕ, m ≤ n → u m ≤ u n := by
-    intro n
-    induction n with
-    | zero =>
-      intro m hm
-      have he : m = 0 := by omega
-      simp [he]
-    | succ n ih =>
-      intro m hm
-      by_cases he : m = n+1
-      · simp [he]
-      · have hm' : m ≤ n := by omega
-        have hstep : u n ≤ u (n+1) := by
-          cases n with
-          | zero => norm_num [u]
-          | succ n =>
-            rw [un n]
-            have hlow : u (n/2) ≤ u (n+1) := ih _ (by omega)
-            omega
-        exact (ih m hm').trans hstep
   intro m n hm
-  exact h n m hm
+  induction n generalizing m with
+  | zero =>
+    obtain rfl : m = 0 := by omega
+    exact le_rfl
+  | succ n ih =>
+    obtain rfl | hm := Nat.eq_or_lt_of_le hm
+    · exact le_rfl
+    have lower : u m ≤ u n := by apply ih; omega
+    apply lower.trans
+    cases n with
+    | zero => norm_num [u]
+    | succ n =>
+      rw [un n]
+      have smaller : u (n/2) ≤ u (n+1) := by apply ih; omega
+      omega
 
 private theorem up (n : ℕ) : 0 ≤ u n := by
   simpa [u] using um (Nat.zero_le n)
@@ -106,10 +100,7 @@ open scoped Topology in
 theorem OMA.solution : type_of% @OMA.S_oeis_a002083.main := by
   apply (tendsto_add_atTop_iff_nat 3).1
   have hs := (tendsto_add_atTop_iff_nat 1).2 nl
-  have h := (tendsto_const_nhds.mul hs : Tendsto (fun n => (4:ℝ) * normalizedU (n+1))
-    atTop (𝓝 (4 * atkinsonNegroSantoro))).sub
-    (tendsto_const_nhds.mul nl : Tendsto (fun n => (2:ℝ) * normalizedU n)
-      atTop (𝓝 (2 * atkinsonNegroSantoro)))
+  have h := (hs.const_mul (4 : ℝ)).sub (nl.const_mul (2 : ℝ))
   rw [show 4 * atkinsonNegroSantoro - 2 * atkinsonNegroSantoro =
     2 * atkinsonNegroSantoro by ring] at h
   simpa only [sd] using h

@@ -7,302 +7,302 @@ import OMAReductions.R_oeis_a304331_R1
 theorem OMA.solution : OMA.R_oeis_a304331_R1.H1 := by
   intro n hn h1
   interval_cases n
-  · exact ⟨2, 1, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 2, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 3, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 3, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 5, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 6, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 7, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 7, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 7, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 10, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 11, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 11, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 13, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 14, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 15, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 15, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 17, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 17, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 19, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 19, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 21, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 22, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 23, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 23, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 23, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 26, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 26, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 26, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 29, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 30, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 31, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 31, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 33, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 34, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 35, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 35, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 37, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 38, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 39, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 39, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 41, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 42, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 43, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 43, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 43, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 46, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 47, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 47, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 47, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨5, 46, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 51, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 51, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 53, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 53, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 55, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 55, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 57, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 58, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 59, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 59, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 61, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 62, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 62, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 62, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 65, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 66, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 67, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 67, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 69, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 70, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 71, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 71, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 73, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 74, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 74, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 74, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 77, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 78, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 79, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 79, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 79, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 82, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 83, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 83, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 85, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 86, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 87, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 87, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 89, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 89, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 91, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 91, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 93, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 94, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 95, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 95, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 97, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 97, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 97, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨6, 93, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 101, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 102, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 103, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 103, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 105, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 106, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 107, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 107, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 109, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 110, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 111, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 111, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 113, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 114, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 115, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 115, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 115, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 118, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 119, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 119, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 119, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 122, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 123, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 123, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 123, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨5, 122, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 127, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 127, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 129, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 130, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 131, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 131, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 133, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 134, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 134, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 134, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 137, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 138, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 139, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 139, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 141, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 142, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 143, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 143, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 145, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 146, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 146, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 146, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 149, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 149, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 151, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 151, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 151, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 154, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 155, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 155, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 157, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 158, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 159, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 159, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 161, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 161, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 163, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 163, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 165, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 166, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 167, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 167, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 167, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 170, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 170, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 170, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 173, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 174, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 174, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 174, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 177, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 178, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 179, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 179, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 181, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 182, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 183, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 183, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 185, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 186, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 187, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 187, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 187, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 190, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 191, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 191, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 193, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 194, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 195, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 195, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 197, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 197, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 199, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 199, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 201, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 202, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 203, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 203, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 205, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 206, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 206, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 206, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 209, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 210, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 211, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 211, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 213, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 214, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 215, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 215, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 217, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 218, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 219, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 219, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 221, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 222, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 223, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 223, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 223, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 226, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 227, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 227, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 229, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 230, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 231, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 231, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 233, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 233, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 235, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 235, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 237, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 238, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 239, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 239, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 241, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 241, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 241, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨6, 237, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨5, 241, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 246, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 247, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 247, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 249, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 249, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 251, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 251, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 253, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 254, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 255, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 255, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 257, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 258, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 259, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 259, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 259, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 262, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 263, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 263, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 265, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 266, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 267, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 267, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 269, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 269, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 271, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 271, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 273, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 274, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 274, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 274, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 277, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 278, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 278, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 278, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 281, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 282, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 283, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 283, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 285, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 286, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 287, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 287, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 287, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 290, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 291, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 291, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 293, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 293, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 295, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨3, 295, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨4, 295, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 298, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
-  · exact ⟨2, 299, by norm_num, by norm_num, by decide +kernel, by decide +kernel⟩
+  · refine ⟨2, 1, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 2, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 3, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 3, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 5, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 6, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 7, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 7, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 7, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 10, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 11, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 11, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 13, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 14, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 15, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 15, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 17, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 17, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 19, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 19, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 21, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 22, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 23, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 23, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 23, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 26, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 26, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 26, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 29, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 30, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 31, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 31, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 33, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 34, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 35, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 35, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 37, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 38, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 39, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 39, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 41, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 42, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 43, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 43, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 43, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 46, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 47, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 47, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 47, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨5, 46, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 51, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 51, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 53, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 53, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 55, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 55, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 57, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 58, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 59, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 59, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 61, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 62, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 62, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 62, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 65, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 66, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 67, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 67, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 69, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 70, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 71, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 71, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 73, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 74, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 74, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 74, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 77, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 78, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 79, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 79, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 79, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 82, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 83, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 83, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 85, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 86, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 87, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 87, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 89, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 89, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 91, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 91, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 93, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 94, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 95, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 95, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 97, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 97, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 97, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨6, 93, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 101, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 102, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 103, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 103, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 105, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 106, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 107, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 107, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 109, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 110, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 111, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 111, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 113, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 114, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 115, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 115, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 115, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 118, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 119, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 119, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 119, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 122, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 123, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 123, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 123, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨5, 122, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 127, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 127, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 129, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 130, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 131, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 131, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 133, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 134, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 134, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 134, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 137, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 138, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 139, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 139, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 141, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 142, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 143, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 143, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 145, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 146, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 146, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 146, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 149, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 149, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 151, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 151, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 151, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 154, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 155, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 155, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 157, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 158, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 159, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 159, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 161, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 161, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 163, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 163, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 165, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 166, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 167, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 167, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 167, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 170, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 170, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 170, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 173, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 174, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 174, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 174, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 177, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 178, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 179, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 179, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 181, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 182, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 183, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 183, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 185, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 186, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 187, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 187, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 187, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 190, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 191, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 191, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 193, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 194, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 195, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 195, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 197, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 197, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 199, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 199, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 201, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 202, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 203, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 203, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 205, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 206, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 206, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 206, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 209, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 210, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 211, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 211, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 213, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 214, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 215, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 215, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 217, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 218, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 219, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 219, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 221, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 222, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 223, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 223, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 223, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 226, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 227, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 227, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 229, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 230, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 231, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 231, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 233, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 233, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 235, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 235, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 237, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 238, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 239, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 239, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 241, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 241, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 241, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨6, 237, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨5, 241, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 246, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 247, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 247, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 249, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 249, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 251, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 251, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 253, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 254, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 255, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 255, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 257, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 258, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 259, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 259, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 259, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 262, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 263, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 263, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 265, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 266, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 267, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 267, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 269, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 269, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 271, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 271, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 273, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 274, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 274, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 274, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 277, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 278, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 278, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 278, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 281, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 282, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 283, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 283, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 285, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 286, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 287, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 287, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 287, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 290, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 291, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 291, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 293, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 293, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 295, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨3, 295, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨4, 295, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 298, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  · refine ⟨2, 299, ?_, ?_, ?_, ?_⟩ <;> decide +kernel

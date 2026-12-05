@@ -28,38 +28,6 @@ end OMA.S14G
 namespace OMA.S14G
 open Finset
 
-lemma csn3 {A B1 B2 B3 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3]
-    (H : A → B1 → B2 → B3 → ℝ) (u : B1 → B2 → B3 → ℝ) (hu : ∀ b1 b2 b3, |u b1 b2 b3| ≤ 1) :
-    (∑ b1, ∑ b2, ∑ b3, ∑ a, u b1 b2 b3 * H a b1 b2 b3) ^ 2 ≤
-      ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ)))) * ∑ b1, ∑ b2, ∑ b3, ∑ a, ∑ a', H a b1 b2 b3 * H a' b1 b2 b3 := by
-  have := cs (fun a (b : B1 × B2 × B3) => H a b.1 b.2.1 b.2.2) (fun b => u b.1 b.2.1 b.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
-
-lemma csn4 {A B1 B2 B3 B4 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4]
-    (H : A → B1 → B2 → B3 → B4 → ℝ) (u : B1 → B2 → B3 → B4 → ℝ) (hu : ∀ b1 b2 b3 b4, |u b1 b2 b3 b4| ≤ 1) :
-    (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ a, u b1 b2 b3 b4 * H a b1 b2 b3 b4) ^ 2 ≤
-      ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ a, ∑ a', H a b1 b2 b3 b4 * H a' b1 b2 b3 b4 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4) => H a b.1 b.2.1 b.2.2.1 b.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
-
-lemma csn5 {A B1 B2 B3 B4 B5 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4] [Fintype B5]
-    (H : A → B1 → B2 → B3 → B4 → B5 → ℝ) (u : B1 → B2 → B3 → B4 → B5 → ℝ) (hu : ∀ b1 b2 b3 b4 b5, |u b1 b2 b3 b4 b5| ≤ 1) :
-    (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ a, u b1 b2 b3 b4 b5 * H a b1 b2 b3 b4 b5) ^ 2 ≤
-      ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ) * ((Fintype.card B5 : ℝ)))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ a, ∑ a', H a b1 b2 b3 b4 b5 * H a' b1 b2 b3 b4 b5 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4 × B5) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
-
-lemma csn6 {A B1 B2 B3 B4 B5 B6 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4] [Fintype B5] [Fintype B6]
-    (H : A → B1 → B2 → B3 → B4 → B5 → B6 → ℝ) (u : B1 → B2 → B3 → B4 → B5 → B6 → ℝ) (hu : ∀ b1 b2 b3 b4 b5 b6, |u b1 b2 b3 b4 b5 b6| ≤ 1) :
-    (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ b6, ∑ a, u b1 b2 b3 b4 b5 b6 * H a b1 b2 b3 b4 b5 b6) ^ 2 ≤
-      ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ) * ((Fintype.card B5 : ℝ) * ((Fintype.card B6 : ℝ))))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ b6, ∑ a, ∑ a', H a b1 b2 b3 b4 b5 b6 * H a' b1 b2 b3 b4 b5 b6 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4 × B5 × B6) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
-
 lemma rot1 {Y : Type} [Fintype Y] (g : Y → Y → ℝ) :
     ∑ c, ∑ a1, g c a1 = ∑ a1, ∑ c, g c a1 :=
   Finset.sum_comm
@@ -121,8 +89,9 @@ lemma box4 {Y : Type} [Fintype Y] (F : Y → Y → Y → Y → ℝ) (u1 u2 u3 u4
       (Fintype.card Y : ℝ) ^ 56 *
       ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) * (F y1 y2 y3 z4 * F y1 y2 z3 z4 * F y1 z2 y3 z4 * F y1 z2 z3 z4 * F z1 y2 y3 z4 * F z1 y2 z3 z4 * F z1 z2 y3 z4 * F z1 z2 z3 z4) := by
   set n : ℝ := (Fintype.card Y : ℝ) with hn
-  have s1 := csn3 (fun y1 y4 y3 y2 => F y1 y2 y3 y4 * u2 y1 y3 y4 * u3 y1 y2 y4 * u4 y1 y2 y3)
-    (fun y4 y3 y2 => u1 y2 y3 y4) (fun y4 y3 y2 => (h1 _ _ _))
+  have s1 := cs (fun a (b : Y × (Y × Y)) => F a b.2.2 b.2.1 b.1 * u2 a b.2.1 b.1 * u3 a b.2.2 b.1 * u4 a b.2.2 b.2.1)
+    (fun b => u1 b.2.2 b.2.1 b.1) (fun b => (h1 _ _ _))
+  simp only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] at s1
   have r1 : (∑ y4, ∑ y3, ∑ y2, ∑ y1, ∑ z1, (F y1 y2 y3 y4 * u2 y1 y3 y4 * u3 y1 y2 y4 * u4 y1 y2 y3) * (F z1 y2 y3 y4 * u2 z1 y3 y4 * u3 z1 y2 y4 * u4 z1 y2 y3))
       = ∑ y4, ∑ y3, ∑ y1, ∑ z1, ∑ y2, (u2 y1 y3 y4 * u2 z1 y3 y4) * (F y1 y2 y3 y4 * u3 y1 y2 y4 * u4 y1 y2 y3 * F z1 y2 y3 y4 * u3 z1 y2 y4 * u4 z1 y2 y3) := by
     refine Finset.sum_congr rfl fun y4 _ => Finset.sum_congr rfl fun y3 _ => ?_
@@ -130,8 +99,9 @@ lemma box4 {Y : Type} [Fintype Y] (F : Y → Y → Y → Y → ℝ) (u1 u2 u3 u4
     refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun z1 _ => Finset.sum_congr rfl fun y2 _ => ?_
     ring
   rw [r1] at s1
-  have s2 := csn4 (fun y2 y4 y3 y1 z1 => F y1 y2 y3 y4 * u3 y1 y2 y4 * u4 y1 y2 y3 * F z1 y2 y3 y4 * u3 z1 y2 y4 * u4 z1 y2 y3)
-    (fun y4 y3 y1 z1 => u2 y1 y3 y4 * u2 z1 y3 y4) (fun y4 y3 y1 z1 => (abs_mul_le (h2 _ _ _) (h2 _ _ _)))
+  have s2 := cs (fun a (b : Y × (Y × (Y × Y))) => F b.2.2.1 a b.2.1 b.1 * u3 b.2.2.1 a b.1 * u4 b.2.2.1 a b.2.1 * F b.2.2.2 a b.2.1 b.1 * u3 b.2.2.2 a b.1 * u4 b.2.2.2 a b.2.1)
+    (fun b => u2 b.2.2.1 b.2.1 b.1 * u2 b.2.2.2 b.2.1 b.1) (fun b => (abs_mul_le (h2 _ _ _) (h2 _ _ _)))
+  simp only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] at s2
   have r2 : (∑ y4, ∑ y3, ∑ y1, ∑ z1, ∑ y2, ∑ z2, (F y1 y2 y3 y4 * u3 y1 y2 y4 * u4 y1 y2 y3 * F z1 y2 y3 y4 * u3 z1 y2 y4 * u4 z1 y2 y3) * (F y1 z2 y3 y4 * u3 y1 z2 y4 * u4 y1 z2 y3 * F z1 z2 y3 y4 * u3 z1 z2 y4 * u4 z1 z2 y3))
       = ∑ y4, ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, (u3 y1 y2 y4 * u3 y1 z2 y4 * u3 z1 y2 y4 * u3 z1 z2 y4) * (F y1 y2 y3 y4 * u4 y1 y2 y3 * F y1 z2 y3 y4 * u4 y1 z2 y3 * F z1 y2 y3 y4 * u4 z1 y2 y3 * F z1 z2 y3 y4 * u4 z1 z2 y3) := by
     refine Finset.sum_congr rfl fun y4 _ => ?_
@@ -139,16 +109,18 @@ lemma box4 {Y : Type} [Fintype Y] (F : Y → Y → Y → Y → ℝ) (u1 u2 u3 u4
     refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun z1 _ => Finset.sum_congr rfl fun y2 _ => Finset.sum_congr rfl fun z2 _ => Finset.sum_congr rfl fun y3 _ => ?_
     ring
   rw [r2] at s2
-  have s3 := csn5 (fun y3 y4 y1 z1 y2 z2 => F y1 y2 y3 y4 * u4 y1 y2 y3 * F y1 z2 y3 y4 * u4 y1 z2 y3 * F z1 y2 y3 y4 * u4 z1 y2 y3 * F z1 z2 y3 y4 * u4 z1 z2 y3)
-    (fun y4 y1 z1 y2 z2 => u3 y1 y2 y4 * u3 y1 z2 y4 * u3 z1 y2 y4 * u3 z1 z2 y4) (fun y4 y1 z1 y2 z2 => (abs_mul_le (abs_mul_le (abs_mul_le (h3 _ _ _) (h3 _ _ _)) (h3 _ _ _)) (h3 _ _ _)))
+  have s3 := cs (fun a (b : Y × (Y × (Y × (Y × Y)))) => F b.2.1 b.2.2.2.1 a b.1 * u4 b.2.1 b.2.2.2.1 a * F b.2.1 b.2.2.2.2 a b.1 * u4 b.2.1 b.2.2.2.2 a * F b.2.2.1 b.2.2.2.1 a b.1 * u4 b.2.2.1 b.2.2.2.1 a * F b.2.2.1 b.2.2.2.2 a b.1 * u4 b.2.2.1 b.2.2.2.2 a)
+    (fun b => u3 b.2.1 b.2.2.2.1 b.1 * u3 b.2.1 b.2.2.2.2 b.1 * u3 b.2.2.1 b.2.2.2.1 b.1 * u3 b.2.2.1 b.2.2.2.2 b.1) (fun b => (abs_mul_le (abs_mul_le (abs_mul_le (h3 _ _ _) (h3 _ _ _)) (h3 _ _ _)) (h3 _ _ _)))
+  simp only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] at s3
   have r3 : (∑ y4, ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, (F y1 y2 y3 y4 * u4 y1 y2 y3 * F y1 z2 y3 y4 * u4 y1 z2 y3 * F z1 y2 y3 y4 * u4 z1 y2 y3 * F z1 z2 y3 y4 * u4 z1 z2 y3) * (F y1 y2 z3 y4 * u4 y1 y2 z3 * F y1 z2 z3 y4 * u4 y1 z2 z3 * F z1 y2 z3 y4 * u4 z1 y2 z3 * F z1 z2 z3 y4 * u4 z1 z2 z3))
       = ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, (u4 y1 y2 y3 * u4 y1 y2 z3 * u4 y1 z2 y3 * u4 y1 z2 z3 * u4 z1 y2 y3 * u4 z1 y2 z3 * u4 z1 z2 y3 * u4 z1 z2 z3) * (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) := by
     rw [rot6]
     refine Finset.sum_congr rfl fun y1 _ => Finset.sum_congr rfl fun z1 _ => Finset.sum_congr rfl fun y2 _ => Finset.sum_congr rfl fun z2 _ => Finset.sum_congr rfl fun y3 _ => Finset.sum_congr rfl fun z3 _ => Finset.sum_congr rfl fun y4 _ => ?_
     ring
   rw [r3] at s3
-  have s4 := csn6 (fun y4 y1 z1 y2 z2 y3 z3 => F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4)
-    (fun y1 z1 y2 z2 y3 z3 => u4 y1 y2 y3 * u4 y1 y2 z3 * u4 y1 z2 y3 * u4 y1 z2 z3 * u4 z1 y2 y3 * u4 z1 y2 z3 * u4 z1 z2 y3 * u4 z1 z2 z3) (fun y1 z1 y2 z2 y3 z3 => (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (h4 _ _ _) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)))
+  have s4 := cs (fun a (b : Y × (Y × (Y × (Y × (Y × Y))))) => F b.1 b.2.2.1 b.2.2.2.2.1 a * F b.1 b.2.2.1 b.2.2.2.2.2 a * F b.1 b.2.2.2.1 b.2.2.2.2.1 a * F b.1 b.2.2.2.1 b.2.2.2.2.2 a * F b.2.1 b.2.2.1 b.2.2.2.2.1 a * F b.2.1 b.2.2.1 b.2.2.2.2.2 a * F b.2.1 b.2.2.2.1 b.2.2.2.2.1 a * F b.2.1 b.2.2.2.1 b.2.2.2.2.2 a)
+    (fun b => u4 b.1 b.2.2.1 b.2.2.2.2.1 * u4 b.1 b.2.2.1 b.2.2.2.2.2 * u4 b.1 b.2.2.2.1 b.2.2.2.2.1 * u4 b.1 b.2.2.2.1 b.2.2.2.2.2 * u4 b.2.1 b.2.2.1 b.2.2.2.2.1 * u4 b.2.1 b.2.2.1 b.2.2.2.2.2 * u4 b.2.1 b.2.2.2.1 b.2.2.2.2.1 * u4 b.2.1 b.2.2.2.1 b.2.2.2.2.2) (fun b => (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (h4 _ _ _) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)))
+  simp only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] at s4
   have r4 : (∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) * (F y1 y2 y3 z4 * F y1 y2 z3 z4 * F y1 z2 y3 z4 * F y1 z2 z3 z4 * F z1 y2 y3 z4 * F z1 y2 z3 z4 * F z1 z2 y3 z4 * F z1 z2 z3 z4))
       = ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) * (F y1 y2 y3 z4 * F y1 y2 z3 z4 * F y1 z2 y3 z4 * F y1 z2 z3 z4 * F z1 y2 y3 z4 * F z1 y2 z3 z4 * F z1 z2 y3 z4 * F z1 z2 z3 z4) := rfl
   simp only [← hn] at s1 s2 s3 s4

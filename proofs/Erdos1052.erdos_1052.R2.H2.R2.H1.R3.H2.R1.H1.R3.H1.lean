@@ -1,38 +1,41 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H2_R1_H1_R3
 import Mathlib
 
--- Step Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H1.R3.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H1.R3
--- Credit: @ArtSabintsev
--- H1 := ∀ p e : ℕ, (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧ ((p % 3 = 1 ∨ (p % 3 = 2 ∧ Even e)) → ¬ 3 ∣ 1 + p ^ e)
+/-!
+# Step `H1` of the reduction `Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H1.R3`
+
+`3 ∣ 1 + p ^ e` exactly when `p ≡ 2 (mod 3)` and `e` is odd: write `e = 2 m + 1`, then
+`p ^ e = (p ^ 2) ^ m * p` with `(p ^ 2) ^ m ≡ 1 (mod 3)`; in the other two cases
+`1 + p ^ e ≡ 2 (mod 3)`.
+-/
+
+-- Credit: @TnzGit
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H2_R1_H1_R3.H1 := by
   intro p e
-  have h2pow : (2 ^ e) % 3 = if Even e then 1 else 2 := by
-    induction e with
-    | zero => simp
-    | succ e ih =>
-      rw [pow_succ, Nat.mul_mod, ih]
-      by_cases he : Even e
-      · have hsucc : ¬Even (e + 1) := fun hs => (Nat.even_add_one.mp hs) he
-        rw [if_pos he, if_neg hsucc]
-        try decide
-      · have hsucc : Even (e + 1) := Nat.even_add_one.mpr he
-        rw [if_neg he, if_pos hsucc]
-        try decide
-  have hpowe : (p ^ e) % 3 = ((p % 3) ^ e) % 3 := Nat.pow_mod _ _ _
   constructor
-  · rintro ⟨hp, ho⟩
-    have hmod : (p ^ e) % 3 = 2 := by
-      rw [hpowe, hp]
-      have hne : ¬Even e := Nat.not_even_iff_odd.mpr ho
-      simpa [hne] using h2pow
-    rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
-    try decide
-  · rintro (hp | ⟨hp, he⟩)
-    · rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hpowe, hp, Nat.one_pow]
-      try decide
-    · have hmod : (p ^ e) % 3 = 1 := by
-        rw [hpowe, hp]
-        simpa [he] using h2pow
-      rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
-      try decide
+  · intro h
+    obtain ⟨h2, hm⟩ := h
+    obtain ⟨m, rfl⟩ := (odd_iff_exists_bit1 (α := ℕ)).2 hm
+    rw [Nat.pow_add, Nat.pow_mul, Nat.pow_one]
+    have hsq : p ^ 2 % 3 = 1 := by
+      rw [Nat.pow_mod, h2]
+    have hpow : (p ^ 2) ^ m % 3 = 1 := by
+      rw [Nat.pow_mod, hsq, Nat.one_pow]
+    have hsum : (1 + (p ^ 2) ^ m * p) % 3 = 0 := by
+      rw [Nat.add_mod, Nat.mul_mod, hpow, h2]
+    exact Nat.dvd_of_mod_eq_zero hsum
+  · intro h
+    rcases h with (h1 | ⟨h2, he⟩)
+    · have hmod : (1 + p ^ e) % 3 = 2 := by
+        rw [Nat.add_mod, Nat.pow_mod, h1, Nat.one_pow]
+      rw [Nat.dvd_iff_mod_eq_zero]
+      omega
+    · obtain ⟨m, rfl⟩ := (even_iff_exists_two_mul (α := ℕ)).1 he
+      rw [Nat.pow_mul]
+      have hsq : p ^ 2 % 3 = 1 := by
+        rw [Nat.pow_mod, h2]
+      have hmod : (1 + (p ^ 2) ^ m) % 3 = 2 := by
+        rw [Nat.add_mod, Nat.pow_mod, hsq, Nat.one_pow]
+      rw [Nat.dvd_iff_mod_eq_zero]
+      omega

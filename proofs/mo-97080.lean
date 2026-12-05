@@ -98,13 +98,6 @@ theorem solution : ¬ (∀ n : ℕ, ∀ A : Matrix (Fin n) (Fin n) ℝ, SimilarT
   intro h
   exact fail2 ((h 2 A0 A0_sim).1 ![1, 0] A0_stable (fun i => by fin_cases i <;> simp))
 
-/-- Implication 5 also fails, already for a Laplacian matrix itself. -/
-theorem solution5 : ¬ (∀ n : ℕ, ∀ A : Matrix (Fin n) (Fin n) ℝ, SimilarToLaplacian A →
-    ∀ v w : Fin n → ℝ, StarNegStable A → w ⬝ᵥ v ≤ 0 →
-      StarNegStable (A + Matrix.vecMulVec v w)) := by
-  intro h
-  exact fail5 (h 2 L0 L0_sim ![-1, 5] ![1, 0] L0_stable (by simp [dotProduct, Fin.sum_univ_two]))
-
 end OMA.P_mo_97080
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_97080.main) := OMA.P_mo_97080.solution

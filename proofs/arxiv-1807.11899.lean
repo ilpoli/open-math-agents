@@ -11,44 +11,11 @@ open PowerSeries Finset
 
 theorem coeff_sq (f : PowerSeries (ZMod 2)) (n : ℕ) :
     coeff n (f ^ 2) = if Even n then coeff (n / 2) f else 0 := by
-  rw [pow_two, coeff_mul]
-  rw [← Finset.sum_filter_add_sum_filter_not (antidiagonal n) (fun p => p.1 = p.2)]
-  have h2 : ∑ p ∈ (antidiagonal n).filter (fun p => ¬ p.1 = p.2),
-      coeff p.1 f * coeff p.2 f = 0 := by
-    apply Finset.sum_involution (fun p _ => (p.2, p.1))
-    · intro a _
-      rw [mul_comm (coeff a.2 f)]
-      exact CharTwo.add_self_eq_zero _
-    · intro a ha _ h
-      simp only [mem_filter] at ha
-      apply ha.2
-      rw [Prod.ext_iff] at h
-      exact h.1.symm
-    · intro a ha
-      simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at ha ⊢
-      exact ⟨by omega, fun h => ha.2 h.symm⟩
-    · intro a _
-      rfl
-  rw [h2, add_zero]
-  split_ifs with he
-  · obtain ⟨m, rfl⟩ := he
-    have : (antidiagonal (m + m)).filter (fun p => p.1 = p.2) = {(m, m)} := by
-      ext ⟨i, j⟩
-      simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal, mem_singleton, Prod.mk.injEq]
-      omega
-    rw [this, sum_singleton]
-    have : (m + m) / 2 = m := by omega
-    rw [this]
-    generalize coeff m f = x
-    revert x
-    decide
-  · have : (antidiagonal n).filter (fun p => p.1 = p.2) = ∅ := by
-      ext ⟨i, j⟩
-      simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal, notMem_empty, iff_false, not_and]
-      intro h1 h2
-      apply he
-      exact ⟨i, by omega⟩
-    rw [this, sum_empty]
+  have h := congrArg (coeff n)
+    (MvPowerSeries.map_frobenius_expand 2 (by decide) (f := f))
+  change coeff n (map (frobenius (ZMod 2) 2) (expand 2 (by decide) f)) = _ at h
+  simpa only [coeff_map, frobenius_def, ZMod.pow_card, coeff_expand,
+    ← even_iff_two_dvd] using h.symm
 
 theorem d_even (m : ℕ) : OMA.S_arxiv_1807_11899.d (2 * m) = 0 := by
   unfold OMA.S_arxiv_1807_11899.d

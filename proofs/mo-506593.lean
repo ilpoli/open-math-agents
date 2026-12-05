@@ -155,33 +155,17 @@ end MO506593
 
 namespace MO506593
 
-theorem exists_ratio_base {m : ℕ} (hm : 0 < m) :
+open Filter Topology in
+theorem exists_ratio_base {m : ℕ} (_hm : 0 < m) :
     ∃ s : ℝ, 0 < s ∧ s < 1 ∧
       ∀ (a b : ℕ), b ≤ a + 7*m → (s^2)^a ≤ 2*(s^2)^b := by
-  have hm₁ : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hm₀ : (0 : ℝ) < m := by positivity
-  let s : ℝ := 1 - 1 / (32 * m)
-  have hs : 0 < s := by
-    dsimp [s]
-    have hdiv : (1:ℝ) / (32 * m) < 1 := (div_lt_one (by positivity)).2 (by linarith)
-    linarith
-  have hs₁ : s < 1 := by dsimp [s]; linarith [show (0:ℝ) < 1 / (32 * m) by positivity]
-  have hbern (n : ℕ) : 1 - (n : ℝ) * (1-s) ≤ s^n := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have hp : s^n ≤ 1 := pow_le_one₀ hs.le hs₁.le
-      rw [pow_succ, Nat.cast_succ]
-      nlinarith [mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hs₁.le)]
-  have hgap : ((2 * (7 * m) : ℕ) : ℝ) * (1-s) = 7 / 16 := by
-    dsimp [s]
-    push_cast
-    field_simp
-    ring
-  have hwidth : 1 ≤ 2 * (s^2)^(7*m) := by
-    have h := hbern (2 * (7*m))
-    rw [hgap, pow_mul] at h
-    linarith
+  have hpow : ∀ᶠ s : ℝ in 𝓝 (1 : ℝ), (1 / 2 : ℝ) < (s ^ 2) ^ (7 * m) :=
+    ((continuousAt_id.pow 2).pow (7 * m)).eventually (eventually_gt_nhds (by norm_num))
+  have h : ∀ᶠ s : ℝ in 𝓝[<] (1 : ℝ), (0 < s ∧ (1 / 2 : ℝ) < (s ^ 2) ^ (7 * m)) ∧ s < 1 :=
+    ((eventually_gt_nhds (by norm_num : (0 : ℝ) < 1)).and hpow).filter_mono
+      nhdsWithin_le_nhds |>.and self_mem_nhdsWithin
+  obtain ⟨s, ⟨hs, hp⟩, hs₁⟩ := h.exists
+  have hwidth : 1 ≤ 2 * (s^2)^(7*m) := by linarith
   refine ⟨s, hs, hs₁, ?_⟩
   intro a b hab
   have hmono : (s^2)^(a+7*m) ≤ (s^2)^b :=
@@ -199,33 +183,26 @@ open Finset
 
 namespace MO506593
 
-noncomputable def blockMass (f : ℕ → ℝ) (a k : ℕ) : ℝ :=
-  ∑ u ∈ range k, f (a + u)
-
-private theorem block_add (f : ℕ → ℝ) (a p q : ℕ) :
-    blockMass f a (p + q) = blockMass f a p + blockMass f (a+p) q := by
-  simp [blockMass, Finset.sum_range_add, Nat.add_assoc]
-
 private theorem block_nonneg (f : ℕ → ℝ) (hf : ∀ u, 0 ≤ f u) (a n : ℕ) :
-    0 ≤ blockMass f a n :=
+    0 ≤ interval f a n :=
   Finset.sum_nonneg (fun _ _ ↦ hf _)
 
 private theorem block_contained (f : ℕ → ℝ) (hf : ∀ u, 0 ≤ f u) {a b p q : ℕ}
     (hab : a ≤ b) (hend : b + p ≤ a + q) :
-    blockMass f b p ≤ blockMass f a q := by
+    interval f b p ≤ interval f a q := by
   let l := b - a
   let u := (a + q) - (b + p)
   have hl : a+l = b := by dsimp [l]; omega
   have hq : q = (l + p) + u := by dsimp [l,u]; omega
-  rw [hq, block_add, block_add, hl]
+  rw [hq, interval_add, interval_add, hl]
   linarith [block_nonneg f hf a l, block_nonneg f hf (a+(l+p)) u]
 
 private theorem block_cells (f : ℕ → ℝ) (d q n : ℕ) :
-    blockMass f (q*d) (n*d) = ∑ u ∈ range n, blockMass f ((q+u)*d) d := by
+    interval f (q*d) (n*d) = ∑ u ∈ range n, interval f ((q+u)*d) d := by
   induction n with
-  | zero => simp [blockMass]
+  | zero => simp [interval]
   | succ n ih =>
-    rw [Nat.succ_mul, block_add, ih, Finset.sum_range_succ, Nat.add_mul]
+    rw [Nat.succ_mul, interval_add, ih, Finset.sum_range_succ, Nat.add_mul]
 
 private theorem choose_cell_width {k : ℕ} (hk : 2 ≤ k) :
     ∃ r : ℕ, 2 * 3^r ≤ k ∧ k < 6 * 3^r := by
@@ -243,9 +220,9 @@ private theorem choose_cell_width {k : ℕ} (hk : 2 ≤ k) :
 theorem grouping_block_comparison (f : ℕ → ℝ) (hf : ∀ u, 0 ≤ f u) {m : ℕ}
     (_hm : 0 < m)
     (hcells : ∀ (r p q : ℕ), p ≤ q + 7*m → q ≤ p + 7*m →
-      blockMass f (p * 3^r) (3^r) ≤ 2 * blockMass f (q * 3^r) (3^r))
+      interval f (p * 3^r) (3^r) ≤ 2 * interval f (q * 3^r) (3^r))
     {h k i j : ℕ} (hk : 0 < k) (hi : i < m) (hj : j < m) :
-    blockMass f (h+i*k) k ≤ 14 * blockMass f (h+j*k) k := by
+    interval f (h+i*k) k ≤ 14 * interval f (h+j*k) k := by
   by_cases hone : k = 1
   · subst k
     have hc := hcells 0 (h+i) (h+j) (by omega) (by omega)
@@ -267,23 +244,19 @@ theorem grouping_block_comparison (f : ℕ → ℝ) (hf : ∀ u, 0 ≤ f u) {m :
     simpa [c,b,Nat.add_mul_div_right,hd] using hdiv
   have hleft (z : ℕ) : c z * d ≤ h+z*k := Nat.div_mul_le_self _ _
   have hright (z : ℕ) : h+z*k < (c z+1)*d := by
-    have hn := Nat.mod_lt (h+z*k) hd
-    have he := Nat.mod_add_div (h+z*k) d
-    dsimp [c]
-    rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm ((h+z*k)/d)]
-    omega
-  have hupper : blockMass f (h+i*k) k ≤ blockMass f (c i*d) (7*d) := by
+    simpa [c, Nat.mul_comm] using Nat.lt_mul_div_succ (h+z*k) hd
+  have hupper : interval f (h+i*k) k ≤ interval f (c i*d) (7*d) := by
     apply block_contained f hf (hleft i)
     have hh := hright i
     rw [Nat.add_mul, Nat.one_mul] at hh
     omega
-  have hlower : blockMass f ((c j+1)*d) d ≤ blockMass f (h+j*k) k := by
+  have hlower : interval f ((c j+1)*d) d ≤ interval f (h+j*k) k := by
     apply block_contained f hf (Nat.le_of_lt (hright j))
     have := hleft j
     change 2*d ≤ k at hdr
     nlinarith
   have heach (u : ℕ) (hu : u ∈ range 7) :
-      blockMass f ((c i+u)*d) d ≤ 2 * blockMass f ((c j+1)*d) d := by
+      interval f ((c i+u)*d) d ≤ 2 * interval f ((c j+1)*d) d := by
     apply hcells r
     · have := hchi i
       have := hclo j
@@ -348,9 +321,8 @@ theorem fails_concentration : ¬ Concentration := by
   obtain ⟨h₀, k, hk, _, hgroup⟩ := guarantee (3^N) (weight (s^2)) hmN
     (fun i _ => weight_pos _ (sq_pos_of_pos hs) i) hsparse
   have cells (r p q : ℕ) (hp : p ≤ q + 7*m) (hq : q ≤ p + 7*m) :
-      blockMass (weight (s^2)) (p*3^r) (3^r) ≤
-        2*blockMass (weight (s^2)) (q*3^r) (3^r) := by
-    change interval _ _ _ ≤ 2*interval _ _ _
+      interval (weight (s^2)) (p*3^r) (3^r) ≤
+        2*interval (weight (s^2)) (q*3^r) (3^r) := by
     rw [aligned, aligned]
     have near : ones q ≤ ones p + 7*m := by
       rcases le_total p q with hpq | hqp

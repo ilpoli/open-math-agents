@@ -1,4 +1,5 @@
 import OMAReductions.R_mse_1688329_R1
+open Finset
 
 -- Step mse-1688329.R1.H1: hypothesis H1 of reduction mse-1688329.R1
 -- Credit: @Ciphore
@@ -47,14 +48,14 @@ lemma four_cycle {V : Type} [DecidableEq V] {K : SimpleGraph V} [DecidableRel K.
       rw [SimpleGraph.Walk.cons_isPath_iff]
       refine ⟨hp1, ?_⟩
       simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons,
-        List.mem_singleton, List.not_mem_nil, or_false]
+        List.not_mem_nil, or_false]
       rintro (h | h)
       · exact hwy' h
       · exact hwu h
     rw [SimpleGraph.Walk.cons_isPath_iff]
     refine ⟨hp2, ?_⟩
     simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons,
-      List.mem_singleton, List.not_mem_nil, or_false]
+      List.not_mem_nil, or_false]
     rintro (h | h | h)
     · exact hxw' h
     · exact hxy h
@@ -71,34 +72,34 @@ theorem OMA.solution : OMA.R_mse_1688329_R1.H1 := by
     -- inclusion-exclusion on the neighbour finsets
     have huwbound : (G.neighborFinset u ∪ G.neighborFinset w).card ≤ n - 2 := by
       have hunotin : u ∉ G.neighborFinset u ∪ G.neighborFinset w := by
-        simp only [Finset.mem_union, not_or]
+        simp only [mem_union, not_or]
         refine ⟨?_, ?_⟩
         · intro hmem
-          exact (G.ne_of_adj ((G.mem_neighborFinset u u).mp hmem)) rfl
+          exact G.ne_of_adj ((G.mem_neighborFinset u u).mp hmem) rfl
         · intro hmem
           exact hnadj ((G.mem_neighborFinset w u).mp hmem).symm
       have hwnotin : w ∉ G.neighborFinset u ∪ G.neighborFinset w := by
-        simp only [Finset.mem_union, not_or]
+        simp only [mem_union, not_or]
         refine ⟨?_, ?_⟩
         · intro hmem
           exact hnadj ((G.mem_neighborFinset u w).mp hmem)
         · intro hmem
-          exact (G.ne_of_adj ((G.mem_neighborFinset w w).mp hmem)) rfl
-      have hb1 : (G.neighborFinset u ∪ G.neighborFinset w) ⊆ (Finset.univ.erase u).erase w := by
-        have h1s : (G.neighborFinset u ∪ G.neighborFinset w) ⊆ Finset.univ.erase u := by
-          rw [Finset.subset_erase]
-          exact ⟨Finset.subset_univ _, hunotin⟩
-        rw [Finset.subset_erase]
+          exact G.ne_of_adj ((G.mem_neighborFinset w w).mp hmem) rfl
+      have hb1 : (G.neighborFinset u ∪ G.neighborFinset w) ⊆ (univ.erase u).erase w := by
+        have h1s : (G.neighborFinset u ∪ G.neighborFinset w) ⊆ univ.erase u := by
+          rw [subset_erase]
+          exact ⟨subset_univ _, hunotin⟩
+        rw [subset_erase]
         exact ⟨h1s, hwnotin⟩
-      have hcard := Finset.card_le_card hb1
-      have huniv : (Finset.univ : Finset V).card = n := Finset.card_univ.trans hn.symm
-      have hc1 : (Finset.univ.erase u : Finset V).card = n - 1 := by
-        have he1 : (Finset.univ.erase u : Finset V).card = (Finset.univ : Finset V).card - 1 :=
-          Finset.card_erase_of_mem (Finset.mem_univ u)
+      have hcard := card_le_card hb1
+      have huniv : (univ : Finset V).card = n := card_univ.trans hn.symm
+      have hc1 : (univ.erase u : Finset V).card = n - 1 := by
+        have he1 : (univ.erase u : Finset V).card = (univ : Finset V).card - 1 :=
+          card_erase_of_mem (mem_univ u)
         omega
-      have hc2 : ((Finset.univ.erase u).erase w : Finset V).card = n - 2 := by
-        have he2 : ((Finset.univ.erase u).erase w : Finset V).card = (Finset.univ.erase u : Finset V).card - 1 :=
-          Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨fun h => hne h.symm, Finset.mem_univ w⟩)
+      have hc2 : ((univ.erase u).erase w : Finset V).card = n - 2 := by
+        have he2 : ((univ.erase u).erase w : Finset V).card = (univ.erase u : Finset V).card - 1 :=
+          card_erase_of_mem (mem_erase.mpr ⟨fun h => hne h.symm, mem_univ w⟩)
         omega
       omega
     have hdegree_sum : n ≤ (G.neighborFinset u).card + (G.neighborFinset w).card := by
@@ -108,18 +109,18 @@ theorem OMA.solution : OMA.R_mse_1688329_R1.H1 := by
       omega
     have hn2 : 2 ≤ n := by
       have hnotmem2 : u ∉ ({w} : Finset V) := by
-        simp only [Finset.mem_singleton]
+        simp only [mem_singleton]
         exact hne
       have hcard2 : ({u, w} : Finset V).card = 2 := by
-        rw [Finset.card_insert_of_notMem hnotmem2, Finset.card_singleton]
-      have hs := Finset.card_le_card (Finset.subset_univ ({u, w} : Finset V))
-      have huniv2 : (Finset.univ : Finset V).card = n := Finset.card_univ.trans hn.symm
+        rw [card_insert_of_notMem hnotmem2, card_singleton]
+      have hs := card_le_card (subset_univ ({u, w} : Finset V))
+      have huniv2 : (univ : Finset V).card = n := card_univ.trans hn.symm
       omega
     have hinter : 2 ≤ (G.neighborFinset u ∩ G.neighborFinset w).card := by
-      have hcu := Finset.card_union_add_card_inter (G.neighborFinset u) (G.neighborFinset w)
+      have hcu := card_union_add_card_inter (G.neighborFinset u) (G.neighborFinset w)
       omega
-    obtain ⟨x, y, hx, hy, hxy⟩ := Finset.one_lt_card_iff.mp (by omega : 1 < (G.neighborFinset u ∩ G.neighborFinset w).card)
-    simp only [Finset.mem_inter] at hx hy
+    obtain ⟨x, y, hx, hy, hxy⟩ := one_lt_card_iff.mp (by omega : 1 < (G.neighborFinset u ∩ G.neighborFinset w).card)
+    simp only [mem_inter] at hx hy
     have hux : G.Adj u x := (G.mem_neighborFinset u x).mp hx.1
     have hwx : G.Adj w x := (G.mem_neighborFinset w x).mp hx.2
     have huy : G.Adj u y := (G.mem_neighborFinset u y).mp hy.1
@@ -138,20 +139,20 @@ theorem OMA.solution : OMA.R_mse_1688329_R1.H1 := by
       rw [G.card_neighborFinset_eq_degree]
       exact hdeg v
     have hvpos : 0 < (G.neighborFinset v).card := by omega
-    obtain ⟨x, hx⟩ := Finset.card_pos.mp hvpos |>.exists_mem
+    obtain ⟨x, hx⟩ := card_pos.mp hvpos |>.exists_mem
     have hcardx : ((G.neighborFinset v).erase x).card = (G.neighborFinset v).card - 1 :=
-      Finset.card_erase_of_mem hx
+      card_erase_of_mem hx
     have hposy : 0 < ((G.neighborFinset v).erase x).card := by omega
-    obtain ⟨y, hy⟩ := Finset.card_pos.mp hposy |>.exists_mem
-    have hysub : y ∈ G.neighborFinset v := Finset.mem_of_mem_erase hy
-    have hyx : y ≠ x := (Finset.mem_erase.mp hy).1
+    obtain ⟨y, hy⟩ := card_pos.mp hposy |>.exists_mem
+    have hysub : y ∈ G.neighborFinset v := mem_of_mem_erase hy
+    have hyx : y ≠ x := (mem_erase.mp hy).1
     have hcardy : (((G.neighborFinset v).erase x).erase y).card = ((G.neighborFinset v).erase x).card - 1 :=
-      Finset.card_erase_of_mem hy
+      card_erase_of_mem hy
     have hposz : 0 < (((G.neighborFinset v).erase x).erase y).card := by omega
-    obtain ⟨z, hz⟩ := Finset.card_pos.mp hposz |>.exists_mem
-    have hzsub : z ∈ G.neighborFinset v := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hz)
-    have hzy : z ≠ y := (Finset.mem_erase.mp hz).1
-    have hzx : z ≠ x := (Finset.mem_erase.mp (Finset.mem_erase.mp hz).2).1
+    obtain ⟨z, hz⟩ := card_pos.mp hposz |>.exists_mem
+    have hzsub : z ∈ G.neighborFinset v := mem_of_mem_erase (mem_of_mem_erase hz)
+    have hzy : z ≠ y := (mem_erase.mp hz).1
+    have hzx : z ≠ x := (mem_erase.mp (mem_erase.mp hz).2).1
     -- all needed adjacencies from completeness
     have hadj : ∀ a b : V, a ≠ b → G.Adj a b := fun a b hab => by
       have := hcomp a b
@@ -167,4 +168,4 @@ theorem OMA.solution : OMA.R_mse_1688329_R1.H1 := by
     have hyz : y ≠ z := fun h => hzy h.symm
     have hxya : G.Adj x y := hadj x y hxy
     have hyza : G.Adj y z := hadj y z hyz
-    exact four_cycle hvx hxya hyza (hvz.symm) hxz (fun h => hxv' h) hxy hyz hyv' hzv'
+    exact four_cycle hvx hxya hyza (hvz.symm) hxz hxv' hxy hyz hyv' hzv'

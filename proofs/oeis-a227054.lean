@@ -76,11 +76,11 @@ lemma core (m d s : ℤ) (hs : 3 ≤ s) (hd : 1 ≤ d) (hdm : d < m)
     linarith
 
 /-- A square `m * m` with `2 ≤ m ≤ 30` and `m` not of the form `4 i + 2` with `i ≥ 1` is a zero. -/
-lemma zero_sq (n m : ℕ) (hn : n = m * m := by omega) (h2 : 2 ≤ m := by omega) (h30 : m ≤ 30 := by omega) (hmod : m % 4 ≠ 2 ∨ m = 2 := by omega) :
-    IsZero n := by
+lemma zero_sq (n : ℕ) (m : ℕ := Nat.sqrt n) (hn : n = m * m := by norm_num) (h2 : 2 ≤ m := by norm_num)
+    (h30 : m ≤ 30 := by norm_num) (hmod : m % 4 ≠ 2 ∨ m = 2 := by norm_num) : IsZero n := by
   intro hex
   obtain ⟨k, j, hk, h⟩ := hex
-  subst hn
+  rw [hn] at h
   have h1 := two_T k
   have h2' := two_T j
   have hN : m * m * (k * (k + 1)) = j * (j + 1) := by
@@ -122,27 +122,8 @@ lemma zero_sq (n m : ℕ) (hn : n = m * m := by omega) (h2 : 2 ≤ m := by omega
 /-- Every listed value is a zero. -/
 lemma zero_of_L (n : ℕ) (h : n ∈ L) : IsZero n := by
   simp only [L, Finset.mem_insert, Finset.mem_singleton] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · exact zero_sq n 2
-  · exact zero_sq n 3
-  · exact zero_sq n 4
-  · exact zero_sq n 5
-  · exact zero_sq n 7
-  · exact zero_sq n 8
-  · exact zero_sq n 9
-  · exact zero_sq n 11
-  · exact zero_sq n 12
-  · exact zero_sq n 13
-  · exact zero_sq n 15
-  · exact zero_sq n 16
-  · exact zero_sq n 17
-  · exact zero_sq n 19
-  · exact zero_sq n 20
-  · exact zero_sq n 21
-  · exact zero_sq n 23
-  · exact zero_sq n 24
-  · exact zero_sq n 25
-  · exact zero_sq n 27
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl <;> exact zero_sq _
 
 /-- Non-squares are not zeros (Pell, with the squared solution to fix parities). -/
 lemma notzero_nonsq (n : ℕ) (hn : 1 ≤ n) (hsq : ¬ IsSquare (n : ℤ)) : ¬ IsZero n := by
@@ -191,33 +172,14 @@ lemma notzero_of_notL (n : ℕ) (h1 : 1 ≤ n) (h729 : n ≤ 729) (hL : n ∉ L)
       · exact h0
     have ha27 : a ≤ 27 := by nlinarith
     interval_cases a
+    all_goals try simp [L] at hL
     · exact not_zero_of _ 1 1 le_rfl (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 1 8 le_rfl (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 2 24 (by norm_num) (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 3 48 (by norm_num) (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 4 80 (by norm_num) (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 5 120 (by norm_num) (by decide)
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
-    · exact (hL (by simp [L])).elim
     · exact not_zero_of _ 6 168 (by norm_num) (by decide)
-    · exact (hL (by simp [L])).elim
   · exact notzero_nonsq n h1 hsq
 
 end OMA.A227054Proof

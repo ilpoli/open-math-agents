@@ -49,22 +49,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a187430.main := by
     · exact h
   have hH2 : H * (1 - H ^ 2) ^ 2 * (1 - PowerSeries.X) ^ 2 + PowerSeries.X * (1 + H ^ 3) ^ 2 = 0 := by
     linear_combination (1 - PowerSeries.X) ^ 2 * hH + (1 + H ^ 3) ^ 2 * hay
-  have hdiff : (H - (1 - C)) *
-      ((1 - PowerSeries.X) ^ 2 * (1 - 2 * (H ^ 2 + H * (1 - C) + (1 - C) ^ 2) +
+  obtain ⟨Q, hQd⟩ : ∃ Q : PowerSeries ℚ, Q = ((1 - PowerSeries.X) ^ 2 * (1 - 2 * (H ^ 2 + H * (1 - C) + (1 - C) ^ 2) +
           (H ^ 4 + H ^ 3 * (1 - C) + H ^ 2 * (1 - C) ^ 2 + H * (1 - C) ^ 3 + (1 - C) ^ 4)) +
         PowerSeries.X * (2 * (H ^ 2 + H * (1 - C) + (1 - C) ^ 2) +
-          (H ^ 5 + H ^ 4 * (1 - C) + H ^ 3 * (1 - C) ^ 2 + H ^ 2 * (1 - C) ^ 3 + H * (1 - C) ^ 4 + (1 - C) ^ 5))) = 0 := by
+          (H ^ 5 + H ^ 4 * (1 - C) + H ^ 3 * (1 - C) ^ 2 + H ^ 2 * (1 - C) ^ 3 + H * (1 - C) ^ 4 + (1 - C) ^ 5))) := ⟨_, rfl⟩
+  have hdiff : (H - (1 - C)) * Q = 0 := by
+    rw [hQd]
     linear_combination hH2 - hK
-  have hQ : ((1 - PowerSeries.X) ^ 2 * (1 - 2 * (H ^ 2 + H * (1 - C) + (1 - C) ^ 2) +
-          (H ^ 4 + H ^ 3 * (1 - C) + H ^ 2 * (1 - C) ^ 2 + H * (1 - C) ^ 3 + (1 - C) ^ 4)) +
-        PowerSeries.X * (2 * (H ^ 2 + H * (1 - C) + (1 - C) ^ 2) +
-          (H ^ 5 + H ^ 4 * (1 - C) + H ^ 3 * (1 - C) ^ 2 + H ^ 2 * (1 - C) ^ 3 + H * (1 - C) ^ 4 + (1 - C) ^ 5))) ≠ 0 := by
-    intro h
+  have hQ : Q ≠ 0 := fun h => by
     have h' := congrArg PowerSeries.constantCoeff h
-    simp [hH0, hC0] at h'
-  have hHK : H = 1 - C := by
-    rcases mul_eq_zero.mp hdiff with h | h
-    · exact sub_eq_zero.mp h
-    · exact absurd h hQ
+    simp [hQd, hH0, hC0] at h'
+  have hHK : H = 1 - C := sub_eq_zero.mp ((mul_eq_zero.mp hdiff).resolve_right hQ)
   rw [hHK]
   ring

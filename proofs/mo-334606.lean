@@ -14,14 +14,6 @@ private theorem theta_one (z : ℂ) : theta (z+1) = theta z :=
 private theorem theta_I (z : ℂ) : theta (z+I) = factor z * theta z :=
   jacobiTheta₂_add_left' z I
 
-private theorem phi_one (z : ℂ) : phi (z+1) = -phi z := by
-  unfold phi
-  rw [show z+1+(1+I)/2 = (z+(1+I)/2)+1 by ring, theta_one,
-    show -(Real.pi : ℂ)/4+I*(Real.pi : ℂ)*(z+1) =
-      (-(Real.pi : ℂ)/4+I*(Real.pi : ℂ)*z)+(Real.pi : ℂ)*I by ring,
-    Complex.exp_add, Complex.exp_pi_mul_I]
-  ring
-
 private theorem phi_I (z : ℂ) : phi (z+I) = -factor z * phi z := by
   unfold phi factor
   rw [show z+I+(1+I)/2 = (z+(1+I)/2)+I by ring, theta_I, factor]

@@ -10,6 +10,11 @@ Credit: @dwilfand-sys
 Amiram Eldar posed the conjecture in 2018. Codex developed the sieve bound,
 interval extension and finite certificate. Claude Code independently refereed
 the mathematics and reproduced the numerical checks for David Wilfand.
+
+The recursive subset-sum bitmask and its all-prefix correspondence replace
+the intermediate hexadecimal mask table. This refinement is by @follperson
+with OpenAI Codex; the sieve estimates and interval argument retain the
+original authorship above.
 -/
 
 namespace A319824Proof
@@ -259,61 +264,43 @@ theorem seed_large : 373 < u 20 := by
   rw [u_small 20 (by decide)]
   decide +kernel
 
--- Bit i of row k encodes the presence of sum i in the first k terms.
--- Each hexadecimal numeral is recomputed from the preceding row in mask_rule.
-private def maskDigits : Array ℕ := #[
-  0x1,
-  0x3,
-  0x183,
-  0x30600183,
-  0x183000c1b0600183,
-  0x3060018360c01b3600c1b0600183,
-  0x183000c1b0600d9b3060d9b360c19b3600c1b0600183,
-  0xc180060d83006cd98306cd9b060cdbb606ddb3060d9b360c19b3600c1b0600183,
-  0x60c00306c180366cc18366cd8306eddb076fdb836edd9b06cddbb60edfb706ddbb060d9b360c19b3600c1b0600183,
-  0xc180060d83006cd98306cd9b060ddbb60edfbf06fdff3e0fffff7c3ffffe3dffffbc7ffffc3efffff07cffbf60fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x60c00306c180366cc18366cd8306eddb076fdf83ffff9f0ffffffedfffffdfffffdffffffedffffffdff7fdffffffdbffffffdfffffdfffffdbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0xc180060d83006cd98306cd9b060ddbb60edfbf07ffff3e1ffffffdffffffffffffbffffffdffffffffffffbffffffbfffffffffffffffffffffffffffdffffffdffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x60c00306c180366cc18366cd8306eddb076fdf83ffff9f0ffffffeffffffffffffdffffffefffffffffffffffffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x3060018360c01b3660c1b366c18376ed83b7efc1ffffcf87ffffff7fffffffffffefffffff7ffffffffffffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x183000c1b0600d9b3060d9b360c1bb76c1dbf7e0ffffe7c3ffffffbffffffffffff7ffffffbfffffffffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0xc180060d83006cd98306cd9b060ddbb60edfbf07ffff3e1ffffffdffffffffffffbffffffdfffffffffffffffffffbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x60c00306c180366cc18366cd8306eddb076fdf83ffff9f0ffffffeffffffffffffdffffffefffffffffffffffffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x3060018360c01b3660c1b366c18376ed83b7efc1ffffcf87ffffff7fffffffffffefffffff7ffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x183000c1b0600d9b3060d9b360c1bb76c1dbf7e0ffffe7c3ffffffbffffffffffff7ffffffbfffffffffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0xc180060d83006cd98306cd9b060ddbb60edfbf07ffff3e1ffffffdffffffffffffbffffffdfffffffffffffffffffbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183,
-  0x60c00306c180366cc18366cd8306eddb076fdf83ffff9f0ffffffeffffffffffffdffffffefffffffffffffffffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffbffffffdffffffffffffbffffff87cffffe0fdfb706ddbb060d9b360c19b3600c1b0600183]
+/-- Bit x records exactly the subset sums of the first k terms of f. -/
+def subsetMask (f : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k+1 => let previous := subsetMask f k
+           previous ||| (previous <<< f (k+1))
 
-private def maskAt (k : ℕ) : ℕ := maskDigits[k]?.getD 0
+/-- The correspondence is uniform in the prefix length. -/
+theorem subsetMask_spec (k x : ℕ) :
+    (subsetMask u k).testBit x = true ↔ attainable k x := by
+  induction k generalizing x with
+  | zero => exact Nat.testBit_one_eq_true_iff_self_eq_zero
+  | succ k ih =>
+    rw [subsetMask, Nat.testBit_or, Nat.testBit_shiftLeft]
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, ih, attainable]
+    constructor
+    · rintro (h | ⟨hx,h⟩)
+      · exact Or.inl h
+      · exact Or.inr ⟨x-u (k+1),h,by omega⟩
+    · rintro (h | ⟨y,h,rfl⟩)
+      · exact Or.inl h
+      · exact Or.inr ⟨by omega,by simpa using h⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem mask_rule : ∀ i : Fin 20, maskAt (i.val + 1) =
-    maskAt i.val ||| (maskAt i.val <<< termAt (i.val + 1)) := by
-  decide +kernel
+private def maskAt (k : ℕ) := subsetMask termAt k
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
+private theorem mask_cache (k : ℕ) (hk : k ≤ 20) :
+    subsetMask u k = maskAt k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change subsetMask u k ||| (subsetMask u k <<< u (k+1)) =
+      maskAt k ||| (maskAt k <<< termAt (k+1))
+    rw [ih (by omega),u_small _ hk]
+
 private theorem mask_spec (k : ℕ) (hk : k ≤ 20) (x : ℕ) :
     (maskAt k).testBit x = true ↔ attainable k x := by
-  induction k generalizing x with
-  | zero =>
-    change Nat.testBit 1 x = true ↔ x = 0
-    exact Nat.testBit_one_eq_true_iff_self_eq_zero
-  | succ k ih =>
-    have hstep : maskAt (k+1) = maskAt k ||| (maskAt k <<< u (k+1)) := by
-      rw [u_small _ hk]
-      exact mask_rule ⟨k, by omega⟩
-    rw [hstep, Nat.testBit_or, Nat.testBit_shiftLeft]
-    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-      ih (by omega : k ≤ 20), attainable]
-    constructor
-    · rintro (h | ⟨hx, h⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨x - u (k + 1), h, by omega⟩
-    · rintro (h | ⟨y, h, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨by omega, by simpa using h⟩
+  rw [← mask_cache k hk]
+  exact subsetMask_spec k x
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
@@ -520,3 +507,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319824.main := by
   exact A319824Proof.proof_main
 
 -- Re-run after the statement of oeis-a319824 merged upstream.
+

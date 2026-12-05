@@ -1,74 +1,38 @@
 import OMAStatements.S_oeis_a120737
 
-namespace OMA.A120737Proof
-
-open UniqueFactorizationMonoid
-
-lemma core (k : ℕ) (hk : k ≠ 0) (h : k.divisors.card ∣ radical k) :
-    k.divisors.card = radical k := by
-  set P := k.primeFactors with hP
-  set e := fun p => k.factorization p + 1 with he
-  have hd : k.divisors.card = ∏ p ∈ P, e p := Nat.card_divisors hk
-  have hr : radical k = ∏ p ∈ P, p := Nat.radical_eq_prod_primeFactors
-  have hsq : Squarefree (radical k) := squarefree_radical
-  have hrpos : 0 < radical k := Nat.radical_pos k
-  let f := fun p => (e p).minFac
-  have he2 : ∀ p ∈ P, e p ≠ 1 := by
-    intro p hp
-    have : 0 < k.factorization p := Nat.Prime.factorization_pos_of_dvd
-      (Nat.prime_of_mem_primeFactors hp) hk (Nat.dvd_of_mem_primeFactors hp)
-    simp only [he]
-    omega
-  have hfprime : ∀ p ∈ P, (f p).Prime := fun p hp => Nat.minFac_prime (he2 p hp)
-  have hedvd : ∀ p ∈ P, e p ∣ radical k := by
-    intro p hp
-    have h1 := Finset.dvd_prod_of_mem e hp
-    rw [← hd] at h1
-    exact h1.trans h
-  have hfP : ∀ p ∈ P, f p ∈ P := by
-    intro p hp
-    have h1 : f p ∣ radical k := dvd_trans (Nat.minFac_dvd _) (hedvd p hp)
-    have h2 : radical k ∣ k := by rw [hr]; exact Nat.prod_primeFactors_dvd k
-    exact Nat.mem_primeFactors.mpr ⟨hfprime p hp, dvd_trans h1 h2, hk⟩
-  have hinj : Set.InjOn f P := by
-    intro p hp q hq hpq
-    by_contra hne
-    have h1 : e p * e q ∣ ∏ x ∈ P, e x := by
-      have : ∏ x ∈ ({p, q} : Finset ℕ), e x = e p * e q := Finset.prod_pair hne
-      rw [← this]
-      apply Finset.prod_dvd_prod_of_subset
-      intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl <;> assumption
-    have h2 : f p * f p ∣ radical k := by
-      rw [← hd] at h1
-      apply dvd_trans _ (h1.trans h)
-      exact mul_dvd_mul (Nat.minFac_dvd _) (hpq ▸ Nat.minFac_dvd _)
-    have h3 := hsq (f p) h2
-    rw [Nat.isUnit_iff] at h3
-    exact (hfprime p hp).one_lt.ne' h3
-  have himg : P.image f = P := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      rw [Finset.mem_image] at hx
-      obtain ⟨p, hp, rfl⟩ := hx
-      exact hfP p hp
-    · rw [Finset.card_image_of_injOn hinj]
-  have hrf : radical k = ∏ p ∈ P, f p := by
-    rw [hr]
-    conv_lhs => rw [← himg]
-    rw [Finset.prod_image hinj]
-  have hle : radical k ≤ k.divisors.card := by
-    rw [hrf, hd]
-    apply Finset.prod_le_prod'
-    intro p hp
-    exact Nat.minFac_le (by simp only [he]; omega)
-  have hge : k.divisors.card ≤ radical k := Nat.le_of_dvd hrpos h
-  omega
-
-end OMA.A120737Proof
+open Finset Nat UniqueFactorizationMonoid
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a120737.main := by
-  intro k hk h
-  rw [OMA.A120737Proof.core k (by omega) h]
+  intro k hk hd
+  let P := k.primeFactors
+  let e (p : ℕ) := k.factorization p + 1
+  let f (p : ℕ) := (e p).minFac
+  have hcount : k.divisors.card = ∏ p ∈ P, e p := Nat.card_divisors hk.ne'
+  have hprime p (hp : p ∈ P) : (f p).Prime := by
+    have := (prime_of_mem_primeFactors hp).factorization_pos_of_dvd hk.ne' (dvd_of_mem_primeFactors hp)
+    exact minFac_prime (by change k.factorization p + 1 ≠ 1; omega)
+  have hmap p (hp : p ∈ P) : f p ∈ P := by
+    have hdiv := (minFac_dvd (e p)).trans (dvd_prod_of_mem e hp)
+    rw [← hcount] at hdiv
+    exact mem_primeFactors.mpr ⟨hprime p hp, hdiv.trans (hd.trans radical_dvd_self), hk.ne'⟩
+  -- A repeated prime among the selected factors would divide the radical twice.
+  have hinj : Set.InjOn f P := by
+    intro p hp q hq heq
+    by_contra hne
+    have hsub : ({p, q} : Finset ℕ) ⊆ P := insert_subset hp (singleton_subset_iff.mpr hq)
+    have hpair := prod_dvd_prod_of_subset _ _ e hsub
+    rw [prod_pair hne, ← hcount] at hpair
+    have hsq : Squarefree (radical k) := squarefree_radical
+    have hf : f p * f p ∣ e p * e q := mul_dvd_mul (minFac_dvd _) (heq ▸ minFac_dvd _)
+    exact (hprime p hp).ne_one (Nat.isUnit_iff.mp (hsq _ (hf.trans (hpair.trans hd))))
+  have himage : P.image f = P := eq_of_subset_of_card_le
+    (image_subset_iff.mpr hmap) (Finset.card_image_of_injOn hinj).ge
+  have hback : radical k ∣ k.divisors.card := by
+    have hrad : radical k = ∏ p ∈ P, f p := by
+      have displayed : (∏ q ∈ P.image f, q) = ∏ p ∈ P, f p := prod_image hinj
+      rw [himage] at displayed
+      exact Nat.radical_eq_prod_primeFactors.trans displayed
+    rw [hrad, hcount]
+    exact prod_dvd_prod_of_dvd _ _ fun p _ => minFac_dvd (e p)
+  rw [Nat.dvd_antisymm hd hback]
   exact Nat.div_self (Nat.radical_pos k)

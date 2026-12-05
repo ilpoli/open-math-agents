@@ -964,125 +964,60 @@ theorem call0 :
     0x09a0990ba0910a109f] = some []) ∧
     (mainCheck2 163 12 40 42
     [] = some []) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
-theorem c0 : mainCheck2 163 9 9 3
-    [] = some [] := call0.1
 
-theorem c1 : mainCheck2 163 9 12 3
-    [] = some [] := call0.2.1
 
-theorem c2 : mainCheck2 163 9 15 4
-    [0x09c0a40a2096084099] = some [] := call0.2.2.1
 
-theorem c3 : mainCheck2 163 9 19 5
-    [0x09c0a50a10a009009f] = some [] := call0.2.2.2.1
 
-theorem c4 : mainCheck2 163 9 24 6
-    [0x0970a10b509f099085,
-    0x09d0b90a00a2084099] = some [] := call0.2.2.2.2.1
 
-theorem c5 : mainCheck2 163 9 30 10
-    [] = some [] := call0.2.2.2.2.2.1
 
-theorem c6 : mainCheck2 163 9 40 42
-    [] = some [] := call0.2.2.2.2.2.2.1
 
-theorem c7 : mainCheck2 163 10 10 3
-    [] = some [] := call0.2.2.2.2.2.2.2.1
 
-theorem c8 : mainCheck2 163 10 13 3
-    [] = some [] := call0.2.2.2.2.2.2.2.2.1
 
-theorem c9 : mainCheck2 163 10 16 4
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.1
 
-theorem c10 : mainCheck2 163 10 20 5
-    [0x09608c09c0af09e09f] = some [] := call0.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c11 : mainCheck2 163 10 25 7
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c12 : mainCheck2 163 10 32 13
-    [0x09c0bd0a60b70b8087,
-    0x09c0b708d0a40b809f] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c13 : mainCheck2 163 10 45 37
-    [0x1a70a70000760000bf08508e09e09f0cf0820a6] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c14 : mainCheck2 163 11 11 3
-    [0x0960a90ba0a009a083,
-    0x09e0850a10b30a309c,
-    0x0970960890a009c09a,
-    0x09c0980ad0a10b3083,
-    0x0960b70a10a009a083,
-    0x0a709a0b30a00830a8] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c15 : mainCheck2 163 11 14 3
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c16 : mainCheck2 163 11 17 4
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c17 : mainCheck2 163 11 21 5
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c18 : mainCheck2 163 11 26 7
-    [0x1b70b700007d0000a90a40a209b0a509608608b09e] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c19 : mainCheck2 163 11 33 14
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c20 : mainCheck2 163 11 47 35
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c21 : mainCheck2 163 12 12 3
-    [0x09c0c30860a50a109a,
-    0x28208200038218200002d0180001a20a218308318508518408408700003c0000ca0a109e09c0a30830a009a] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c22 : mainCheck2 163 12 15 4
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c23 : mainCheck2 163 12 19 5
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c24 : mainCheck2 163 12 24 6
-    [0x0870a309c0a009a0a6,
-    0x0a00970a90b409f09e083] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c25 : mainCheck2 163 12 30 10
-    [0x0a209d0980840b40a1,
-    0x09a0990ba0910a109f] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem c26 : mainCheck2 163 12 40 42
-    [] = some [] := call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 end LR8
@@ -1095,57 +1030,57 @@ theorem OMA.solution : OMA.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1_
   · rcases Nat.lt_or_ge (a 1) 10 with hc | hc
     · have ha1 : a 1 = 9 := by omega
       rcases Nat.lt_or_ge (a 2) 12 with hd | hd
-      · exact LR8.leaf2 LR8.c0 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 15 with hd | hd
-      · exact LR8.leaf2 LR8.c1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 19 with hd | hd
-      · exact LR8.leaf2 LR8.c2 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 24 with hd | hd
-      · exact LR8.leaf2 LR8.c3 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 30 with hd | hd
-      · exact LR8.leaf2 LR8.c4 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 40 with hd | hd
-      · exact LR8.leaf2 LR8.c5 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c6 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 11 with hc | hc
     · have ha1 : a 1 = 10 := by omega
       rcases Nat.lt_or_ge (a 2) 13 with hd | hd
-      · exact LR8.leaf2 LR8.c7 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 16 with hd | hd
-      · exact LR8.leaf2 LR8.c8 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 20 with hd | hd
-      · exact LR8.leaf2 LR8.c9 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 25 with hd | hd
-      · exact LR8.leaf2 LR8.c10 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 32 with hd | hd
-      · exact LR8.leaf2 LR8.c11 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 45 with hd | hd
-      · exact LR8.leaf2 LR8.c12 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c13 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 12 with hc | hc
     · have ha1 : a 1 = 11 := by omega
       rcases Nat.lt_or_ge (a 2) 14 with hd | hd
-      · exact LR8.leaf2 LR8.c14 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 17 with hd | hd
-      · exact LR8.leaf2 LR8.c15 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 21 with hd | hd
-      · exact LR8.leaf2 LR8.c16 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 26 with hd | hd
-      · exact LR8.leaf2 LR8.c17 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 33 with hd | hd
-      · exact LR8.leaf2 LR8.c18 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
       rcases Nat.lt_or_ge (a 2) 47 with hd | hd
-      · exact LR8.leaf2 LR8.c19 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c20 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     have ha1 : a 1 = 12 := by omega
     rcases Nat.lt_or_ge (a 2) 15 with hd | hd
-    · exact LR8.leaf2 LR8.c21 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 2) 19 with hd | hd
-    · exact LR8.leaf2 LR8.c22 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 2) 24 with hd | hd
-    · exact LR8.leaf2 LR8.c23 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 2) 30 with hd | hd
-    · exact LR8.leaf2 LR8.c24 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 2) 40 with hd | hd
-    · exact LR8.leaf2 LR8.c25 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-    exact LR8.leaf2 LR8.c26 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    exact LR8.leaf2 LR8.call0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8

@@ -33,9 +33,7 @@ theorem yi_mem (i : ℕ) : (MvPolynomial.X (Sum.inr i) : MvPolynomial (ℕ ⊕ �
   apply Ideal.subset_span
   exact ⟨i, by simp [γ]⟩
 
-theorem disproof_aux : ¬ (∀ (k : Type) [Field k] (Γ : Set (ℕ → Bool)), Γ.Infinite →
-    ∃ α ∈ Γ, (I k α : Set (MvPolynomial (ℕ ⊕ ℕ) k)) ⊆
-      ⋃ β ∈ Γ, ⋃ (_ : β ≠ α), (I k β : Set (MvPolynomial (ℕ ⊕ ℕ) k))) := by
+theorem disproof_aux : ¬ (type_of% @OMA.S_mo_247496.main) := by
   intro h
   obtain ⟨α, ⟨i, rfl⟩, hsub⟩ := h ℚ (Set.range γ) (Set.infinite_range_of_injective γ_injective)
   have hy := hsub (yi_mem i)

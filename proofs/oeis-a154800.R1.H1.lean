@@ -86,65 +86,38 @@ def ok (n : ℕ) : Bool := srch (w n) 1 100
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem chunk0 : loop ok 4 100 = true := by decide +kernel
+theorem chunks : loop ok 4 100 = true ∧ loop ok 104 100 = true ∧ loop ok 204 100 = true ∧ loop ok 304 100 = true ∧ loop ok 404 100 = true ∧ loop ok 504 100 = true ∧ loop ok 604 100 = true ∧ loop ok 704 100 = true ∧ loop ok 804 100 = true ∧ loop ok 904 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk1 : loop ok 104 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk2 : loop ok 204 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk3 : loop ok 304 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk4 : loop ok 404 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk5 : loop ok 504 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk6 : loop ok 604 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk7 : loop ok 704 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk8 : loop ok 804 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem chunk9 : loop ok 904 100 = true := by decide +kernel
 
 lemma ok_all : ∀ n, 4 ≤ n → n ≤ 1003 → ok n = true := by
   intro n hlo hhi
   by_cases c0 : n < 104
-  · exact loop_spec chunk0 n (by omega) (by omega)
+  · exact loop_spec chunks.1 n (by omega) (by omega)
   by_cases c1 : n < 204
-  · exact loop_spec chunk1 n (by omega) (by omega)
+  · exact loop_spec chunks.2.1 n (by omega) (by omega)
   by_cases c2 : n < 304
-  · exact loop_spec chunk2 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.1 n (by omega) (by omega)
   by_cases c3 : n < 404
-  · exact loop_spec chunk3 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.1 n (by omega) (by omega)
   by_cases c4 : n < 504
-  · exact loop_spec chunk4 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.2.1 n (by omega) (by omega)
   by_cases c5 : n < 604
-  · exact loop_spec chunk5 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.2.2.1 n (by omega) (by omega)
   by_cases c6 : n < 704
-  · exact loop_spec chunk6 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.2.2.2.1 n (by omega) (by omega)
   by_cases c7 : n < 804
-  · exact loop_spec chunk7 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.2.2.2.2.1 n (by omega) (by omega)
   by_cases c8 : n < 904
-  · exact loop_spec chunk8 n (by omega) (by omega)
-  exact loop_spec chunk9 n (by omega) (by omega)
+  · exact loop_spec chunks.2.2.2.2.2.2.2.2.1 n (by omega) (by omega)
+  exact loop_spec chunks.2.2.2.2.2.2.2.2.2 n (by omega) (by omega)
 
 end OMA.P_a154800
 

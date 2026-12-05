@@ -2,23 +2,8 @@ import OMAStatements.S_mo_513979
 import Mathlib
 open OMA.S_mo_513979
 private theorem zero_iff {n} (E : Finset (Fin n × Fin n)) (S : Finset (Fin n)) : (missed E S).card = 0 ↔ Cover E S := by
-  constructor
-  · intro hz e he
-    by_contra hn
-    have h1 : e.1 ∉ S := fun h => hn (Or.inl h)
-    have h2 : e.2 ∉ S := fun h => hn (Or.inr h)
-    have hm : e ∈ missed E S := by simp [missed, he, h1, h2]
-    have hempty : missed E S = ∅ := Finset.card_eq_zero.mp hz
-    rw [hempty] at hm
-    exact Finset.notMem_empty _ hm
-  · intro hc
-    apply Finset.card_eq_zero.mpr
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro e he
-    rcases Finset.mem_filter.mp he with ⟨heE, h1, h2⟩
-    rcases hc e heE with ha | hb
-    · exact h1 ha
-    · exact h2 hb
+  simp [missed, Cover, Classical.or_iff_not_imp_left]
+
 private theorem finite_val {n} {E : Finset (Fin n × Fin n)} {w : Fin n → ℕ} {S : Finset (Fin n)} (h : Cover E S) : value (code E w S) = ((S.sum w : ℕ) : Ordinal) := by simp [value, code, (zero_iff E S).2 h]
 private theorem infinite_val {n} {E : Finset (Fin n × Fin n)} {w : Fin n → ℕ} {S : Finset (Fin n)} (h : ¬ Cover E S) : Ordinal.omega0 ≤ value (code E w S) := by
   have hn : 1 ≤ (missed E S).card := Nat.one_le_iff_ne_zero.mpr (fun z => h ((zero_iff E S).1 z))

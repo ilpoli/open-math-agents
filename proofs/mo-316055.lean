@@ -1,105 +1,109 @@
+-- Credit: @zhibuzhibu
 import OMAStatements.S_mo_316055
-import Mathlib
+
+open Filter MeasureTheory
+open scoped Topology
+
+namespace OMA.Work
+
+lemma scaled_square {lam : ℝ} (hlam : 0 < lam) (u : ℝ) :
+    lam * (u / Real.sqrt lam) ^ 2 = u ^ 2 := by
+  rw [div_pow, Real.sq_sqrt hlam.le]
+  exact mul_div_cancel₀ _ hlam.ne'
+
+lemma kernel_integrable (M : ℝ → ℝ) {a : ℝ} (ha : 0 < a)
+    (hM : Integrable (fun u : ℝ => M (-u ^ 2))) :
+    Integrable (fun u : ℝ => M (-a * u ^ 2)) := by
+  simpa only [mul_pow, Real.sq_sqrt ha.le, neg_mul] using
+    hM.comp_mul_left' (Real.sqrt_pos.2 ha).ne'
+
+lemma kernel_integral (M : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
+    (∫ u : ℝ, M (-a * u ^ 2)) =
+      (Real.sqrt a)⁻¹ * ∫ u : ℝ, M (-u ^ 2) := by
+  have h := Measure.integral_comp_mul_left (fun u : ℝ => M (-u ^ 2)) (Real.sqrt a)
+  change (∫ u : ℝ, M (-(Real.sqrt a * u) ^ 2)) = _ at h
+  simpa only [mul_pow, Real.sq_sqrt ha.le, neg_mul, abs_inv,
+    abs_of_pos (Real.sqrt_pos.2 ha), smul_eq_mul] using h
+
+lemma argument_limit (g : ℝ → ℝ) (c : ℝ)
+    (hg : Tendsto (fun x => g x / x ^ 2) (nhdsWithin 0 {0}ᶜ) (𝓝 (-c)))
+    (u : ℝ) (hu : u ≠ 0) :
+    Tendsto (fun lam : ℝ => lam * g (u / Real.sqrt lam)) atTop (𝓝 (-c * u ^ 2)) := by
+  have hx : Tendsto (fun lam : ℝ => u / Real.sqrt lam) atTop (𝓝 0) :=
+    Real.tendsto_sqrt_atTop.const_div_atTop u
+  have hx' : Tendsto (fun lam : ℝ => u / Real.sqrt lam)
+      atTop (nhdsWithin 0 {0}ᶜ) := by
+    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hx
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+    simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using
+      div_ne_zero hu (Real.sqrt_pos.2 hlam).ne'
+  apply ((hg.comp hx').mul_const (u ^ 2)).congr'
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+  have hn : (u / Real.sqrt lam) ^ 2 ≠ 0 :=
+    pow_ne_zero 2 (div_ne_zero hu (Real.sqrt_pos.2 hlam).ne')
+  calc
+    g (u / Real.sqrt lam) / (u / Real.sqrt lam) ^ 2 * u ^ 2 =
+        g (u / Real.sqrt lam) / (u / Real.sqrt lam) ^ 2 *
+          (lam * (u / Real.sqrt lam) ^ 2) := by rw [scaled_square hlam u]
+    _ = lam * (g (u / Real.sqrt lam) / (u / Real.sqrt lam) ^ 2 *
+          (u / Real.sqrt lam) ^ 2) := by ring
+    _ = lam * g (u / Real.sqrt lam) := by rw [div_mul_cancel₀ _ hn]
+
+lemma rescaled_bound (f g M : ℝ → ℝ) (B c₀ : ℝ)
+    (hc₀ : 0 < c₀) (hf : ∀ x, |f x| ≤ B)
+    (hg : ∀ x, g x ≤ -c₀ * x ^ 2) (hM : ∀ t, 0 ≤ M t)
+    (hmono : ∀ x y, x ≤ y → y ≤ 0 → M x ≤ M y)
+    {lam : ℝ} (hlam : 0 < lam) (u : ℝ) :
+    ‖f (u / Real.sqrt lam) * M (lam * g (u / Real.sqrt lam))‖ ≤
+      B * M (-c₀ * u ^ 2) := by
+  have hB : 0 ≤ B := (abs_nonneg (f 0)).trans (hf 0)
+  have harg : lam * g (u / Real.sqrt lam) ≤ -c₀ * u ^ 2 := by
+    calc
+      lam * g (u / Real.sqrt lam) ≤
+          lam * (-c₀ * (u / Real.sqrt lam) ^ 2) :=
+        mul_le_mul_of_nonneg_left (hg _) hlam.le
+      _ = -c₀ * (lam * (u / Real.sqrt lam) ^ 2) := by ring
+      _ = -c₀ * u ^ 2 := by rw [scaled_square hlam u]
+  have hkernel : M (lam * g (u / Real.sqrt lam)) ≤ M (-c₀ * u ^ 2) :=
+    hmono _ _ harg (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hc₀.le) (sq_nonneg u))
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hM _)]
+  exact mul_le_mul (hf _) hkernel (hM _) hB
+
+end OMA.Work
 
 theorem OMA.solution : type_of% @OMA.S_mo_316055.main := by
-  intro f g M B c₀ c hc₀ hc hf_meas hf_cont hf_bound hg_meas hg_le hg_lim hM_cont hM_nonneg
-    hM_mono hM_int
-  have hB_nonneg : 0 ≤ B := le_trans (abs_nonneg (f 0)) (hf_bound 0)
-  let bound : ℝ → ℝ := fun u => B * M (-c₀ * u ^ 2)
-  have h_bound_int : MeasureTheory.Integrable bound := by
-    have h1 : MeasureTheory.Integrable (fun u : ℝ => M (-(Real.sqrt c₀ * u) ^ 2)) :=
-      hM_int.comp_mul_left' (Real.sqrt_ne_zero'.mpr hc₀)
-    have h2 : (fun u : ℝ => M (-(Real.sqrt c₀ * u) ^ 2)) = fun u : ℝ => M (-c₀ * u ^ 2) := by
-      ext u
-      rw [mul_pow, Real.sq_sqrt hc₀.le]
-      ring_nf
-    rw [h2] at h1
-    exact h1.const_mul B
-  have h_lim_eq :
-      (∫ u : ℝ, f 0 * M (-c * u ^ 2)) = (f 0 / Real.sqrt c) * ∫ u : ℝ, M (-u ^ 2) := by
-    have h1 : (fun u : ℝ => M (-c * u ^ 2)) = fun u : ℝ => M (-(Real.sqrt c * u) ^ 2) := by
-      ext u
-      rw [mul_pow, Real.sq_sqrt hc.le]
-      ring_nf
-    rw [MeasureTheory.integral_const_mul, h1,
-      MeasureTheory.Measure.integral_comp_mul_left (fun v => M (-v ^ 2)) (Real.sqrt c)]
-    rw [abs_of_pos (inv_pos.mpr (Real.sqrt_pos.mpr hc)), smul_eq_mul]
-    ring
-  have h_eq_ev :
-      ∀ᶠ lam : ℝ in Filter.atTop,
-        Real.sqrt lam * ∫ x : ℝ, f x * M (lam * g x) =
-          ∫ u : ℝ, f ((Real.sqrt lam)⁻¹ * u) * M (lam * g ((Real.sqrt lam)⁻¹ * u)) := by
-    filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with lam hlam
-    have hlam_pos : 0 < lam := by linarith
-    have hsqrt_pos : 0 < Real.sqrt lam := Real.sqrt_pos.mpr hlam_pos
-    rw [MeasureTheory.Measure.integral_comp_mul_left (fun x => f x * M (lam * g x))
-      (Real.sqrt lam)⁻¹]
-    rw [inv_inv, abs_of_pos hsqrt_pos, smul_eq_mul]
-  rw [← h_lim_eq]
-  refine Filter.Tendsto.congr' (h_eq_ev.mono fun _ h => h.symm) ?_
-  refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence bound ?_ ?_ h_bound_int ?_
-  · refine Filter.Eventually.of_forall fun lam => ?_
-    exact ((hf_meas.comp (measurable_const.mul measurable_id)).mul
-      (hM_cont.measurable.comp (measurable_const.mul
-        (hg_meas.comp (measurable_const.mul measurable_id))))).aestronglyMeasurable
-  · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with lam hlam
-    have hlam_pos : 0 < lam := by linarith
-    refine Filter.Eventually.of_forall fun u => ?_
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hM_nonneg _)]
-    have h_arg : lam * g ((Real.sqrt lam)⁻¹ * u) ≤ -c₀ * u ^ 2 := by
-      calc
-        lam * g ((Real.sqrt lam)⁻¹ * u)
-            ≤ lam * (-c₀ * ((Real.sqrt lam)⁻¹ * u) ^ 2) :=
-          mul_le_mul_of_nonneg_left (hg_le _) hlam_pos.le
-        _ = -c₀ * u ^ 2 := by
-          rw [mul_pow, inv_pow, Real.sq_sqrt hlam_pos.le]
-          field_simp [hlam_pos.ne']
-    have h_neg : -c₀ * u ^ 2 ≤ 0 := by nlinarith [sq_nonneg u]
-    have hM_le : M (lam * g ((Real.sqrt lam)⁻¹ * u)) ≤ M (-c₀ * u ^ 2) :=
-      hM_mono _ _ h_arg h_neg
-    calc
-      |f ((Real.sqrt lam)⁻¹ * u)| * M (lam * g ((Real.sqrt lam)⁻¹ * u))
-          ≤ B * M (lam * g ((Real.sqrt lam)⁻¹ * u)) :=
-        mul_le_mul_of_nonneg_right (hf_bound _) (hM_nonneg _)
-      _ ≤ B * M (-c₀ * u ^ 2) :=
-        mul_le_mul_of_nonneg_left hM_le hB_nonneg
-  · filter_upwards [MeasureTheory.Measure.ae_ne MeasureTheory.volume (0 : ℝ)] with u hu
-    have h_inv_sqrt : Filter.Tendsto (fun lam : ℝ => (Real.sqrt lam)⁻¹) Filter.atTop (nhds 0) :=
-      tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop
-    have h_arg_lim :
-        Filter.Tendsto (fun lam : ℝ => (Real.sqrt lam)⁻¹ * u) Filter.atTop (nhds 0) := by
-      simpa using h_inv_sqrt.mul_const u
-    have hf_lim :
-        Filter.Tendsto (fun lam : ℝ => f ((Real.sqrt lam)⁻¹ * u)) Filter.atTop (nhds (f 0)) :=
-      hf_cont.tendsto.comp h_arg_lim
-    have h_arg_within :
-        Filter.Tendsto (fun lam : ℝ => (Real.sqrt lam)⁻¹ * u) Filter.atTop (nhdsWithin 0 {0}ᶜ) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ h_arg_lim ?_
-      filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with lam hlam
-      have hlam_pos : 0 < lam := by linarith
-      exact mul_ne_zero (inv_ne_zero (Real.sqrt_ne_zero'.mpr hlam_pos)) hu
-    have hg_ratio_lim :
-        Filter.Tendsto
-          (fun lam : ℝ => g ((Real.sqrt lam)⁻¹ * u) / ((Real.sqrt lam)⁻¹ * u) ^ 2)
-          Filter.atTop (nhds (-c)) :=
-      hg_lim.comp h_arg_within
-    have h_lam_g_eq :
-        ∀ᶠ lam : ℝ in Filter.atTop,
-          lam * g ((Real.sqrt lam)⁻¹ * u) =
-            u ^ 2 * (g ((Real.sqrt lam)⁻¹ * u) / ((Real.sqrt lam)⁻¹ * u) ^ 2) := by
-      filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with lam hlam
-      have hlam_pos : 0 < lam := by linarith
-      have h_ne : (Real.sqrt lam)⁻¹ * u ≠ 0 :=
-        mul_ne_zero (inv_ne_zero (Real.sqrt_ne_zero'.mpr hlam_pos)) hu
-      rw [mul_pow, inv_pow, Real.sq_sqrt hlam_pos.le]
-      field_simp [hlam_pos.ne', hu]
-    have h_lam_g_lim :
-        Filter.Tendsto (fun lam : ℝ => lam * g ((Real.sqrt lam)⁻¹ * u)) Filter.atTop
-          (nhds (-c * u ^ 2)) := by
-      refine Filter.Tendsto.congr' (h_lam_g_eq.mono fun _ h => h.symm) ?_
-      simpa [mul_comm (-c) (u ^ 2)] using hg_ratio_lim.const_mul (u ^ 2)
-    have hM_lim :
-        Filter.Tendsto (fun lam : ℝ => M (lam * g ((Real.sqrt lam)⁻¹ * u))) Filter.atTop
-          (nhds (M (-c * u ^ 2))) :=
-      hM_cont.continuousAt.tendsto.comp h_lam_g_lim
-    exact hf_lim.mul hM_lim
+  intro f g M B c₀ c hc₀ hc hf hf0 hfB hg hgB hg0 hM hMpos hMmono hMint
+  let F : ℝ → ℝ → ℝ := fun lam u =>
+    f (u / Real.sqrt lam) * M (lam * g (u / Real.sqrt lam))
+  have hmeas : ∀ lam : ℝ, AEStronglyMeasurable (F lam) := by
+    intro lam
+    have hx : Measurable (fun u : ℝ => u / Real.sqrt lam) :=
+      measurable_id.div_const _
+    exact ((hf.comp hx).mul
+      (hM.measurable.comp ((hg.comp hx).const_mul lam))).aestronglyMeasurable
+  have hbound : ∀ᶠ lam : ℝ in atTop, ∀ᵐ u : ℝ,
+      ‖F lam u‖ ≤ B * M (-c₀ * u ^ 2) := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+    exact Filter.Eventually.of_forall
+      (OMA.Work.rescaled_bound f g M B c₀ hc₀ hfB hgB hMpos hMmono hlam)
+  have hboundint : Integrable (fun u : ℝ => B * M (-c₀ * u ^ 2)) :=
+    (OMA.Work.kernel_integrable M hc₀ hMint).const_mul B
+  have hpoint : ∀ᵐ u : ℝ,
+      Tendsto (fun lam : ℝ => F lam u) atTop (𝓝 (f 0 * M (-c * u ^ 2))) := by
+    filter_upwards [volume.ae_ne (0 : ℝ)] with u hu
+    have hx : Tendsto (fun lam : ℝ => u / Real.sqrt lam) atTop (𝓝 0) :=
+      Real.tendsto_sqrt_atTop.const_div_atTop u
+    exact (hf0.tendsto.comp hx).mul
+      ((hM.continuousAt).tendsto.comp (OMA.Work.argument_limit g c hg0 u hu))
+  have hconv := tendsto_integral_filter_of_dominated_convergence
+    (fun u : ℝ => B * M (-c₀ * u ^ 2))
+    (Filter.Eventually.of_forall hmeas) hbound hboundint hpoint
+  have hvalue : (∫ u : ℝ, f 0 * M (-c * u ^ 2)) =
+      (f 0 / Real.sqrt c) * ∫ u : ℝ, M (-u ^ 2) := by
+    rw [integral_const_mul, OMA.Work.kernel_integral M hc]
+    simp only [div_eq_mul_inv, mul_assoc]
+  rw [hvalue] at hconv
+  apply hconv.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with lam hlam
+  simpa only [F, abs_of_pos (Real.sqrt_pos.2 hlam), smul_eq_mul] using
+    Measure.integral_comp_div (fun x : ℝ => f x * M (lam * g x)) (Real.sqrt lam)

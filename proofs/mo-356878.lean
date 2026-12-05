@@ -9,20 +9,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_356878.main) := by
     apply le_antisymm
     · exact csInf_le' ⟨[0, 1, 0], rfl, rfl⟩
     · refine le_csInf ⟨3, [0, 1, 0], rfl, rfl⟩ ?_
-      rintro m ⟨l, rfl, hlw⟩
-      by_contra hlt
-      push Not at hlt
-      match l, hlt, hlw with
-      | [], _, hlw =>
-        exact absurd (congrArg (fun σ : Equiv.Perm (Fin 3) => σ 0) hlw) (by decide)
-      | [a], _, hlw =>
-        have h0 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 0) hlw
-        revert h0; fin_cases a <;> decide
-      | [a, b], _, hlw =>
-        have h0 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 0) hlw
-        have h1 := congrArg (fun σ : Equiv.Perm (Fin 3) => σ 1) hlw
-        revert h0 h1; fin_cases a <;> fin_cases b <;> decide
-      | _ :: _ :: _ :: _, hlt, _ => simp at hlt; omega
+      rintro _ ⟨l, rfl, hw⟩
+      match l with
+      | [] => revert hw; decide
+      | [i] => fin_cases i <;> revert hw <;> decide
+      | [i, j] => fin_cases i <;> fin_cases j <;> revert hw <;> decide
+      | _ :: _ :: _ :: _ => simp
   have hrhs : ∀ (j : ℕ) (hj : j < ([0, 1, 0] : List (Fin 2)).length), j < 1 →
       ([0, 1, 0] : List (Fin 2))[j] ≠ ([0, 1, 0] : List (Fin 2))[1] := by
     intro j _ hj1

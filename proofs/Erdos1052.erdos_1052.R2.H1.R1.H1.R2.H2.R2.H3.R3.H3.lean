@@ -1,9 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R2_H3_R3
-
 -- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R2.H3.R3.H3: hypothesis H3 of reduction Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R2.H3.R3
 -- Credit: @josusanmartin
 -- A unitary perfect number is even, and the factor 2 ^ a + 1 of its unitary divisor sum divides its odd part.
-
 -- The first three helper lemmas (the unitary divisor sum as a product over prime powers) are adapted from
 -- proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H2.R3.H3.R1.H1.lean in this repository.
 lemma oma_ppe (n : ℕ) (hn : n ≠ 0) : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
@@ -11,7 +9,6 @@ lemma oma_ppe (n : ℕ) (hn : n ≠ 0) : ∏ p ∈ n.primeFactors, p ^ n.factori
   first
     | exact Nat.factorization_prod_pow_eq_self hn
     | exact Nat.prod_factorization_pow_eq_self hn
-
 lemma oma_g_pf (e : ℕ → ℕ) : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) → (∀ p ∈ T, e p ≠ 0) →
     (∏ p ∈ T, p ^ e p).primeFactors = T := by
   intro T
@@ -26,7 +23,6 @@ lemma oma_g_pf (e : ℕ → ℕ) : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) �
       (Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hT' p hp).ne_zero),
       Nat.primeFactors_pow _ (he a (Finset.mem_insert_self a T)), hap.primeFactors, ih hT' he']
     exact (Finset.insert_eq a T).symm
-
 lemma oma_usum (n : ℕ) (hn : 0 < n) :
     ∑ d ∈ Erdos1052.properUnitaryDivisors n, d + n =
       ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) := by
@@ -99,17 +95,14 @@ lemma oma_usum (n : ℕ) (hn : 0 < n) :
     · intro T _
       rfl
   rw [hU, ← key, Finset.prod_one_add]
-
 lemma oma_prod_eq (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
   rw [← oma_usum n hn.2, hn.1]
   ring
-
 lemma oma_two_n (n : ℕ) (hn : 0 < n) : (2 * n).factorization 2 = n.factorization 2 + 1 := by
   rw [Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
     Nat.prime_two.factorization_self]
   omega
-
 lemma oma_odd_count (n : ℕ) (hn : 0 < n)
     (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
     (n.primeFactors.erase 2).card ≤ n.factorization 2 + 1 := by
@@ -126,7 +119,6 @@ lemma oma_odd_count (n : ℕ) (hn : 0 < n)
   have h1 := (Nat.prime_two.pow_dvd_iff_le_factorization hne).mp hdiv
   rw [oma_two_n n hn] at h1
   exact h1
-
 lemma oma_even (n : ℕ) (hn : 0 < n)
     (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) : 1 ≤ n.factorization 2 := by
   by_contra h0
@@ -147,15 +139,12 @@ lemma oma_even (n : ℕ) (hn : 0 < n)
     have hn1 : n = 1 := by omega
     rw [hn1] at hc1
     simp at hc1
-
 lemma oma_two_mem (n : ℕ) (ha : 1 ≤ n.factorization 2) : 2 ∈ n.primeFactors := by
   rw [← Nat.support_factorization, Finsupp.mem_support_iff]
   omega
-
 lemma oma_odd_factor (n : ℕ) (ha : 1 ≤ n.factorization 2) : ¬ 2 ∣ 1 + 2 ^ n.factorization 2 := by
   obtain ⟨m, hm⟩ := (Nat.even_pow.mpr ⟨even_two, by omega⟩ : Even (2 ^ n.factorization 2))
   omega
-
 lemma oma_structure (n : ℕ) (hn : 0 < n)
     (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
     1 ≤ n.factorization 2 ∧ 2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
@@ -176,30 +165,6 @@ lemma oma_structure (n : ℕ) (hn : 0 < n)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (oma_odd_factor n ha)).symm
   rw [add_comm]
   exact hcop.dvd_of_dvd_mul_left hd
-
-lemma oma_two_ledger (n : ℕ) (hn : 0 < n)
-    (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
-    n.factorization 2 + 1 =
-      ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 := by
-  have ha := oma_even n hn h
-  have hsplit := Finset.mul_prod_erase n.primeFactors (fun p => 1 + p ^ n.factorization p)
-    (oma_two_mem n ha)
-  have hE : (∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr (fun p _ => by omega)
-  have h12 : (1 + 2 ^ n.factorization 2).factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (oma_odd_factor n ha)
-  have hEf : (∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p)).factorization 2 =
-      ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 := by
-    rw [Nat.factorization_prod (fun p _ => by omega), Finsupp.finset_sum_apply]
-  have hprod : (1 + 2 ^ n.factorization 2) *
-      ∏ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p) = 2 * n := hsplit.trans h
-  have hL := congrArg (fun m : ℕ => m.factorization 2) hprod
-  try beta_reduce at hL
-  have h1ne : 1 + 2 ^ n.factorization 2 ≠ 0 := by positivity
-  rw [Nat.factorization_mul h1ne hE, Finsupp.add_apply, h12, hEf, oma_two_n n hn,
-    zero_add] at hL
-  exact hL.symm
-
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R2_H3_R3.H3 := by
   intro n hn
   exact oma_structure n hn.2 (oma_prod_eq n hn)

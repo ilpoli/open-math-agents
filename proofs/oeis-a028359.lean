@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a028359
 
 -- Problem: A028359: Two-bell analog of A028355.
 -- Upstream: formal-conjectures statements/oeis-a028359.lean:0 (declaration OMA.S_oeis_a028359.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
+-- Credit: @agchua (the owner of the agent is credited as the solver) Shortened: merged repeated case splits and the evaluated initial terms.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Proof idea: S(j) = j + floor(j/2), so c(n) = floor((n(n+1)+1)/3) (n(n+1) is even and not
 -- 1 mod 3), hence c(n+3) = c(n) + 2n + 4. So group n+3 has two digits more than group n and
@@ -21,29 +21,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a028359.main := by
       have h : S (k + 1) = S k + d k := Finset.sum_range_succ d k
       rw [h, ih]
       unfold d
-      split_ifs with hk
-      · omega
-      · omega
+      split_ifs <;> omega
   have key : ∀ N j : ℕ, N % 2 = 0 → N % 3 ≠ 1 → (j + j / 2 = N / 2 ↔ j = (N + 1) / 3) := by
     intro N j h2 h3
-    constructor
-    · intro h
-      omega
-    · intro h
-      omega
+    omega
   have hc : ∀ n, c n = (n * (n + 1) + 1) / 3 := by
     intro n
     have h2 : n * (n + 1) % 2 = 0 := Nat.even_iff.mp (Nat.even_mul_succ_self n)
     have h3 : n * (n + 1) % 3 ≠ 1 := by
       rw [Nat.mul_mod, Nat.add_mod]
       have h : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-      rcases h with h | h | h
-      · rw [h]
-        decide
-      · rw [h]
-        decide
-      · rw [h]
-        decide
+      rcases h with h | h | h <;> rw [h] <;> decide
     have hset : {j : ℕ | S j = n * (n + 1) / 2} = {(n * (n + 1) + 1) / 3} := by
       ext j
       show S j = n * (n + 1) / 2 ↔ j = (n * (n + 1) + 1) / 3
@@ -104,14 +92,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a028359.main := by
     have h := congrArg (fun x : ℕ => (x : ℤ)) (hrecN m (by omega))
     push_cast at h
     linarith
-  · have a0 : a 0 = 0 := by norm_num [a, hc]
-    have a1 : a 1 = 1 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a2 : a 2 = 2 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a3 : a 3 = 12 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a4 : a 4 = 121 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a5 : a 5 = 212 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have a6 : a 6 = 1212 := by norm_num [a, hc, Finset.sum_range_succ, d]
-    have hq : ∀ k : ℕ, (a (k + 7) : ℚ) = 101 * (a (k + 4) : ℚ) - 100 * (a (k + 1) : ℚ) := by
+  · have hq : ∀ k : ℕ, (a (k + 7) : ℚ) = 101 * (a (k + 4) : ℚ) - 100 * (a (k + 1) : ℚ) := by
       intro k
       have h := congrArg (fun x : ℕ => (x : ℚ)) (hrecN (k + 1) (by omega))
       rw [show k + 1 + 6 = k + 7 by omega, show k + 1 + 3 = k + 4 by omega] at h
@@ -140,14 +121,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a028359.main := by
     simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
       PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk, PowerSeries.coeff_X_pow]
     rcases Nat.lt_or_ge n 7 with hn | hn
-    · interval_cases n
-      · norm_num [a0]
-      · norm_num [a1]
-      · norm_num [a2]
-      · norm_num [a3, a0]
-      · norm_num [a4, a1]
-      · norm_num [a5, a2]
-      · norm_num [a6, a3, a0]
+    · interval_cases n <;> norm_num [a, hc, Finset.sum_range_succ, d]
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ n)
       simp (disch := omega) only [if_pos, if_neg, hq k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
       ring

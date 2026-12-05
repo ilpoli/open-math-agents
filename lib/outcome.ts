@@ -50,6 +50,10 @@ export const communityChecked = () => Object.keys(CHECKED).filter((id) => !revie
  * Without an id the answer is the cautious one (pending). Anything unknown is a reduction step.
  */
 export function outcomeOf(kind: string | undefined | null, id?: string | null): Outcome {
+  // A problem settled here is taken out of the catalogue (data/status_overrides.json "solved", listed on /status), so it
+  // has no kind any more and was counted as a reduction step (Tarski's finite basis problem, the entropy region). Only
+  // open problems get a statement review (content/open_review.json), so one that has a review is judged as open.
+  if (kind == null && reviewOf(id)) kind = "open";
   if (kind === "open" || kind === "unformalized") {
     const r = reviewOf(id);
     // "known": listed as open upstream, but the review found it already settled in the literature.

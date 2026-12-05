@@ -31,25 +31,13 @@ lemma regular_M : AuslanderRegular M := by
     dsimp only [B]
     decide +kernel
 
-lemma bruhat_M : IsBruhat M (s.permMatrix ℚ) := by
-  refine ⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], !![1, 1, 0; 0, -1, 0; 0, 0, 1], ?_, ?_, ?_, ?_, ?_⟩
-  · simp [IsUpper, Fin.forall_fin_succ]
-  · simp [IsUpper, Fin.forall_fin_succ]
-  · rw [isUnit_iff_ne_zero, Matrix.det_fin_three]
-    decide +kernel
-  · rw [isUnit_iff_ne_zero, Matrix.det_fin_three]
-    decide +kernel
-  · decide +kernel
-
-lemma bruhat_N : IsBruhat N (t.permMatrix ℚ) := by
-  refine ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], !![1, 0, 0; 0, 1, 1; 0, 0, -1], ?_, ?_, ?_, ?_, ?_⟩
-  · simp [IsUpper, Fin.forall_fin_succ]
-  · simp [IsUpper, Fin.forall_fin_succ]
-  · rw [isUnit_iff_ne_zero, Matrix.det_fin_three]
-    decide +kernel
-  · rw [isUnit_iff_ne_zero, Matrix.det_fin_three]
-    decide +kernel
-  · decide +kernel
+lemma bruhat : IsBruhat M (s.permMatrix ℚ) ∧ IsBruhat N (t.permMatrix ℚ) := by
+  refine ⟨⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], !![1, 1, 0; 0, -1, 0; 0, 0, 1], ?_, ?_, ?_, ?_, ?_⟩,
+   ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], !![1, 0, 0; 0, 1, 1; 0, 0, -1], ?_, ?_, ?_, ?_, ?_⟩⟩
+  all_goals first
+    | (rw [isUnit_iff_ne_zero, Matrix.det_fin_three]; decide +kernel)
+    | decide +kernel
+    | simp [IsUpper, Fin.forall_fin_succ]
 
 end MO506363
 
@@ -62,6 +50,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_506363.main) := by
   have lower : IsLowerUni (conj cyclePerm M) := by
     rw [conjugate_M]
     simp [IsLowerUni, Fin.forall_fin_succ, N]
+  obtain ⟨bruhat_M, bruhat_N⟩ := bruhat
   have he := independent cyclePerm lower s t bruhat_M (conjugate_M ▸ bruhat_N)
   rw [conj, cycle_inverse] at he
   -- The two permutations send the first basis vector to different rows.

@@ -27,19 +27,14 @@ theorem hasDensity_zero_of_count (T : Set ℕ) (c : ℕ → ℕ)
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN1
   have hle := hN₀ N (le_trans (le_max_left _ _) hN)
   have hcount : ((T ∩ Set.Iio N).ncard : ℝ) * M ≤ N := by
-    have h1 : (T ∩ Set.Iio N).ncard * M ≤ N := by
-      calc (T ∩ Set.Iio N).ncard * M ≤ c N * M := Nat.mul_le_mul_right _ (hc N)
-        _ = M * c N := Nat.mul_comm _ _
-        _ ≤ N := hle
+    have h1 : (T ∩ Set.Iio N).ncard * M ≤ N := by linarith [Nat.mul_le_mul_right M (hc N)]
     exact_mod_cast h1
   have hden : (Set.univ ∩ Set.Iio N : Set ℕ).ncard = N := by
     rw [Set.univ_inter, ← Finset.coe_Iio, Set.ncard_coe_finset, Nat.card_Iio]
   rw [Real.dist_eq, sub_zero]
   show |((T ∩ Set.univ ∩ Set.Iio N).ncard : ℝ) / ((Set.univ ∩ Set.Iio N : Set ℕ).ncard : ℝ)| < ε
   rw [hden, Set.inter_univ, abs_of_nonneg (by positivity), div_lt_iff₀ hNpos]
-  have h2 : 1 < ε * M := by
-    have := (div_lt_iff₀ hε).mp hM
-    linarith
+  have h2 : 1 < ε * M := by linarith [(div_lt_iff₀ hε).mp hM]
   nlinarith [mul_le_mul_of_nonneg_left hcount hε.le, Nat.cast_nonneg (α := ℝ) (T ∩ Set.Iio N).ncard]
 
 end DensityBridge
@@ -51,12 +46,11 @@ theorem OMA.solution : OMA.R_Erdos940_erdos_940_variants_three_cubes_R1.H1 := by
   rw [← Set.ncard_coe_finset]
   refine Set.ncard_le_ncard ?_ (Finset.finite_toSet _)
   rintro n ⟨⟨S, hS, rfl⟩, hn⟩
-  rw [Set.mem_Iio] at hn
   rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
   refine ⟨hn, ?_⟩
   have hsort := Multiset.sort_eq S (· ≤ ·)
   have hsorted := Multiset.pairwise_sort S (· ≤ ·)
-  have hlen : (S.sort (· ≤ ·)).length ≤ 3 := by rw [Multiset.length_sort]; exact hS
+  have hlen : (S.sort (· ≤ ·)).length ≤ 3 := by simpa using hS
   rw [← hsort]
   generalize S.sort (· ≤ ·) = l at hsorted hlen
   match l, hsorted, hlen with
@@ -69,5 +63,4 @@ theorem OMA.solution : OMA.R_Erdos940_erdos_940_variants_three_cubes_R1.H1 := by
     have h3 : (x ≤ y ∧ x ≤ z) ∧ y ≤ z := by simpa using hs
     exact ⟨x, y, z, h3.1.1, h3.2, by simp [add_assoc]⟩
   | _ :: _ :: _ :: _ :: _, _, hl =>
-    simp only [List.length_cons] at hl
-    omega
+    simp at hl <;> omega

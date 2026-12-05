@@ -38,9 +38,6 @@ theorem ode (G : PowerSeries ℚ) (h : (1 - X - 2 * X ^ 2 : PowerSeries ℚ) * G
   rw [hdD] at h1
   linear_combination h1 - h
 
-theorem cXd (F : PowerSeries ℚ) (k : ℕ) : coeff k (d⁄dX ℚ F) = coeff (k + 1) F * (k + 1) := by
-  rw [coeff_derivative]
-
 end P110322
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a110322.main := by
@@ -51,18 +48,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a110322.main := by
   generalize (((1) * W + (0)) * (1 - X - 2 * X ^ 2 : PowerSeries ℚ)⁻¹) = G at hL ha
   have e := congrArg (coeff (n - 1)) (P110322.ode G hL)
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  simp only [show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega,
-    show k + 3 - 3 = k by omega, ha]
+  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel, ha]
   simp only [P110322.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, P110322.cXd, coeff_succ_X_mul, coeff_X, coeff_one, coeff_derivative] at e
+    map_sub, coeff_C_mul, coeff_derivative] at e
   simp at e
   rw [coeff_derivative, coeff_derivative] at e
-  have f3 : ((k + 3).factorial : ℚ) = (k + 3) * (k + 2).factorial := by
-    rw [show k + 3 = (k + 2) + 1 by omega, Nat.factorial_succ]; push_cast; ring
-  have f2 : ((k + 2).factorial : ℚ) = (k + 2) * (k + 1).factorial := by
-    rw [show k + 2 = (k + 1) + 1 by omega, Nat.factorial_succ]; push_cast; ring
-  have f1 : ((k + 1).factorial : ℚ) = (k + 1) * k.factorial := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  rw [f3, f2, f1] at *
+  simp only [Nat.factorial_succ] at *
   push_cast at e ⊢
   linear_combination ((k + 2) * (k + 1) * (k.factorial : ℚ)) * e

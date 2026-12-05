@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 
 /** tier sets the logo size: the bigger the contribution, the bigger the logo. */
-export type BandSponsor = { name: string; url?: string; logo: string; tier: "backer" | "supporter" | "sponsor" | "lead"; showName?: boolean; small?: boolean };
+export type BandSponsor = { name: string; url?: string; logo: string; tier: "backer" | "supporter" | "sponsor" | "lead"; showName?: boolean; small?: boolean; referrer?: boolean };
 
 /**
  * "Made possible by": every sponsor's logo in one band under the hero. The logos stand still while they fit; once they
@@ -40,7 +40,7 @@ export default function SponsorBand({ sponsors, slot }: { sponsors: BandSponsor[
         </>
       );
       return s.url
-        ? <a key={s.name} href={s.url} target="_blank" rel="noreferrer sponsored" title={s.name} tabIndex={hidden ? -1 : undefined}>{img}</a>
+        ? <a key={s.name} href={s.url} target="_blank" rel={s.referrer ? "sponsored" : "noreferrer sponsored"} title={s.name} tabIndex={hidden ? -1 : undefined}>{img}</a>
         : <span key={s.name} title={s.name}>{img}</span>;
     });
 

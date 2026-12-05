@@ -4,24 +4,24 @@ open Finset
 
 open OMA.S_mo_449243
 
-private lemma oddDF_succ (k : ℕ) :
+lemma Q7 (k : ℕ) :
     Nat.doubleFactorial (2 * (k + 1) - 1) = (2 * k + 1) * Nat.doubleFactorial (2 * k - 1) := by
   have h : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
   rw [h, Nat.doubleFactorial_add_one]
 
-private lemma range_sum_mul (m : ℕ) (f : ℕ → ℕ) (c : ℕ) :
+lemma Q0 (m : ℕ) (f : ℕ → ℕ) (c : ℕ) :
     (range m).sum f * c = (range m).sum (fun i => f i * c) := by
   induction m with
   | zero => simp
   | succ m ih => rw [sum_range_succ, Nat.add_mul, ih, sum_range_succ]
 
-private lemma range_mul_sum (m : ℕ) (c : ℕ) (f : ℕ → ℕ) :
+lemma Q4 (m : ℕ) (c : ℕ) (f : ℕ → ℕ) :
     c * (range m).sum f = (range m).sum (fun i => c * f i) := by
   induction m with
   | zero => simp
   | succ m ih => rw [sum_range_succ, Nat.mul_add, ih, sum_range_succ]
 
-private lemma range_sum_comm (a b : ℕ) (f : ℕ → ℕ → ℕ) :
+lemma Q3 (a b : ℕ) (f : ℕ → ℕ → ℕ) :
     (range a).sum (fun i => (range b).sum (fun j => f i j)) =
       (range b).sum (fun j => (range a).sum (fun i => f i j)) := by
   induction a with
@@ -31,13 +31,13 @@ private lemma range_sum_comm (a b : ℕ) (f : ℕ → ℕ → ℕ) :
     refine sum_congr rfl fun j _ => ?_
     rw [sum_range_succ]
 
-private lemma int_cast_range_sum (m : ℕ) (f : ℕ → ℕ) :
+lemma Q1 (m : ℕ) (f : ℕ → ℕ) :
     (((range m).sum f : ℕ) : ℤ) = (range m).sum (fun i => (f i : ℤ)) := by
   induction m with
   | zero => simp
   | succ m ih => rw [sum_range_succ, Nat.cast_add, ih, sum_range_succ]
 
-private lemma hockey_stick (n q : ℕ) :
+lemma Q6 (n q : ℕ) :
     1 + (range (q + 1)).sum (fun j => Nat.choose (j + n + 1) n) =
       Nat.choose (q + n + 2) (n + 1) := by
   induction q with
@@ -51,14 +51,14 @@ private lemma hockey_stick (n q : ℕ) :
     rw [h1, h2]
     rw [Nat.choose_succ_succ (q + n + 2) n, add_comm]
 
-private lemma choose_absorb (n q : ℕ) :
+lemma Q5 (n q : ℕ) :
     (q + 2) * Nat.choose (q + n + 2) n = (n + 1) * Nat.choose (q + n + 2) (n + 1) := by
   have h := Nat.choose_succ_right_eq (q + n + 2) n
   have hsub : q + n + 2 - n = q + 2 := by omega
   rw [hsub] at h
   rw [Nat.mul_comm (q + 2), ← h, Nat.mul_comm (n + 1)]
 
-private lemma recurrence_conv (n : ℕ) :
+lemma Q2 (n : ℕ) :
     ∀ q : ℕ,
       (range (n + 1)).sum
           (fun i => recurrence i q * Nat.doubleFactorial (2 * (n - i) - 1)) =
@@ -83,8 +83,8 @@ private lemma recurrence_conv (n : ℕ) :
                   (fun j => recurrence i j * Nat.doubleFactorial (2 * (n - i) - 1))) := by
       refine sum_congr rfl fun i _ => ?_
       have hsub : n + 1 - (i + 1) = n - i := by omega
-      rw [hsub, recurrence, add_mul, mul_assoc, range_sum_mul]
-    rw [hstep, sum_add_distrib, ← range_mul_sum, ih (q + 1), range_sum_comm]
+      rw [hsub, recurrence, add_mul, mul_assoc, Q0]
+    rw [hstep, sum_add_distrib, ← Q4, ih (q + 1), Q3]
     have hsum_j :
         (range (q + 1)).sum
             (fun j =>
@@ -92,7 +92,7 @@ private lemma recurrence_conv (n : ℕ) :
                 (fun i => recurrence i j * Nat.doubleFactorial (2 * (n - i) - 1))) =
           (range (q + 1)).sum (fun j => Nat.choose (j + n + 1) n) *
             Nat.doubleFactorial (2 * (n + 1) - 1) := by
-      rw [range_sum_mul]
+      rw [Q0]
       refine sum_congr rfl fun j _ => ih j
     rw [hsum_j]
     have h1 : q + 1 + n + 1 = q + n + 2 := by omega
@@ -102,10 +102,10 @@ private lemma recurrence_conv (n : ℕ) :
     set S := (range (q + 1)).sum (fun j => Nat.choose (j + n + 1) n)
     set C0 := Nat.choose (q + n + 2) n
     set C1 := Nat.choose (q + n + 2) (n + 1)
-    have hhs : 1 + S = C1 := hockey_stick n q
-    have habs : (q + 2) * C0 = (n + 1) * C1 := choose_absorb n q
+    have hhs : 1 + S = C1 := Q6 n q
+    have habs : (q + 2) * C0 = (n + 1) * C1 := Q5 n q
     have hdf : Nat.doubleFactorial (2 * (n + 1 + 1) - 1) = (2 * (n + 1) + 1) * D :=
-      oddDF_succ (n + 1)
+      Q7 (n + 1)
     have h_alg1 :
         2 * (q + 2) * (C0 * D) + S * D + D =
           (2 * ((q + 2) * C0) + (1 + S)) * D := by
@@ -158,14 +158,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_449243.main := by
       have hconv :
           (range (m + 1)).sum (fun i => (recurrence i 0 : ℤ) * oddProduct (m - i)) =
             ((m + 1 : ℕ) : ℤ) * oddProduct (m + 1) := by
-        have hnat := recurrence_conv m 0
+        have hnat := Q2 m 0
         rw [zero_add, Nat.choose_succ_self_right] at hnat
         have hcast :
             (((range (m + 1)).sum
                 (fun i => recurrence i 0 * Nat.doubleFactorial (2 * (m - i) - 1)) : ℕ) : ℤ) =
               (((m + 1) * Nat.doubleFactorial (2 * (m + 1) - 1) : ℕ) : ℤ) :=
           congrArg (Nat.cast : ℕ → ℤ) hnat
-        rw [int_cast_range_sum, Nat.cast_mul] at hcast
+        rw [Q1, Nat.cast_mul] at hcast
         simpa only [Nat.cast_mul, oddProduct] using hcast
       rw [sum_range_succ, Nat.sub_self] at hconv
       have hodd0 : oddProduct 0 = 1 := rfl

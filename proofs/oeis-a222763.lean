@@ -1,22 +1,5 @@
 import OMAStatements.S_oeis_a222763
 
-namespace OMA.S_oeis_a222763
-
-theorem arrays_finite (n : ℕ) : Finite (Arrays n) := by
-  let f (w : Arrays n) : List.Vector Bool (2 * n) := ⟨w.val, w.property.1⟩
-  apply Finite.of_injective f
-  intro u v h
-  exact Subtype.ext (congrArg (fun w : List.Vector Bool (2*n) => w.val) h)
-
-theorem comps_finite (n : ℕ) : Finite (Comps n) := by
-  let f (c : Comps n) : Composition (2 * n + 1) :=
-    ⟨c.val, fun hx => c.property.1 _ hx, c.property.2.1⟩
-  apply Finite.of_injective f
-  intro u v h
-  exact Subtype.ext (congrArg Composition.blocks h)
-
-end OMA.S_oeis_a222763
-
 namespace OMA.A222763Aux
 
 def decode (b : Bool) : List ℕ → List Bool
@@ -270,8 +253,6 @@ open OMA.S_oeis_a222763
 def edgeCount (b : Bool) (w : List Bool) : ℕ :=
   (List.zipWith (· || ·) (b :: w) w).count true
 
-theorem count_empty (b : Bool) : edgeCount b [] = 0 := by rfl
-
 theorem count_cons (b c : Bool) (w : List Bool) :
     edgeCount b (c :: w) = (if b || c then 1 else 0) + edgeCount c w := by
   cases b <;> cases c <;> simp [edgeCount, Nat.add_comm]
@@ -307,8 +288,8 @@ theorem count_runs (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 =
   induction p using List.twoStepInduction with
   | nil => simp at ho
   | singleton x =>
-    simp only [decode, count_zero_run, count_empty]
-    simp [alternate]
+    simp only [decode, count_zero_run]
+    simp [alternate, edgeCount]
   | cons_cons x y p ih _ =>
     have hy : 0 < y := hp y (by simp)
     have hp' : ∀ z ∈ p, 0 < z := fun z hz => hp z (by simp [hz])

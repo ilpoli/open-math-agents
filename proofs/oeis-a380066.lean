@@ -9,7 +9,6 @@ open OMA.S_oeis_a380066
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
   intro A hA0 hEq
-  -- Step 1: Prove by strong induction that coeff r (A + 1) is even for all r ≥ 0!
   have heven : ∀ r : ℕ, 2 ∣ coeff r (A + 1) := by
     intro r
     induction r using Nat.strong_induction_on with
@@ -24,19 +23,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
           rw [add_mul, one_mul, map_add, ← pow_one (X : PowerSeries ℤ),
               coeff_X_pow_mul', if_pos (by omega), Nat.add_sub_cancel]
         rw [if_neg (by omega), zero_add] at hr
-        have hih := ih m (by omega)
-        rcases hih with ⟨q, hq⟩
-        refine ⟨(∑ n ∈ Icc 1 (m + 1),
-          coeff (m + 1)
-            ((1 + X) * (A + 1) *
-              (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
-                  (A + X ^ n) ^ (n - 1) +
-                X ^ (n ^ 2) * A ^ (n ^ 2) *
-                  (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
-                  (Ring.inverse (1 + X ^ n * A)) ^ (n + 1)))) - q, ?_⟩
-        linarith
-  -- Step 2: Therefore every term (1 + X) * (A + 1) * (...) has even coefficients,
-  -- so 2 * ∑ ... is divisible by 4!
+        rcases ih m (by omega) with ⟨q, hq⟩
+        omega
   have h4sum : ∀ r : ℕ, (4 : ℤ) ∣ 2 * ∑ n ∈ Icc 1 r,
       coeff r
         ((1 + X) * (A + 1) *
@@ -46,21 +34,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
               (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
               (Ring.inverse (1 + X ^ n * A)) ^ (n + 1))) := by
     intro r
-    have h2 : (2 : ℤ) ∣ ∑ n ∈ Icc 1 r,
-        coeff r
-          ((1 + X) * (A + 1) *
-            (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
-                (A + X ^ n) ^ (n - 1) +
-              X ^ (n ^ 2) * A ^ (n ^ 2) *
-                (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
-                (Ring.inverse (1 + X ^ n * A)) ^ (n + 1))) := by
-      refine dvd_sum fun n _ => ?_
-      rw [mul_assoc, mul_comm (1 + X), mul_assoc, coeff_mul]
-      refine dvd_sum fun p _ => dvd_mul_of_dvd_left (heven p.1) _
-    rcases h2 with ⟨q, hq⟩
-    exact ⟨q, by linarith⟩
-  -- Step 3: Now coeff r ((1 + X) * (A + 1)) ≡ 0 (mod 4) for all r ≥ 1,
-  -- so coeff (m + 1) (A + 1) + coeff m (A + 1) ≡ 0 (mod 4), hence coeff r (A + 1) ≡ 2 (mod 4) for all r ≥ 0!
+    rw [show (4 : ℤ) = 2 * 2 by norm_num]
+    refine mul_dvd_mul_left 2 (dvd_sum fun n _ => ?_)
+    rw [mul_assoc, mul_comm (1 + X), mul_assoc, coeff_mul]
+    exact dvd_sum fun p _ => dvd_mul_of_dvd_left (heven p.1) _
   have hmod4 : ∀ r : ℕ, coeff r (A + 1) % 4 = 2 := by
     intro r
     induction r with
@@ -78,4 +55,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
   have h := hmod4 r
   rw [map_add, coeff_one, if_neg (by omega), add_zero] at h
   exact h
-

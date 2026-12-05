@@ -36,35 +36,20 @@ theorem subst_C' (u : Ar⟦X⟧) (r : Ar) : ((C r : Ar⟦X⟧).subst u : Ar⟦X�
 theorem subst_one' {u : Ar⟦X⟧} (h : constantCoeff u = 0) : ((1 : Ar⟦X⟧).subst u : Ar⟦X⟧) = 1 := by
   rw [← coe_substAlgHom (HasSubst.of_constantCoeff_zero' h), map_one]
 
-/-- Composition with u = X * w, w with nonzero constant term, has trivial kernel. -/
-theorem subst_inj {w : Ar⟦X⟧} (hw : constantCoeff w ≠ 0) :
+/-- Composition with u = X * w, w with unit constant term, has trivial kernel. -/
+theorem subst_inj {w : Ar⟦X⟧} (hw : IsUnit (constantCoeff w)) :
     ∀ g : Ar⟦X⟧, (g.subst (X * w) : Ar⟦X⟧) = 0 → g = 0 := by
-  have h0 : constantCoeff (X * w) = 0 := by simp
-  have hs : HasSubst (X * w) := HasSubst.of_constantCoeff_zero' h0
-  have hu : (X * w : Ar⟦X⟧) ≠ 0 := by
-    intro h; apply hw
-    have := congrArg (coeff 1) h
-    simpa [coeff_succ_X_mul] using this
-  have key : ∀ m (g : Ar⟦X⟧), (g.subst (X * w) : Ar⟦X⟧) = 0 → X ^ m ∣ g := by
-    intro m
-    induction m with
-    | zero => intro g _; exact one_dvd g
-    | succ m ih =>
-      intro g hg
-      have hcc : constantCoeff g = 0 := by
-        rw [← cc_subst h0 g, hg, map_zero]
-      obtain ⟨g', rfl⟩ := X_dvd_iff.mpr hcc
-      rw [subst_mul hs, subst_X hs] at hg
-      have hg' : (g'.subst (X * w) : Ar⟦X⟧) = 0 := by
-        rcases mul_eq_zero.mp hg with h | h
-        · exact absurd h hu
-        · exact h
-      rw [pow_succ']
-      exact mul_dvd_mul_left X (ih g' hg')
+  let u : Ar⟦X⟧ := X * w
+  have h0 : constantCoeff u = 0 := by simp [u]
+  have h1 : IsUnit (coeff 1 u) := by
+    simpa [u, coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply] using hw
+  let v := u.substInvOfIsUnit h1
+  have hv : HasSubst v := HasSubst.substInvOfIsUnit u h1
   intro g hg
-  refine PowerSeries.ext fun m => ?_
-  rw [map_zero]
-  exact X_pow_dvd_iff.mp (key (m + 1) g hg) m (Nat.lt_succ_self m)
+  have he := congrArg (fun f : Ar⟦X⟧ => f.subst v) hg
+  rw [subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' h0) hv,
+    subst_substInvOfIsUnit_right u h0 h1] at he
+  simpa [← coe_substAlgHom hv, ← map_algebraMap_eq_subst_X] using he
 
 /-- Column k+1 of the array: P k = Sum_n R(n+1,k+1) x^n. -/
 noncomputable def P (k : ℕ) : Ar⟦X⟧ := mk fun n => R (n + 1) (k + 1)
@@ -160,7 +145,7 @@ theorem conjecture :
     rw [M_eq]; linear_combination this
   have hCeq : Cs = 1 + X * P 0 := by
     apply sub_eq_zero.mp
-    apply subst_inj (w := M) (by rw [cc_M]; exact one_ne_zero)
+    apply subst_inj (w := M) (by rw [cc_M]; exact isUnit_one)
     rw [subst_sub hs, subst_add hs, hC, subst_one' h0]
     have : ((X * P 0).subst v : Ar⟦X⟧) = J 0 := rfl
     rw [this, hJ0]; ring

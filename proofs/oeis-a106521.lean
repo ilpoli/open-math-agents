@@ -175,23 +175,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a106521.main := by
     interval_cases d <;> simp only [PowerSeries.coeff_C, hA0, a1, a2, a3, a4, a5, Nat.cast_zero] <;>
       norm_num [hA0, a1, a2, a3, a4, a5]
   · obtain ⟨k, rfl⟩ : ∃ k, d = k + 6 := ⟨d - 6, by omega⟩
-    have c1 : 1 ≤ k + 6 := by omega
-    have c2 : 2 ≤ k + 6 := by omega
-    have c3 : 3 ≤ k + 6 := by omega
-    have c4 : 4 ≤ k + 6 := by omega
-    have c5 : 5 ≤ k + 6 := by omega
-    have n1 : k + 6 ≠ 1 := by omega
-    have n2 : k + 6 ≠ 2 := by omega
-    have n3 : k + 6 ≠ 3 := by omega
-    have n4 : k + 6 ≠ 4 := by omega
-    have n5 : k + 6 ≠ 5 := by omega
-    simp only [c1, c2, c3, c4, c5, n1, n2, n3, n4, n5, if_true, if_false, ↓reduceIte]
+    simp (disch := omega) only [if_pos, if_neg]
     rw [show k + 6 - 1 = (k + 4) + 1 by omega, show k + 6 - 2 = (k + 3) + 1 by omega,
       show k + 6 - 3 = (k + 2) + 1 by omega, show k + 6 - 4 = (k + 1) + 1 by omega,
       show k + 6 - 5 = k + 1 by omega, show k + 6 = (k + 5) + 1 by omega]
     rw [hA, hA, hA, hA, hA, hA]
-    have r1 := X_rec (k + 1)
-    have r2 := X_rec k
-    rw [show k + 1 + 4 = k + 5 by ring, show k + 1 + 2 = k + 3 by ring] at r1
-    simp only [PowerSeries.coeff_C, Nat.add_one_ne_zero, if_false, ↓reduceIte]
-    linear_combination r1 - r2
+    simp only [PowerSeries.coeff_C, Nat.add_one_ne_zero, if_false, ↓reduceIte, X_rec]
+    ring

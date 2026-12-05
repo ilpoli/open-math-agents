@@ -6,7 +6,6 @@ import Mathlib.LinearAlgebra.Matrix.Block
 /-! Lucas cancellation makes the Hankel matrix triangular after reversing
 its columns. The antidiagonal entries are all one modulo the prime. -/
 
-open scoped BigOperators
 open OeisA228304
 
 namespace OMA
@@ -19,21 +18,18 @@ private theorem lc {p : ℕ} [Fact p.Prime] (n k : ℕ) :
 
 private theorem alz {p : ℕ} [Fact p.Prime] (hpodd : Odd p)
     (r : ℕ) (hr : r < p) : (a (p + r) : ZMod p) = 0 := by
-  have hp : 0 < p := (Fact.out : p.Prime).pos
   let t (k : ℕ) : ZMod p := (-1) ^ k * ((p + r).choose k : ZMod p) ^ 4
-  have h1 (k : ℕ) (hk : k < p) : ((p + r).choose k : ZMod p) = (r.choose k : ZMod p) := by
-    rw [lc]
-    simp [Nat.add_div_left _ hp, Nat.div_eq_of_lt hr, Nat.div_eq_of_lt hk, Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hk]
-  have h2 (k : ℕ) (hk : k < p) : ((p + r).choose (p + k) : ZMod p) = (r.choose k : ZMod p) := by
-    rw [lc]
-    simp [Nat.add_div_left _ hp, Nat.div_eq_of_lt hr, Nat.div_eq_of_lt hk, Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hk]
+  have h1 (k : ℕ) (hk : k < p) : ((p + r).choose k : ZMod p) = r.choose k ∧
+      ((p + r).choose (p + k) : ZMod p) = r.choose k := by
+    constructor <;> rw [lc] <;>
+    simp [Nat.add_div_left _ (Fact.out : p.Prime).pos, Nat.div_eq_of_lt hr, Nat.div_eq_of_lt hk, Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hk]
   have h3 (k : ℕ) (hk : k ∈ Finset.range (r + 1)) : t (p + k) = -t k := by
     have := Finset.mem_range.mp hk
-    simp [t, h1 k (by omega), h2 k (by omega), pow_add, hpodd.neg_one_pow]
+    simp [t, h1 k (by omega), pow_add, hpodd.neg_one_pow]
   have h4 : ∑ k ∈ Finset.range p, t k = ∑ k ∈ Finset.range (r + 1), t k :=
     (Finset.sum_subset (Finset.range_mono (by omega)) fun k hk hn => by
       have := Finset.mem_range.mp hk
-      simp [t, h1 k this, Nat.choose_eq_zero_of_lt (by simpa using hn : r < k)]).symm
+      simp [t, (h1 k this).1, Nat.choose_eq_zero_of_lt (by simpa using hn : r < k)]).symm
   unfold a
   push_cast
   change ∑ k ∈ Finset.range (p + r + 1), t k = 0
@@ -74,20 +70,17 @@ private theorem rev_sign (p : ℕ) (hp : Odd p) :
   have hpow : (Fin.revPerm (n := p)) ^ 2 = 1 := by
     ext i
     simp [pow_two, Equiv.Perm.mul_apply]
-  have hpp : 0 < p := by obtain ⟨k, hk⟩ := hp; omega
+  have hodd : p % 2 = 1 := Nat.odd_iff.mp hp
   have heq : Function.fixedPoints (Fin.revPerm (n := p)) = {(⟨p / 2, by omega⟩ : Fin p)} := by
     ext i
-    have hodd : p % 2 = 1 := Nat.odd_iff.mp hp
     change Fin.rev i = i ↔ i = _
-    rw [← Fin.val_inj, ← Fin.val_inj]
-    simp only [Fin.val_rev]
+    simp only [Fin.ext_iff, Fin.val_rev]
     omega
   rw [Equiv.Perm.sign_of_pow_two_eq_one hpow, Fintype.card_fin, ← Nat.card_eq_fintype_card, heq]
   simp
 
 end OMA
 
-open OMA in
 theorem OMA.solution : type_of% @OeisA228304.conjecture_1 := by
   intro p hp hodd
   let : Fact p.Prime := ⟨hp⟩

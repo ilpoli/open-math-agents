@@ -3,21 +3,21 @@ import Mathlib
 
 namespace A080333Proof
 
-open OMA.S_oeis_a080333 Finset
+open OMA.S_oeis_a080333 Finset Filter
 
-theorem geom3 (m : ℕ) : ∑ j ∈ Finset.range m, 3 ^ j = (3 ^ m - 1) / 2 := by
+theorem geom3 (m : ℕ) : ∑ j ∈ range m, 3 ^ j = (3 ^ m - 1) / 2 := by
   rw [Nat.geomSum_eq (show 2 ≤ 3 by norm_num)]
 
-theorem f_eq (n k : ℕ) (hk : k ∈ Finset.Icc 1 n) :
-    A080278 k = ∑ j ∈ Finset.range (n + 1), if 3 ^ j ∣ k then 3 ^ j else 0 := by
-  have hk1 : 1 ≤ k ∧ k ≤ n := Finset.mem_Icc.mp hk
+theorem f_eq (n k : ℕ) (hk : k ∈ Icc 1 n) :
+    A080278 k = ∑ j ∈ range (n + 1), if 3 ^ j ∣ k then 3 ^ j else 0 := by
+  have hk1 : 1 ≤ k ∧ k ≤ n := mem_Icc.mp hk
   have hk0 : k ≠ 0 := by omega
   unfold A080278
-  rw [← Finset.sum_filter]
-  have hfilt : (Finset.range (n + 1)).filter (fun j => 3 ^ j ∣ k)
-      = Finset.range (padicValNat 3 k + 1) := by
+  rw [← sum_filter]
+  have hfilt : (range (n + 1)).filter (fun j => 3 ^ j ∣ k)
+      = range (padicValNat 3 k + 1) := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_range, padicValNat_dvd_iff_le hk0, Nat.lt_succ_iff]
+    simp only [mem_filter, mem_range, padicValNat_dvd_iff_le hk0, Nat.lt_succ_iff]
     constructor
     · exact fun h => h.2
     · intro h
@@ -28,61 +28,61 @@ theorem f_eq (n k : ℕ) (hk : k ∈ Finset.Icc 1 n) :
       omega
   rw [hfilt, geom3]
 
-theorem a_eq (n : ℕ) : a n = ∑ j ∈ Finset.range (n + 1), 3 ^ j * (n / 3 ^ j) := by
+theorem a_eq (n : ℕ) : a n = ∑ j ∈ range (n + 1), 3 ^ j * (n / 3 ^ j) := by
   unfold a
-  rw [Finset.sum_congr rfl (f_eq n), Finset.sum_comm]
-  refine Finset.sum_congr rfl ?_
+  rw [sum_congr rfl (f_eq n), sum_comm]
+  refine sum_congr rfl ?_
   intro j _
-  rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_comm]
+  rw [← sum_filter, sum_const, smul_eq_mul, mul_comm]
   congr 1
-  have : Finset.Icc 1 n = Finset.Ioc 0 n := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_Ioc]; omega
+  have : Icc 1 n = Ioc 0 n := by
+    ext x; simp only [mem_Icc, mem_Ioc]; omega
   rw [this, Nat.Ioc_filter_dvd_card_eq_div]
 
 theorem a_eq' (n : ℕ) :
-    a n = ∑ j ∈ Finset.range (Nat.log 3 n + 1), 3 ^ j * (n / 3 ^ j) := by
+    a n = ∑ j ∈ range (Nat.log 3 n + 1), 3 ^ j * (n / 3 ^ j) := by
   rw [a_eq]
   symm
-  apply Finset.sum_subset
+  apply sum_subset
   · intro j hj
     have := Nat.log_le_self 3 n
-    simp only [Finset.mem_range] at hj ⊢
+    simp only [mem_range] at hj ⊢
     omega
   · intro j _ hj
-    simp only [Finset.mem_range, not_lt] at hj
+    simp only [mem_range, not_lt] at hj
     have : n < 3 ^ j := Nat.lt_pow_of_log_lt (by norm_num) (by omega)
     rw [Nat.div_eq_of_lt this, mul_zero]
 
 theorem upper (n : ℕ) : a n ≤ (Nat.log 3 n + 1) * n := by
   rw [a_eq']
-  have := Finset.sum_le_card_nsmul (Finset.range (Nat.log 3 n + 1))
+  have := sum_le_card_nsmul (range (Nat.log 3 n + 1))
     (fun j => 3 ^ j * (n / 3 ^ j)) n (fun j _ => Nat.mul_div_le n (3 ^ j))
   simpa using this
 
 theorem lower (n : ℕ) (hn : n ≠ 0) : (Nat.log 3 n + 1) * n ≤ a n + 2 * n := by
   rw [a_eq']
-  have h1 : ∀ j ∈ Finset.range (Nat.log 3 n + 1), n ≤ 3 ^ j * (n / 3 ^ j) + 3 ^ j := by
+  have h1 : ∀ j ∈ range (Nat.log 3 n + 1), n ≤ 3 ^ j * (n / 3 ^ j) + 3 ^ j := by
     intro j _
     have := Nat.div_add_mod n (3 ^ j)
     have := Nat.mod_lt n (show 3 ^ j > 0 by positivity)
     omega
-  have h2 := Finset.sum_le_sum h1
-  rw [Finset.sum_const, Finset.card_range, smul_eq_mul, Finset.sum_add_distrib,
+  have h2 := sum_le_sum h1
+  rw [sum_const, card_range, smul_eq_mul, sum_add_distrib,
     geom3] at h2
   have h3 : 3 ^ Nat.log 3 n ≤ n := Nat.pow_log_le_self 3 hn
   have h4 : 3 ^ (Nat.log 3 n + 1) = 3 * 3 ^ Nat.log 3 n := by ring
   omega
 
-theorem main' : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / (n * Real.log n / Real.log 3))
-    Filter.atTop (nhds 1) := by
+theorem main' : Tendsto (fun n : ℕ => (a n : ℝ) / (n * Real.log n / Real.log 3))
+    atTop (nhds 1) := by
   have hl3 : (0 : ℝ) < Real.log 3 := Real.log_pos (by norm_num)
-  have hx : Filter.Tendsto (fun n : ℕ => Real.log n / Real.log 3) Filter.atTop Filter.atTop :=
+  have hx : Tendsto (fun n : ℕ => Real.log n / Real.log 3) atTop atTop :=
     (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hl3
-  have hlo : Filter.Tendsto (fun n : ℕ => 1 - 2 / (Real.log n / Real.log 3))
-      Filter.atTop (nhds 1) := by
+  have hlo : Tendsto (fun n : ℕ => 1 - 2 / (Real.log n / Real.log 3))
+      atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (hx.const_div_atTop 2)
-  have hhi : Filter.Tendsto (fun n : ℕ => 1 + 1 / (Real.log n / Real.log 3))
-      Filter.atTop (nhds 1) := by
+  have hhi : Tendsto (fun n : ℕ => 1 + 1 / (Real.log n / Real.log 3))
+      atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (hx.const_div_atTop 1)
   have key : ∀ n : ℕ, 2 ≤ n →
       1 - 2 / (Real.log n / Real.log 3) ≤ (a n : ℝ) / (n * Real.log n / Real.log 3) ∧
@@ -119,8 +119,8 @@ theorem main' : Filter.Tendsto (fun n : ℕ => (a n : ℝ) / (n * Real.log n / R
       rw [this]
       nlinarith
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
-  · filter_upwards [Filter.eventually_ge_atTop 2] with n hn using (key n hn).1
-  · filter_upwards [Filter.eventually_ge_atTop 2] with n hn using (key n hn).2
+  · filter_upwards [eventually_ge_atTop 2] with n hn using (key n hn).1
+  · filter_upwards [eventually_ge_atTop 2] with n hn using (key n hn).2
 
 end A080333Proof
 

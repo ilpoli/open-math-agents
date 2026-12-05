@@ -13,34 +13,16 @@ open OMA.S_oeis_a001969 Finset
 
 namespace A001969
 
-/-- The number whose bits below `k` are `f 0, f 1, …, f (k-1)`. -/
-def ofBits (f : ℕ → Bool) : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => (f 0).toNat + 2 * ofBits (fun i => f (i + 1)) k
-
-lemma testBit_ofBits (f : ℕ → Bool) (k i : ℕ) :
-    (ofBits f k).testBit i = (decide (i < k) && f i) := by
-  induction k generalizing f i with
-  | zero => simp [ofBits]
-  | succ k ih =>
-    cases i with
-    | zero => rw [Nat.testBit_zero]; cases h : f 0 <;> simp [ofBits, h]
-    | succ i =>
-      rw [Nat.testBit_succ, ofBits, show ((f 0).toNat + 2 * ofBits (fun i => f (i + 1)) k) / 2 =
-        ofBits (fun i => f (i + 1)) k by cases f 0 <;> simp <;> omega, ih]
-      simp
-
 lemma xor_toNat (a b : Bool) : (a ^^ b).toNat + (a && b).toNat + (a && b).toNat = a.toNat + b.toNat := by
   cases a <;> cases b <;> rfl
 
 /-- Bits of `n` summed below `a` or below `b` agree once `n < 2 ^ a` and `n < 2 ^ b`. -/
 lemma sum_bits {n a b : ℕ} (ha : n < 2 ^ a) (hb : n < 2 ^ b) :
     ∑ i ∈ range a, (n.testBit i).toNat = ∑ i ∈ range b, (n.testBit i).toNat := by
-  rcases le_total a b with h | h
-  · refine sum_subset (range_subset_range.2 h) fun i _ hi => ?_
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) (by simpa using hi)))]; rfl
-  · refine (sum_subset (range_subset_range.2 h) fun i _ hi => ?_).symm
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hb (Nat.pow_le_pow_right (by decide) (by simpa using hi)))]; rfl
+  wlog h : a ≤ b generalizing a b
+  · exact (this hb ha (by omega)).symm
+  refine sum_subset (range_subset_range.2 h) fun i _ hi => ?_
+  rw [Nat.testBit_lt_two_pow (ha.trans_le (Nat.pow_le_pow_right (by decide) (by simpa using hi)))]; rfl
 
 lemma ones_eq {n w : ℕ} (h : n < 2 ^ w) : ones n = ∑ i ∈ range w, (n.testBit i).toNat :=
   sum_bits Nat.lt_log2_self h
@@ -149,17 +131,22 @@ lemma surj (n : ℕ) (hev : Even (ones n)) : ∃ x, rotatedXor x = n := by
     cases c <;> cases h : chain n.testBit w _ w <;> simp_all <;> omega
   obtain ⟨c, hc⟩ : ∃ c, chain n.testBit w c r = true :=
     ⟨!chain n.testBit w false r, by rw [chain_xor]; cases chain n.testBit w false r <;> rfl⟩
-  have hbit := testBit_ofBits (fun p => chain n.testBit w c (tau w p)) w
-  set x := ofBits (fun p => chain n.testBit w c (tau w p)) w
+  let bits := List.ofFn fun p : Fin w => chain n.testBit w c (tau w p)
+  let word := BitVec.ofBoolListLE bits
+  let x := word.toNat
+  have hbit (j : ℕ) (hj : j < w) : x.testBit j = chain n.testBit w c (tau w j) := by
+    simp only [x, word, BitVec.testBit_toNat, BitVec.getLsbD_ofBoolListLE, bits,
+      List.getD_eq_getElem?_getD, List.getElem?_ofFn, dif_pos hj, Option.getD_some]
   have htop : x.testBit (w - 1) = true := by
-    rw [hbit]; simp only [tau]; rw [if_pos (by omega), show (w - 1) / 2 = r by omega]; simp [hc]; omega
-  have hlt : x < 2 ^ w := Nat.lt_pow_two_of_testBit x (fun i hi => by rw [hbit]; simp; omega)
+    rw [hbit _ (by omega), tau, if_pos (by omega), show (w - 1) / 2 = r by omega, hc]
+  have hlt : x < 2 ^ w := by simpa [x, bits] using word.isLt
   have hge : 2 ^ (w - 1) ≤ x := Nat.ge_two_pow_of_testBit htop
   have hwidth : width x = w := by
     have hx0 : x ≠ 0 := by have := Nat.one_le_two_pow (n := w - 1); omega
     unfold width; rw [(Nat.log2_eq_iff hx0).2 ⟨hge, by rwa [Nat.sub_add_cancel (by omega)]⟩]; omega
   have hv : ∀ j, j < w → (BitVec.ofNat w x).getLsbD j = chain n.testBit w c (tau w j) := fun j hj => by
-    rw [BitVec.getLsbD_ofNat, hbit]; simp [hj]
+    rw [BitVec.getLsbD_ofNat, hbit j hj]
+    simp only [hj, decide_true, Bool.true_and]
   refine ⟨x, ?_⟩
   unfold rotatedXor
   rw [hwidth]

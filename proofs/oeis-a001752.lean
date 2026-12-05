@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a001752
 import Mathlib
 
+-- Shorter proof credit: @aryamthecodebreaker
+
 namespace OMA.S_oeis_a001752
 
 private def divisionMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
@@ -23,12 +25,9 @@ private theorem w_add_two (i : ℕ) : w (i + 2) = w i + (i + 1) := by
 
 private theorem sum_first (m : ℕ) :
     ∑ i ∈ Finset.range m, (i+1) = (m+1).choose 2 := by
-  induction m with
+  cases m with
   | zero => decide
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ' (m+1) 1, Nat.choose_one_right]
-    simp only [show (1:ℕ)+1 = 2 by rfl]
-    omega
+  | succ m => simpa [Nat.choose_one_right] using Nat.sum_range_add_choose m 1
 
 private theorem sum_weight (m : ℕ) :
     ∑ i ∈ Finset.range m, (m-i)*(i+1) = (m+2).choose 3 := by
@@ -175,54 +174,37 @@ lemma tsum (g : ℕ → ℤ) (hg : g 0 = 0) (n : ℕ) :
     simp
 
 private theorem coefficient (n : ℕ) (hn : 2 < n) :
-    |(divisionMatrix n).charpoly.coeff (n-2)| = (a (n-3) : ℤ) := by
-  open OMA.S_oeis_a001752 in
+    (divisionMatrix n).charpoly.coeff (n-2) = (a (n-3) : ℤ) := by
   have key := Matrix.charpoly_coeff_eq_sum_minors (divisionMatrix n) 2 (by simp; omega)
   rw [Fintype.card_fin] at key
-  open OMA.S_oeis_a001752 in
-  have hdet : ∀ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),
-      ((divisionMatrix n).submatrix (Subtype.val : ({p.1, p.2} : Finset (Fin n)) → Fin n) Subtype.val).det
-        = ((((p.2.val - p.1.val) ^ 2 / 2) / 2 : ℕ) : ℤ) := by
-    intro p hp
-    have hlt : p.1 < p.2 := by simpa using hp
-    rw [det2 n _ p.1 p.2 hlt]
-    have hlt' : p.1.val < p.2.val := hlt
-    have := gd (p.2.val - p.1.val)
-    have e1 : ((p.2.val - p.1.val : ℕ) : ℤ) = (p.2.val : ℤ) - p.1.val := by omega
-    rw [e1] at this
-    have hz1 : ((p.1.val : ℤ) - p.1.val + 1) / 2 = 0 := by omega
-    have hz2 : ((p.2.val : ℤ) - p.2.val + 1) / 2 = 0 := by omega
-    have e2 : (p.1.val : ℤ) - p.2.val + 1 = 1 - ((p.2.val : ℤ) - p.1.val) := by ring
-    simp only [divisionMatrix]
-    rw [hz1, hz2, e2]
-    rw [← this]; ring
-  open OMA.S_oeis_a001752 in
+  let weight (d : ℕ) : ℤ := w d
+  have hdet (i j : Fin n) (hij : i < j) :
+      ((divisionMatrix n).submatrix (Subtype.val : ({i,j} : Finset (Fin n)) → Fin n) Subtype.val).det =
+        weight (j.val - i.val) := by
+    rw [det2 n _ i j hij]
+    have hle : i.val ≤ j.val := le_of_lt hij
+    have h := gd (j.val - i.val)
+    rw [Nat.cast_sub hle] at h
+    have hz (x : ℤ) : (x - x + 1) / 2 = 0 := by omega
+    simp only [divisionMatrix, hz, zero_mul, zero_sub]
+    rw [show (i.val : ℤ) - j.val + 1 = 1 - (j.val - (i.val : ℤ)) by ring]
+    exact h
   have hT : ∑ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),
-      ((((p.2.val - p.1.val) ^ 2 / 2) / 2 : ℕ) : ℤ) =
-      ∑ d ∈ Finset.range (n + 1), ((n : ℤ) - d) * (((d ^ 2 / 2) / 2 : ℕ) : ℤ) := by
-    rw [← tsum (fun d => (((d ^ 2 / 2) / 2 : ℕ) : ℤ)) (by simp) n]
-    rw [Finset.sum_filter, Fintype.sum_prod_type]
-    have : ∀ a : Fin n, ∑ b : Fin n, (if a < b then ((((b.val - a.val) ^ 2 / 2) / 2 : ℕ) : ℤ) else 0) =
-        ∑ b ∈ Finset.range n, (if a.val < b then ((((b - a.val) ^ 2 / 2) / 2 : ℕ) : ℤ) else 0) := by
-      intro a
-      exact Fin.sum_univ_eq_sum_range (fun b => if a.val < b then ((((b - a.val) ^ 2 / 2) / 2 : ℕ) : ℤ) else 0) n
-    simp only [Fin.lt_def] at this ⊢
-    simp only [this]
-    exact Fin.sum_univ_eq_sum_range (fun a => ∑ b ∈ Finset.range n, (if a < b then ((((b - a) ^ 2 / 2) / 2 : ℕ) : ℤ) else 0)) n
-  open OMA.S_oeis_a001752 in
-  have hA : ((a (n - 3) : ℕ) : ℤ) = ∑ d ∈ Finset.range (n + 1), ((n : ℤ) - d) * (((d ^ 2 / 2) / 2 : ℕ) : ℤ) := by
+      weight (p.2.val - p.1.val) = ∑ d ∈ Finset.range (n + 1), ((n : ℤ) - d) * weight d := by
+    rw [← tsum weight (by decide) n, Finset.sum_filter, Fintype.sum_prod_type]
+    simp only [Fin.lt_def]
+    have hr (i : ℕ) :=
+      Fin.sum_univ_eq_sum_range (fun j => if i < j then weight (j-i) else 0) n
+    simp_rw [hr]
+    exact Fin.sum_univ_eq_sum_range
+      (fun i => ∑ j ∈ Finset.range n, if i < j then weight (j-i) else 0) n
+  have hA : ((a (n - 3) : ℕ) : ℤ) = ∑ d ∈ Finset.range (n + 1), ((n : ℤ) - d) * weight d := by
     rw [sequence_eq, show n-3+3=n by omega, weighted, Finset.sum_range_succ]
-    simp only [Nat.cast_sum, Nat.cast_mul]
-    simp only [sub_self, zero_mul, add_zero]
-    unfold w
-    apply Finset.sum_congr rfl
-    intro i hi
-    have := Finset.mem_range.mp hi
-    push_cast [Nat.cast_sub (by omega : i ≤ n)]
-    ring
-  rw [key]
-  rw [OMA.S_oeis_a001752.sum_pc2 n (fun s => ((OMA.S_oeis_a001752.divisionMatrix n).submatrix (Subtype.val : s → Fin n) Subtype.val).det)]
-  rw [Finset.sum_congr rfl hdet, hT, ← hA]
+    simp only [Nat.cast_sum, Nat.cast_mul, sub_self, zero_mul, add_zero]
+    exact Finset.sum_congr rfl fun i hi => by
+      rw [Nat.cast_sub (Finset.mem_range.mp hi).le] <;> rfl
+  rw [key, sum_pc2 n (fun s => ((divisionMatrix n).submatrix (Subtype.val : s → Fin n) Subtype.val).det)]
+  rw [Finset.sum_congr rfl (fun p hp => hdet p.1 p.2 (Finset.mem_filter.mp hp).2), hT, ← hA]
   simp
 
 end OMA.S_oeis_a001752
@@ -230,7 +212,5 @@ end OMA.S_oeis_a001752
 open OMA.S_oeis_a001752 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a001752.main := by
   intro n hn
-  rw [matrix_eq]
-  exact_mod_cast (show (((divisionMatrix n).charpoly.coeff (n-2)).natAbs : ℤ) = (a (n-3) : ℤ) by
-    rw [Int.natCast_natAbs]
-    exact coefficient n hn)
+  rw [matrix_eq, coefficient n hn]
+  simp

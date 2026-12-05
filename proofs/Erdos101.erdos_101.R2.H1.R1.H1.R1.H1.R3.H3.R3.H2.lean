@@ -1,18 +1,19 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3_H3_R3
 
+open MvPolynomial Finsupp
+
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3_H3_R3.H2 := by
   intro F
-  have hmono : ∀ {f g : Fin 2 →₀ ℕ}, f ≤ g →
-      f.sum (fun _ e => e) ≤ g.sum (fun _ e => e) := by
-    intro f g hfg
-    classical
-    rw [Finsupp.sum, Finsupp.sum]
-    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finsupp.support_mono hfg)
-      (fun i _ _ => Nat.zero_le _)) ?_
-    exact Finset.sum_le_sum (fun i _ => (Finsupp.le_def.mp hfg) i)
-  conv_lhs => rw [MvPolynomial.as_sum F]
-  simp only [map_sum]
-  refine MvPolynomial.totalDegree_finsetSum_le fun v hv => ?_
-  rw [MvPolynomial.pderiv_monomial]
-  exact le_trans (MvPolynomial.totalDegree_monomial_le _ _)
-    (le_trans (hmono tsub_le_self) (MvPolynomial.le_totalDegree hv))
+  conv_lhs => rw [totalDegree]
+  refine Finset.sup_le fun m hm => ?_
+  have hcoeff : coeff m (pderiv 1 F) ≠ 0 := MvPolynomial.mem_support_iff.mp hm
+  rw [coeff_pderiv] at hcoeff
+  have hsrc : coeff (m + single 1 1) F ≠ 0 := left_ne_zero_of_mul hcoeff
+  have hmem : m + single 1 1 ∈ F.support := MvPolynomial.mem_support_iff.mpr hsrc
+  have hle : ((m + single 1 1).sum fun _ e => e) ≤ F.totalDegree := le_totalDegree hmem
+  have hadd : (m + single 1 1).sum (fun _ e => e) = m.sum (fun _ e => e) + 1 := by
+    rw [sum_add_index', sum_single_index]
+    · rfl
+    · intro; rfl
+    · intro _ _ _; rfl
+  omega

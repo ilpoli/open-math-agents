@@ -3,6 +3,7 @@ import OMAStatements.S_oeis_a380476
 namespace OeisA380476
 
 open Finset BigOperators
+open OMA.S_oeis_a380476
 
 -- ============================================================================
 -- Section 1: Exact Enumeration of the First 30 Primes and Primorial Places
@@ -38,73 +39,73 @@ private lemma nth_prime_step {k p q : ℕ}
   rw [← hcnt_q]
   exact Nat.nth_count hq
 
-private lemma q0 : Nat.nth Nat.Prime 0 = 2 := Nat.nth_prime_zero_eq_two
-private lemma q1 : Nat.nth Nat.Prime 1 = 3 :=
-  nth_prime_step q0 (by omega) (by norm_num) (by intro x h1 h2; omega)
-private lemma q2 : Nat.nth Nat.Prime 2 = 5 :=
-  nth_prime_step q1 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q3 : Nat.nth Nat.Prime 3 = 7 :=
-  nth_prime_step q2 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q4 : Nat.nth Nat.Prime 4 = 11 :=
-  nth_prime_step q3 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q5 : Nat.nth Nat.Prime 5 = 13 :=
-  nth_prime_step q4 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q6 : Nat.nth Nat.Prime 6 = 17 :=
-  nth_prime_step q5 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q7 : Nat.nth Nat.Prime 7 = 19 :=
-  nth_prime_step q6 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q8 : Nat.nth Nat.Prime 8 = 23 :=
-  nth_prime_step q7 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q9 : Nat.nth Nat.Prime 9 = 29 :=
-  nth_prime_step q8 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q10 : Nat.nth Nat.Prime 10 = 31 :=
-  nth_prime_step q9 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q11 : Nat.nth Nat.Prime 11 = 37 :=
-  nth_prime_step q10 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q12 : Nat.nth Nat.Prime 12 = 41 :=
-  nth_prime_step q11 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q13 : Nat.nth Nat.Prime 13 = 43 :=
-  nth_prime_step q12 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q14 : Nat.nth Nat.Prime 14 = 47 :=
-  nth_prime_step q13 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q15 : Nat.nth Nat.Prime 15 = 53 :=
-  nth_prime_step q14 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q16 : Nat.nth Nat.Prime 16 = 59 :=
-  nth_prime_step q15 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q17 : Nat.nth Nat.Prime 17 = 61 :=
-  nth_prime_step q16 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q18 : Nat.nth Nat.Prime 18 = 67 :=
-  nth_prime_step q17 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q19 : Nat.nth Nat.Prime 19 = 71 :=
-  nth_prime_step q18 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q20 : Nat.nth Nat.Prime 20 = 73 :=
-  nth_prime_step q19 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q21 : Nat.nth Nat.Prime 21 = 79 :=
-  nth_prime_step q20 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q22 : Nat.nth Nat.Prime 22 = 83 :=
-  nth_prime_step q21 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q23 : Nat.nth Nat.Prime 23 = 89 :=
-  nth_prime_step q22 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q24 : Nat.nth Nat.Prime 24 = 97 :=
-  nth_prime_step q23 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q25 : Nat.nth Nat.Prime 25 = 101 :=
-  nth_prime_step q24 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q26 : Nat.nth Nat.Prime 26 = 103 :=
-  nth_prime_step q25 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q27 : Nat.nth Nat.Prime 27 = 107 :=
-  nth_prime_step q26 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
-private lemma q28 : Nat.nth Nat.Prime 28 = 109 :=
-  nth_prime_step q27 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
-private lemma q29 : Nat.nth Nat.Prime 29 = 113 :=
-  nth_prime_step q28 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b0 : Nat.nth Nat.Prime 0 = 2 := Nat.nth_prime_zero_eq_two
+private lemma b1 : Nat.nth Nat.Prime 1 = 3 :=
+  nth_prime_step b0 (by omega) (by norm_num) (by intro x h1 h2; omega)
+private lemma b2 : Nat.nth Nat.Prime 2 = 5 :=
+  nth_prime_step b1 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b3 : Nat.nth Nat.Prime 3 = 7 :=
+  nth_prime_step b2 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b4 : Nat.nth Nat.Prime 4 = 11 :=
+  nth_prime_step b3 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b5 : Nat.nth Nat.Prime 5 = 13 :=
+  nth_prime_step b4 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b6 : Nat.nth Nat.Prime 6 = 17 :=
+  nth_prime_step b5 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b7 : Nat.nth Nat.Prime 7 = 19 :=
+  nth_prime_step b6 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b8 : Nat.nth Nat.Prime 8 = 23 :=
+  nth_prime_step b7 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b9 : Nat.nth Nat.Prime 9 = 29 :=
+  nth_prime_step b8 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b10 : Nat.nth Nat.Prime 10 = 31 :=
+  nth_prime_step b9 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b11 : Nat.nth Nat.Prime 11 = 37 :=
+  nth_prime_step b10 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b12 : Nat.nth Nat.Prime 12 = 41 :=
+  nth_prime_step b11 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b13 : Nat.nth Nat.Prime 13 = 43 :=
+  nth_prime_step b12 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b14 : Nat.nth Nat.Prime 14 = 47 :=
+  nth_prime_step b13 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b15 : Nat.nth Nat.Prime 15 = 53 :=
+  nth_prime_step b14 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b16 : Nat.nth Nat.Prime 16 = 59 :=
+  nth_prime_step b15 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b17 : Nat.nth Nat.Prime 17 = 61 :=
+  nth_prime_step b16 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b18 : Nat.nth Nat.Prime 18 = 67 :=
+  nth_prime_step b17 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b19 : Nat.nth Nat.Prime 19 = 71 :=
+  nth_prime_step b18 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b20 : Nat.nth Nat.Prime 20 = 73 :=
+  nth_prime_step b19 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b21 : Nat.nth Nat.Prime 21 = 79 :=
+  nth_prime_step b20 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b22 : Nat.nth Nat.Prime 22 = 83 :=
+  nth_prime_step b21 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b23 : Nat.nth Nat.Prime 23 = 89 :=
+  nth_prime_step b22 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b24 : Nat.nth Nat.Prime 24 = 97 :=
+  nth_prime_step b23 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b25 : Nat.nth Nat.Prime 25 = 101 :=
+  nth_prime_step b24 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b26 : Nat.nth Nat.Prime 26 = 103 :=
+  nth_prime_step b25 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b27 : Nat.nth Nat.Prime 27 = 107 :=
+  nth_prime_step b26 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
+private lemma b28 : Nat.nth Nat.Prime 28 = 109 :=
+  nth_prime_step b27 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x; norm_num)
+private lemma b29 : Nat.nth Nat.Prime 29 = 113 :=
+  nth_prime_step b28 (by omega) (by norm_num) (by intro x h1 h2; interval_cases x <;> norm_num)
 
 private lemma place_succ (j : ℕ) :
-    OMA.S_oeis_a380476.place (j + 1) = OMA.S_oeis_a380476.place j * Nat.nth Nat.Prime j := by
-  unfold OMA.S_oeis_a380476.place
+    place (j + 1) = place j * Nat.nth Nat.Prime j := by
+  unfold place
   exact Finset.prod_range_succ (Nat.nth Nat.Prime) j
 
 private lemma place_mono {a b : ℕ} (hab : a ≤ b) :
-    OMA.S_oeis_a380476.place a ≤ OMA.S_oeis_a380476.place b := by
+    place a ≤ place b := by
   induction hab with
   | refl => exact le_rfl
   | @step m _ ih =>
@@ -113,68 +114,68 @@ private lemma place_mono {a b : ℕ} (hab : a ≤ b) :
       (Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime m).one_le
     exact le_trans ih (Nat.le_mul_of_pos_right _ (by omega))
 
-private lemma place0 : OMA.S_oeis_a380476.place 0 = 1 := by
-  unfold OMA.S_oeis_a380476.place; simp
-private lemma place1 : OMA.S_oeis_a380476.place 1 = 2 := by
-  rw [place_succ, place0, q0]
-private lemma place2 : OMA.S_oeis_a380476.place 2 = 6 := by
-  rw [place_succ, place1, q1]
-private lemma place3 : OMA.S_oeis_a380476.place 3 = 30 := by
-  rw [place_succ, place2, q2]
-private lemma place4 : OMA.S_oeis_a380476.place 4 = 210 := by
-  rw [place_succ, place3, q3]
-private lemma place5 : OMA.S_oeis_a380476.place 5 = 2310 := by
-  rw [place_succ, place4, q4]
-private lemma place6 : OMA.S_oeis_a380476.place 6 = 30030 := by
-  rw [place_succ, place5, q5]
-private lemma place7 : OMA.S_oeis_a380476.place 7 = 510510 := by
-  rw [place_succ, place6, q6]
-private lemma place8 : OMA.S_oeis_a380476.place 8 = 9699690 := by
-  rw [place_succ, place7, q7]
-private lemma place9 : OMA.S_oeis_a380476.place 9 = 223092870 := by
-  rw [place_succ, place8, q8]
-private lemma place10 : OMA.S_oeis_a380476.place 10 = 6469693230 := by
-  rw [place_succ, place9, q9]
-private lemma place11 : OMA.S_oeis_a380476.place 11 = 200560490130 := by
-  rw [place_succ, place10, q10]
-private lemma place12 : OMA.S_oeis_a380476.place 12 = 7420738134810 := by
-  rw [place_succ, place11, q11]
-private lemma place13 : OMA.S_oeis_a380476.place 13 = 304250263527210 := by
-  rw [place_succ, place12, q12]
-private lemma place14 : OMA.S_oeis_a380476.place 14 = 13082761331670030 := by
-  rw [place_succ, place13, q13]
-private lemma place15 : OMA.S_oeis_a380476.place 15 = 614889782588491410 := by
-  rw [place_succ, place14, q14]
-private lemma place16 : OMA.S_oeis_a380476.place 16 = 32589158477190044730 := by
-  rw [place_succ, place15, q15]
-private lemma place17 : OMA.S_oeis_a380476.place 17 = 1922760350154212639070 := by
-  rw [place_succ, place16, q16]
-private lemma place18 : OMA.S_oeis_a380476.place 18 = 117288381359406970983270 := by
-  rw [place_succ, place17, q17]
-private lemma place19 : OMA.S_oeis_a380476.place 19 = 7858321551080267055879090 := by
-  rw [place_succ, place18, q18]
-private lemma place20 : OMA.S_oeis_a380476.place 20 = 557940830126698960967415390 := by
-  rw [place_succ, place19, q19]
-private lemma place21 : OMA.S_oeis_a380476.place 21 = 40729680599249024150621323470 := by
-  rw [place_succ, place20, q20]
-private lemma place22 : OMA.S_oeis_a380476.place 22 = 3217644767340672907899084554130 := by
-  rw [place_succ, place21, q21]
-private lemma place23 : OMA.S_oeis_a380476.place 23 = 267064515689275851355624017992790 := by
-  rw [place_succ, place22, q22]
-private lemma place24 : OMA.S_oeis_a380476.place 24 = 23768741896345550770650537601358310 := by
-  rw [place_succ, place23, q23]
-private lemma place25 : OMA.S_oeis_a380476.place 25 = 2305567963945518424753102147331756070 := by
-  rw [place_succ, place24, q24]
-private lemma place26 : OMA.S_oeis_a380476.place 26 = 232862364358497360900063316880507363070 := by
-  rw [place_succ, place25, q25]
-private lemma place27 : OMA.S_oeis_a380476.place 27 = 23984823528925228172706521638692258396210 := by
-  rw [place_succ, place26, q26]
-private lemma place28 : OMA.S_oeis_a380476.place 28 = 2566376117594999414479597815340071648394470 := by
-  rw [place_succ, place27, q27]
-private lemma place29 : OMA.S_oeis_a380476.place 29 = 279734996817854936178276161872067809674997230 := by
-  rw [place_succ, place28, q28]
-private lemma place30 : OMA.S_oeis_a380476.place 30 = 31610054640417607788145206291543662493274686990 := by
-  rw [place_succ, place29, q29]
+private lemma a0 : place 0 = 1 := by
+  unfold place; simp
+private lemma a1 : place 1 = 2 := by
+  rw [place_succ, a0, b0]
+private lemma a2 : place 2 = 6 := by
+  rw [place_succ, a1, b1]
+private lemma a3 : place 3 = 30 := by
+  rw [place_succ, a2, b2]
+private lemma a4 : place 4 = 210 := by
+  rw [place_succ, a3, b3]
+private lemma a5 : place 5 = 2310 := by
+  rw [place_succ, a4, b4]
+private lemma a6 : place 6 = 30030 := by
+  rw [place_succ, a5, b5]
+private lemma a7 : place 7 = 510510 := by
+  rw [place_succ, a6, b6]
+private lemma a8 : place 8 = 9699690 := by
+  rw [place_succ, a7, b7]
+private lemma a9 : place 9 = 223092870 := by
+  rw [place_succ, a8, b8]
+private lemma a10 : place 10 = 6469693230 := by
+  rw [place_succ, a9, b9]
+private lemma a11 : place 11 = 200560490130 := by
+  rw [place_succ, a10, b10]
+private lemma a12 : place 12 = 7420738134810 := by
+  rw [place_succ, a11, b11]
+private lemma a13 : place 13 = 304250263527210 := by
+  rw [place_succ, a12, b12]
+private lemma a14 : place 14 = 13082761331670030 := by
+  rw [place_succ, a13, b13]
+private lemma a15 : place 15 = 614889782588491410 := by
+  rw [place_succ, a14, b14]
+private lemma a16 : place 16 = 32589158477190044730 := by
+  rw [place_succ, a15, b15]
+private lemma a17 : place 17 = 1922760350154212639070 := by
+  rw [place_succ, a16, b16]
+private lemma a18 : place 18 = 117288381359406970983270 := by
+  rw [place_succ, a17, b17]
+private lemma a19 : place 19 = 7858321551080267055879090 := by
+  rw [place_succ, a18, b18]
+private lemma a20 : place 20 = 557940830126698960967415390 := by
+  rw [place_succ, a19, b19]
+private lemma a21 : place 21 = 40729680599249024150621323470 := by
+  rw [place_succ, a20, b20]
+private lemma a22 : place 22 = 3217644767340672907899084554130 := by
+  rw [place_succ, a21, b21]
+private lemma a23 : place 23 = 267064515689275851355624017992790 := by
+  rw [place_succ, a22, b22]
+private lemma a24 : place 24 = 23768741896345550770650537601358310 := by
+  rw [place_succ, a23, b23]
+private lemma a25 : place 25 = 2305567963945518424753102147331756070 := by
+  rw [place_succ, a24, b24]
+private lemma a26 : place 26 = 232862364358497360900063316880507363070 := by
+  rw [place_succ, a25, b25]
+private lemma a27 : place 27 = 23984823528925228172706521638692258396210 := by
+  rw [place_succ, a26, b26]
+private lemma a28 : place 28 = 2566376117594999414479597815340071648394470 := by
+  rw [place_succ, a27, b27]
+private lemma a29 : place 29 = 279734996817854936178276161872067809674997230 := by
+  rw [place_succ, a28, b28]
+private lemma a30 : place 30 = 31610054640417607788145206291543662493274686990 := by
+  rw [place_succ, a29, b29]
 
 -- ============================================================================
 -- Section 2: Structural Binary Modular Exponentiation and Pocklington Criterion
@@ -626,51 +627,51 @@ private lemma sum_witness (g : ℕ → ℕ) :
     Finset.sum_singleton]
   ring
 
-private lemma witness_noCarries : OMA.S_oeis_a380476.noCarries (∏ p ∈ witness, p) witness := by
+private lemma witness_noCarries : noCarries (∏ p ∈ witness, p) witness := by
   intro j
   rw [witness_prod, sum_witness]
   by_cases hj : j < 30
   · interval_cases j
-    · simp only [OMA.S_oeis_a380476.digit, place0, q0, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place1, q1, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place2, q2, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place3, q3, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place4, q4, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place5, q5, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place6, q6, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place7, q7, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place8, q8, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place9, q9, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place10, q10, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place11, q11, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place12, q12, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place13, q13, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place14, q14, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place15, q15, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place16, q16, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place17, q17, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place18, q18, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place19, q19, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place20, q20, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place21, q21, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place22, q22, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place23, q23, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place24, q24, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place25, q25, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place26, q26, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place27, q27, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place28, q28, nVal, p1, p2, p3, p4, p5]; norm_num
-    · simp only [OMA.S_oeis_a380476.digit, place29, q29, nVal, p1, p2, p3, p4, p5]; norm_num
-  · have hpl : nVal < OMA.S_oeis_a380476.place j := by
-      have hle : OMA.S_oeis_a380476.place 30 ≤ OMA.S_oeis_a380476.place j :=
+    · simp only [digit, a0, b0, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a1, b1, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a2, b2, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a3, b3, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a4, b4, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a5, b5, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a6, b6, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a7, b7, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a8, b8, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a9, b9, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a10, b10, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a11, b11, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a12, b12, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a13, b13, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a14, b14, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a15, b15, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a16, b16, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a17, b17, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a18, b18, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a19, b19, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a20, b20, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a21, b21, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a22, b22, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a23, b23, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a24, b24, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a25, b25, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a26, b26, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a27, b27, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a28, b28, nVal, p1, p2, p3, p4, p5]; norm_num
+    · simp only [digit, a29, b29, nVal, p1, p2, p3, p4, p5]; norm_num
+  · have hpl : nVal < place j := by
+      have hle : place 30 ≤ place j :=
         place_mono (by omega)
-      have hlt : nVal < OMA.S_oeis_a380476.place 30 := by
-        rw [place30]; unfold nVal; norm_num
+      have hlt : nVal < place 30 := by
+        rw [a30]; unfold nVal; norm_num
       exact lt_of_lt_of_le hlt hle
-    have hzero : ∀ p : ℕ, OMA.S_oeis_a380476.digit (nVal / p) j = 0 := by
+    have hzero : ∀ p : ℕ, digit (nVal / p) j = 0 := by
       intro p
-      unfold OMA.S_oeis_a380476.digit
-      have hdiv : nVal / p < OMA.S_oeis_a380476.place j :=
+      unfold digit
+      have hdiv : nVal / p < place j :=
         lt_of_le_of_lt (Nat.div_le_self nVal p) hpl
       rw [Nat.div_eq_of_lt hdiv, Nat.zero_mod]
     simp only [hzero, add_zero]
@@ -714,7 +715,7 @@ private lemma witness_primeFactors : nVal.primeFactors = witness :=
   witness_prod ▸ primeFactors_prod_primes witness witness_prime
 
 theorem disproof_proof : ¬ (∀ n : ℕ, Squarefree n → 4 ≤ n.primeFactors.card →
-    OMA.S_oeis_a380476.noCarries n n.primeFactors → n.primeFactors.card = 4) := by
+    noCarries n n.primeFactors → n.primeFactors.card = 4) := by
   intro h
   have hcard4 : nVal.primeFactors.card = 4 := by
     apply h nVal witness_squarefree

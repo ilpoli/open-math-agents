@@ -9,12 +9,10 @@ import Mathlib
 namespace OMA.P_mo_83911
 open OMA.S_mo_83911
 
-theorem solution : ∀ (K : Type) [Field K] [IsAlgClosed K],
-    (∀ M : Matrix (Fin 2) (Fin 2) K, M.adjugate.adjugate = M) ∧
-    (∃ M : Matrix (Fin 2) (Fin 2) K, M.adjugate ≠ M) ∧
-    ∀ M : Matrix (Fin 2) (Fin 2) K,
-      (Polynomial.X - Polynomial.C M) * (Polynomial.X - Polynomial.C M.adjugate) =
-        M.charpoly.map (algebraMap K (Matrix (Fin 2) (Fin 2) K)) := by
+end OMA.P_mo_83911
+
+open OMA.S_mo_83911 OMA.P_mo_83911 in
+theorem OMA.solution : type_of% @OMA.S_mo_83911.main := by
   intro K _ _
   refine ⟨fun M => ?_, ⟨!![1, 0; 0, 0], ?_⟩, fun M => ?_⟩
   · rw [Matrix.adjugate_adjugate _ (by simp)]
@@ -36,7 +34,3 @@ theorem solution : ∀ (K : Type) [Field K] [IsAlgClosed K],
       abel
     rw [key, hsum, hprod, Matrix.charpoly_fin_two]
     simp [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Algebra.algebraMap_eq_smul_one]
-
-end OMA.P_mo_83911
-
-theorem OMA.solution : type_of% @OMA.S_mo_83911.main := OMA.P_mo_83911.solution

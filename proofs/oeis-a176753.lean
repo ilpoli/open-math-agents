@@ -57,11 +57,11 @@ private theorem convRec (n : ℕ) : a (n + 2) =
   · rw [prefixLength]
 
 private noncomputable abbrev Xz : PowerSeries ℤ := X
-private noncomputable def A : PowerSeries ℤ := PowerSeries.mk a
+private noncomputable def A : PowerSeries ℤ := mk a
 private noncomputable def T : PowerSeries ℤ :=
-  PowerSeries.mk fun n => (0 : ℤ) * (n : ℤ) + (-2 : ℤ)
+  mk fun n => (0 : ℤ) * (n : ℤ) + (-2 : ℤ)
 
-private theorem A_quad : A = 1 + PowerSeries.C (0)*Xz + Xz*A^2 + Xz^2*T := by
+private theorem A_quad : A = 1 + C 0*Xz + Xz*A^2 + Xz^2*T := by
   ext n
   rcases n with _ | _ | n
   · simp [A, Xz, a, aList]
@@ -83,8 +83,8 @@ private theorem A_quad : A = 1 + PowerSeries.C (0)*Xz + Xz*A^2 + Xz^2*T := by
     rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => a i * a j) (n+1)]
     linear_combination convRec n
 
-private theorem T_clear : (1-Xz)^2*T = PowerSeries.C (-2) + PowerSeries.C (2)*Xz := by
-  rw [show (1-Xz)^2*T = T - PowerSeries.C 2*(Xz*T) + Xz^2*T by
+private theorem T_clear : (1-Xz)^2*T = C (-2) + C 2*Xz := by
+  rw [show (1-Xz)^2*T = T - C 2*(Xz*T) + Xz^2*T by
     simp only [map_ofNat]; ring]
   ext n
   rcases n with _ | _ | n
@@ -103,15 +103,15 @@ private theorem T_clear : (1-Xz)^2*T = PowerSeries.C (-2) + PowerSeries.C (2)*Xz
     ring
 
 private noncomputable def B : PowerSeries ℤ :=
-  (1-Xz) - PowerSeries.C 2 * Xz * (1-Xz) * A
+  (1-Xz) - C 2 * Xz * (1-Xz) * A
 
-private noncomputable def G : PowerSeries ℤ := PowerSeries.C (1) + PowerSeries.C (-6) * Xz^1 + PowerSeries.C (9) * Xz^2 + PowerSeries.C (4) * Xz^3 + PowerSeries.C (-8) * Xz^4
+private noncomputable def G : PowerSeries ℤ := C 1 + C (-6) * Xz^1 + C 9 * Xz^2 + C 4 * Xz^3 + C (-8) * Xz^4
 
 private theorem squareRelation : B^2 = G := by
-  have hquad : A - 1 - PowerSeries.C (0)*Xz - Xz*A^2 = Xz^2*T := by
+  have hquad : A - 1 - C 0*Xz - Xz*A^2 = Xz^2*T := by
     linear_combination A_quad
-  have hclear : (1-Xz)^2*(A - 1 - PowerSeries.C (0)*Xz - Xz*A^2) =
-      Xz^2*(PowerSeries.C (-2) + PowerSeries.C (2)*Xz) := by
+  have hclear : (1-Xz)^2*(A - 1 - C 0*Xz - Xz*A^2) =
+      Xz^2*(C (-2) + C 2*Xz) := by
     rw [hquad]
     calc
       _ = Xz^2*((1-Xz)^2*T) := by ring
@@ -130,12 +130,12 @@ private theorem derivativeB : d⁄dX ℤ B =
   simp only [map_ofNat]
   ring
 
-private theorem derivativeG : d⁄dX ℤ G = (-6 : PowerSeries ℤ) + (18 : PowerSeries ℤ) * Xz^1 + (12 : PowerSeries ℤ) * Xz^2 + (-32 : PowerSeries ℤ) * Xz^3 := by
+private theorem derivativeG : d⁄dX ℤ G = -6 + 18 * Xz + 12 * Xz^2 + -32 * Xz^3 := by
   simp only [G, map_add, derivative_X, derivativeMul, derivative_C, derivative_pow]
   norm_num
   ring
 
-private noncomputable def term (c : ℤ) (j : ℕ) : PowerSeries ℤ := PowerSeries.C c*Xz^j
+private noncomputable def term (c : ℤ) (j : ℕ) : PowerSeries ℤ := C c*Xz^j
 
 private noncomputable def P : PowerSeries ℤ := term (1) 1 + term (-6) 2 + term (9) 3 + term (4) 4 + term (-8) 5
 private noncomputable def Q : PowerSeries ℤ := term (1) 0 + term (-4) 1 + term (5) 2 + term (-6) 3

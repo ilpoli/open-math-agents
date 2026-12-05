@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_242883
 import Mathlib
+open Finset
 open OMA.S_mo_242883
 private def A : (Option (Fin 2) ⊕ Unit) → (Option (Fin 2) ⊕ Unit) → Prop :=
   fun a b => (a = Sum.inl none ∧ b = Sum.inl (some 0)) ∨
@@ -34,19 +35,18 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_242883.main) := by
     simp [RingHom.mem_ker, e, cutMonomial]
   have h₀ : expectation A 0 = 0 := by
     unfold expectation
-    rw [show ((Finset.univ.erase (0 : Fin 2)).powerset).filter (connected A) = ∅ by
+    rw [show ((univ.erase (0 : Fin 2)).powerset).filter (connected A) = ∅ by
       ext U
-      simp only [Finset.mem_filter, Finset.mem_powerset, conn, Finset.notMem_empty, iff_false]
-      exact fun ⟨hs, hu⟩ => Finset.notMem_erase 0 _ (hs hu)]
+      simp only [mem_filter, mem_powerset, conn, notMem_empty, iff_false]
+      exact fun ⟨hs, hu⟩ => notMem_erase 0 _ (hs hu)]
     simp
   have h₁ : expectation A 1 = MvPolynomial.X (0 : Fin 2) := by
     unfold expectation
-    rw [show Finset.univ.erase (1 : Fin 2) = {0} by decide]
+    rw [show univ.erase (1 : Fin 2) = {0} by decide]
     rw [show ({0} : Finset (Fin 2)).powerset.filter (connected A) = {{0}} by
       ext U
-      simp only [Finset.mem_filter, Finset.mem_powerset, conn, Finset.mem_singleton]
-      exact ⟨fun ⟨hs, hm⟩ => Finset.Subset.antisymm hs (Finset.singleton_subset_iff.mpr hm),
-        fun he => he.symm ▸ ⟨Finset.Subset.rfl, Finset.mem_singleton_self _⟩⟩]
+      simp only [mem_filter, mem_powerset, conn, mem_singleton]
+      exact ⟨fun ⟨hs, hm⟩ => Subset.antisymm hs (singleton_subset_iff.mpr hm),
+        fun he => he.symm ▸ ⟨Subset.rfl, mem_singleton_self _⟩⟩]
     simp
-  have hh := hc (h 2 A 0 1)
-  simpa [h₀, h₁, RingHom.mem_ker, e] using hh
+  simpa [h₀, h₁, RingHom.mem_ker, e] using hc (h 2 A 0 1)

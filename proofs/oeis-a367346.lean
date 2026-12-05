@@ -2,8 +2,8 @@ import OMAStatements.S_oeis_a367346
 import Mathlib
 
 /-!
-Proof of the characterization in OEIS A367346 (proved by Branicky in a linked file; this is
-an independent formal proof).
+Proof of the characterization in OEIS A367346, due to Michael S. Branicky. This version
+builds on ishaanko's Lean proof in #63112.
 
 Write `x = k + 10 (k mod 10)`, so the comma-children of `k` are the `m = x + j` with leading
 digit `j`. If `x + j₁ < x + j₂` both qualify, they lie in `[j 10^a, (j+1) 10^a)` and
@@ -18,27 +18,14 @@ namespace OMA.A367346Proof
 
 open OMA.S_oeis_a367346
 
-theorem lead_eq : ∀ y : ℕ, lead y = y / 10 ^ Nat.log 10 y := by
-  intro y
-  induction y using Nat.strong_induction_on with
-  | _ y ih =>
-    rcases Nat.lt_or_ge y 10 with h | h
-    · rw [Nat.log_of_lt h, pow_zero, Nat.div_one]
-      interval_cases y <;> simp [lead]
-    · have h1 : y / 10 < y := Nat.div_lt_self (by omega) (by norm_num)
-      have h2 := ih (y / 10) h1
-      have hl : Nat.log 10 y = Nat.log 10 (y / 10) + 1 := by
-        rw [Nat.log_div_base]
-        have : 1 ≤ Nat.log 10 y := Nat.le_log_of_pow_le (by norm_num) (by simpa using h)
-        omega
-      have hd : lead y = lead (y / 10) := by
-        unfold lead
-        rw [Nat.digits_def' (by norm_num) (by omega)]
-        have hne : Nat.digits 10 (y / 10) ≠ [] := Nat.digits_ne_nil_iff_ne_zero.mpr (by omega)
-        rw [List.getLastD_eq_getLast?, List.getLastD_eq_getLast?, List.getLast?_cons,
-          List.getLast?_eq_getLast hne]
-        simp
-      rw [hd, h2, hl, pow_succ, Nat.div_div_eq_div_mul, mul_comm]
+theorem lead_eq (y : ℕ) : lead y = y / 10 ^ Nat.log 10 y := by
+  rcases eq_or_ne y 0 with rfl | hy
+  · simp [lead]
+  rw [lead, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, ← List.getD_eq_getElem?_getD,
+    Nat.length_digits 10 y (by decide) hy, Nat.add_sub_cancel, Nat.getD_digits _ _ (by decide)]
+  apply Nat.mod_eq_of_lt
+  apply (Nat.div_lt_iff_lt_mul (by positivity)).mpr
+  simpa [pow_succ, mul_comm] using Nat.lt_pow_succ_log_self (b := 10) (by decide) y
 
 /-- A positive number with leading digit `j` lies in `[j 10^m, (j+1) 10^m)` for some `m`. -/
 theorem lead_bounds (y : ℕ) (hy : 0 < y) :
@@ -149,58 +136,55 @@ theorem digits_family (d i : ℕ) (hd1 : 1 ≤ d) (hd8 : d ≤ 8) :
     simp
     omega
 
-theorem main' : type_of% @OMA.S_oeis_a367346.main := by
-  intro k hk
+/-- The integers immediately below and at a leading-digit boundary give both children. -/
+lemma children_iff_boundary (k : ℕ) (hk : 0 < k) :
+    (∃ y z, y ≠ z ∧ IsCommaChild k y ∧ IsCommaChild k z) ↔
+      ∃ d m, 1 ≤ d ∧ d ≤ 8 ∧ 1 ≤ m ∧ k + 10 * (k % 10) + d + 1 = (d + 1) * 10 ^ m := by
   constructor
-  · rintro ⟨y₁, y₂, hne, h1, h2⟩
-    obtain ⟨d, m, hd1, hd8, hm, hx⟩ := two_succ (k + 10 * (k % 10)) y₁ y₂ (by omega) hne h1 h2
-    rcases Nat.lt_or_ge m 2 with hm2 | hm2
-    · have : m = 1 := by omega
-      subst this
-      unfold InFamily
-      interval_cases d <;> omega
-    · obtain ⟨i, rfl⟩ : ∃ i, m = i + 2 := ⟨m - 2, by omega⟩
-      have hp : 10 ^ (i + 2) = 100 * 10 ^ i := by rw [pow_add]; ring
-      rw [hp] at hx
-      have hf := ofDigits_family d i hd8
-      have hkey : k = Nat.ofDigits 10 ([9 - d, d] ++ List.replicate i 9 ++ [d]) := by
-        set R := 10 ^ i
-        interval_cases d <;> omega
-      right; right; right; right
-      exact ⟨d, i, hd1, hd8, by rw [hkey]; exact digits_family d i hd1 hd8⟩
-  · intro h
-    unfold InFamily at h
-    rcases h with rfl | rfl | rfl | rfl | ⟨d, i, hd1, hd8, hdig⟩
-    · refine ⟨59, 60, by norm_num, ?_, ?_⟩
-      · unfold IsCommaChild; rw [lead_of_bounds 59 5 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      · unfold IsCommaChild; rw [lead_of_bounds 60 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-    · refine ⟨69, 70, by norm_num, ?_, ?_⟩
-      · unfold IsCommaChild; rw [lead_of_bounds 69 6 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      · unfold IsCommaChild; rw [lead_of_bounds 70 7 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-    · refine ⟨79, 80, by norm_num, ?_, ?_⟩
-      · unfold IsCommaChild; rw [lead_of_bounds 79 7 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      · unfold IsCommaChild; rw [lead_of_bounds 80 8 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-    · refine ⟨89, 90, by norm_num, ?_, ?_⟩
-      · unfold IsCommaChild; rw [lead_of_bounds 89 8 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      · unfold IsCommaChild; rw [lead_of_bounds 90 9 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-    · have hk' : k + 91 = (d + 1) * (100 * 10 ^ i) + 9 * d := by
-        rw [← ofDigits_family d i hd8, ← hdig, Nat.ofDigits_digits]
-      have hp : 10 ^ (i + 2) = 100 * 10 ^ i := by rw [pow_add]; ring
-      have hR : 1 ≤ 10 ^ i := Nat.one_le_pow _ _ (by norm_num)
-      refine ⟨(d + 1) * (100 * 10 ^ i) - 1, (d + 1) * (100 * 10 ^ i), ?_, ?_, ?_⟩
-      · set R := 10 ^ i
-        interval_cases d <;> omega
-      · unfold IsCommaChild
-        rw [lead_of_bounds _ d (i + 2) hd1 (by omega) (by rw [hp]; set R := 10 ^ i; interval_cases d <;> omega)
-          (by rw [hp]; set R := 10 ^ i; interval_cases d <;> omega)]
-        set R := 10 ^ i
-        interval_cases d <;> omega
-      · unfold IsCommaChild
-        rw [lead_of_bounds _ (d + 1) (i + 2) (by omega) (by omega) (by rw [hp])
-          (by rw [hp]; set R := 10 ^ i; interval_cases d <;> omega)]
-        set R := 10 ^ i
-        interval_cases d <;> omega
+  · rintro ⟨y, z, hne, hy, hz⟩
+    exact two_succ _ y z (by omega) hne hy hz
+  · rintro ⟨d, m, hd, hd8, _, h⟩
+    let B := (d + 1) * 10 ^ m
+    have step : B = d * 10 ^ m + 10 ^ m := by simp [B, Nat.add_mul]
+    have pos : 0 < 10 ^ m := by positivity
+    have left : lead (B - 1) = d :=
+      lead_of_bounds _ _ m hd (by omega) (by omega) (by change B - 1 < B; omega)
+    have right : lead B = d + 1 :=
+      lead_of_bounds _ _ m (by omega) (by omega) le_rfl
+        (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) pos)
+    change _ = B at h
+    exact ⟨B - 1, B, by omega, by unfold IsCommaChild; omega, by unfold IsCommaChild; omega⟩
+
+/-- For a boundary ending in at least two zeros, the units digit determines k uniquely. -/
+lemma family_boundary (k d i : ℕ) (hd : d ≤ 8) :
+    k + 10 * (k % 10) + d + 1 = (d + 1) * 10 ^ (i + 2) ↔
+      k = Nat.ofDigits 10 ([9 - d, d] ++ List.replicate i 9 ++ [d]) := by
+  have value := ofDigits_family d i hd
+  rw [show (d + 1) * (100 * 10 ^ i) = 100 * ((d + 1) * 10 ^ i) by ring] at value
+  rw [show (d + 1) * 10 ^ (i + 2) = 100 * ((d + 1) * 10 ^ i) by rw [pow_add]; ring]
+  omega
 
 end OMA.A367346Proof
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a367346.main := OMA.A367346Proof.main'
+open OMA.A367346Proof OMA.S_oeis_a367346 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a367346.main := by
+  intro k hk
+  rw [children_iff_boundary k hk]
+  constructor
+  · rintro ⟨d, m, hd, hd8, hm, h⟩
+    by_cases hm1 : m = 1
+    · subst m
+      simp only [pow_one] at h
+      unfold InFamily
+      interval_cases d <;> omega
+    · obtain ⟨i, rfl⟩ : ∃ i, m = i + 2 := ⟨m - 2, by omega⟩
+      have value := (family_boundary k d i hd8).mp h
+      exact Or.inr <| Or.inr <| Or.inr <| Or.inr
+        ⟨d, i, hd, hd8, by rw [value]; exact digits_family d i hd hd8⟩
+  · rintro (rfl | rfl | rfl | rfl | ⟨d, i, hd, hd8, digits⟩)
+    · exact ⟨5, 1, by decide⟩
+    · exact ⟨6, 1, by decide⟩
+    · exact ⟨7, 1, by decide⟩
+    · exact ⟨8, 1, by decide⟩
+    · exact ⟨d, i + 2, hd, hd8, by omega,
+        (family_boundary k d i hd8).mpr (by rw [← digits, Nat.ofDigits_digits])⟩

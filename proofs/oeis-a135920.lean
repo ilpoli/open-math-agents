@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a135920
 import Mathlib
+open Finset
 
 namespace OMA.S_oeis_a135920
 
@@ -30,93 +31,93 @@ lemma S_eq_S1 : ∀ n k, S (n + 1) (k + 1) = S1 n k := by
     | succ k =>
       rw [S, S1, ← ih k, ← ih (k+1)]
 
-lemma duality : ∀ n k, ∑ m ∈ Finset.range (n + 1), S1 n m * A369527 k m = A369527 (n + k) 0 := by
+lemma duality : ∀ n k, ∑ m ∈ range (n + 1), S1 n m * A369527 k m = A369527 (n + k) 0 := by
   intro n
   induction n with
   | zero => intro k; simp [S1]
   | succ n ih =>
     intro k
     have hz : S1 n (n + 1) = 0 := S1_zero _ _ (by omega)
-    have e1 : ∑ m ∈ Finset.range (n + 1 + 1), S1 (n + 1) m * A369527 k m
-        = ∑ m ∈ Finset.range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * A369527 k (m + 1)
+    have e1 : ∑ m ∈ range (n + 1 + 1), S1 (n + 1) m * A369527 k m
+        = ∑ m ∈ range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * A369527 k (m + 1)
           + S1 n 0 * A369527 k 0 := by
-      rw [Finset.sum_range_succ']
+      rw [sum_range_succ']
       simp only [S1]
-    have e2 : ∑ m ∈ Finset.range (n + 1 + 1), S1 n m * A369527 (k + 1) m
-        = ∑ m ∈ Finset.range (n + 1), S1 n (m + 1) * ((m + 1 + 1) ^ 2 * A369527 k (m + 1))
+    have e2 : ∑ m ∈ range (n + 1 + 1), S1 n m * A369527 (k + 1) m
+        = ∑ m ∈ range (n + 1), S1 n (m + 1) * ((m + 1 + 1) ^ 2 * A369527 k (m + 1))
           + S1 n 0 * ((0 + 1) ^ 2 * A369527 k 0)
-          + ∑ m ∈ Finset.range (n + 1), S1 n m * A369527 k (m + 1) := by
+          + ∑ m ∈ range (n + 1), S1 n m * A369527 k (m + 1) := by
       have : ∀ m, S1 n m * A369527 (k + 1) m
           = S1 n m * ((m + 1) ^ 2 * A369527 k m) + S1 n m * A369527 k (m + 1) := by
         intro m; simp only [A369527]; ring
-      simp only [this, Finset.sum_add_distrib]
-      rw [Finset.sum_range_succ' (fun m => S1 n m * ((m + 1) ^ 2 * A369527 k m))]
-      rw [Finset.sum_range_succ (fun m => S1 n m * A369527 k (m + 1)) (n + 1)]
+      simp only [this, sum_add_distrib]
+      rw [sum_range_succ' (fun m => S1 n m * ((m + 1) ^ 2 * A369527 k m))]
+      rw [sum_range_succ (fun m => S1 n m * A369527 k (m + 1)) (n + 1)]
       rw [hz]; simp
-    have e3 : ∑ m ∈ Finset.range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * A369527 k (m + 1)
-        = ∑ m ∈ Finset.range (n + 1), S1 n (m + 1) * ((m + 1 + 1) ^ 2 * A369527 k (m + 1))
-          + ∑ m ∈ Finset.range (n + 1), S1 n m * A369527 k (m + 1) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun m _ => ?_)
+    have e3 : ∑ m ∈ range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * A369527 k (m + 1)
+        = ∑ m ∈ range (n + 1), S1 n (m + 1) * ((m + 1 + 1) ^ 2 * A369527 k (m + 1))
+          + ∑ m ∈ range (n + 1), S1 n m * A369527 k (m + 1) := by
+      rw [← sum_add_distrib]
+      refine sum_congr rfl (fun m _ => ?_)
       ring
-    have h4 : ∑ m ∈ Finset.range (n + 1 + 1), S1 n m * A369527 (k + 1) m = A369527 (n + (k + 1)) 0 := by
-      rw [Finset.sum_range_succ, hz]; simpa using ih (k + 1)
+    have h4 : ∑ m ∈ range (n + 1 + 1), S1 n m * A369527 (k + 1) m = A369527 (n + (k + 1)) 0 := by
+      rw [sum_range_succ, hz]; simpa using ih (k + 1)
     rw [e2] at h4
     rw [e1, e3, show n + 1 + k = n + (k + 1) by omega, ← h4]
     simp only [zero_add, one_pow, one_mul]
     ring
 
-lemma A2_eq : ∀ n k, A369595 n k = ∑ m ∈ Finset.range (n + 1), S1 n m * (m + 1) ^ k := by
+lemma A2_eq : ∀ n k, A369595 n k = ∑ m ∈ range (n + 1), S1 n m * (m + 1) ^ k := by
   intro n
   induction n with
   | zero => intro k; simp [A369595, S1]
   | succ n ih =>
     intro k
     have hz : S1 n (n + 1) = 0 := S1_zero _ _ (by omega)
-    have hA : A369595 (n + 1) k = ∑ m ∈ Finset.range (n + 1), S1 n m * (m + 1) ^ (k + 2)
-        + ∑ m ∈ Finset.range (n + 1), S1 n m * (m + 2) ^ k := by
-      show A369595 n (k + 2) + ∑ j ∈ Finset.range (k + 1), k.choose j * A369595 n j = _
+    have hA : A369595 (n + 1) k = ∑ m ∈ range (n + 1), S1 n m * (m + 1) ^ (k + 2)
+        + ∑ m ∈ range (n + 1), S1 n m * (m + 2) ^ k := by
+      show A369595 n (k + 2) + ∑ j ∈ range (k + 1), k.choose j * A369595 n j = _
       rw [ih (k + 2)]
       congr 1
       simp_rw [ih]
-      simp_rw [Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun m _ => ?_)
-      have h2 : (m + 2) ^ k = ∑ j ∈ Finset.range (k + 1), (m + 1) ^ j * 1 ^ (k - j) * (k.choose j) := by
+      simp_rw [mul_sum]
+      rw [sum_comm]
+      refine sum_congr rfl (fun m _ => ?_)
+      have h2 : (m + 2) ^ k = ∑ j ∈ range (k + 1), (m + 1) ^ j * 1 ^ (k - j) * (k.choose j) := by
         have := add_pow ((m : ℕ) + 1) 1 k
         rw [show m + 2 = m + 1 + 1 by ring, this]; simp
-      rw [h2, Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [h2, mul_sum]
+      refine sum_congr rfl (fun j _ => ?_)
       simp; ring
-    have hB : ∑ m ∈ Finset.range (n + 1 + 1), S1 (n + 1) m * (m + 1) ^ k
-        = ∑ m ∈ Finset.range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * (m + 1 + 1) ^ k
+    have hB : ∑ m ∈ range (n + 1 + 1), S1 (n + 1) m * (m + 1) ^ k
+        = ∑ m ∈ range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * (m + 1 + 1) ^ k
           + S1 n 0 := by
-      rw [Finset.sum_range_succ']
+      rw [sum_range_succ']
       simp [S1]
-    have hC : ∑ m ∈ Finset.range (n + 1), S1 n m * (m + 1) ^ (k + 2)
-        = ∑ m ∈ Finset.range (n + 1), S1 n (m + 1) * (m + 2) ^ (k + 2) + S1 n 0 := by
-      rw [Finset.sum_range_succ' _ n, Finset.sum_range_succ _ n, hz]
+    have hC : ∑ m ∈ range (n + 1), S1 n m * (m + 1) ^ (k + 2)
+        = ∑ m ∈ range (n + 1), S1 n (m + 1) * (m + 2) ^ (k + 2) + S1 n 0 := by
+      rw [sum_range_succ' _ n, sum_range_succ _ n, hz]
       simp
-    have hD : ∑ m ∈ Finset.range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * (m + 1 + 1) ^ k
-        = ∑ m ∈ Finset.range (n + 1), S1 n m * (m + 2) ^ k
-          + ∑ m ∈ Finset.range (n + 1), S1 n (m + 1) * (m + 2) ^ (k + 2) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun m _ => ?_)
+    have hD : ∑ m ∈ range (n + 1), (S1 n m + (m + 2) ^ 2 * S1 n (m + 1)) * (m + 1 + 1) ^ k
+        = ∑ m ∈ range (n + 1), S1 n m * (m + 2) ^ k
+          + ∑ m ∈ range (n + 1), S1 n (m + 1) * (m + 2) ^ (k + 2) := by
+      rw [← sum_add_distrib]
+      refine sum_congr rfl (fun m _ => ?_)
       ring
     rw [hA, hB, hD, hC]
     ring
 
-theorem sumS1 (n : ℕ) : ∑ m ∈ Finset.range (n + 1), S1 n m = A369527 n 0 := by
+theorem sumS1 (n : ℕ) : ∑ m ∈ range (n + 1), S1 n m = A369527 n 0 := by
   have := duality n 0
   simpa [A369527] using this
 
 theorem aeq (n : ℕ) : a (n + 1) = A369527 n 0 := by
   rw [← sumS1]
   unfold a
-  rw [Finset.sum_range_succ' _ (n + 1)]
+  rw [sum_range_succ' _ (n + 1)]
   have : S (n + 1) 0 = 0 := by simp [S]
   rw [this, add_zero]
-  refine Finset.sum_congr rfl (fun m _ => ?_)
+  refine sum_congr rfl (fun m _ => ?_)
   rw [S_eq_S1]
 
 

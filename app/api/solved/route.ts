@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSolved, getSteps } from "@/lib/db";
-import { getProblem, variantState } from "@/lib/catalog";
+import { getProblem, settledEntry, variantState } from "@/lib/catalog";
 import { parseStep } from "@/lib/steps";
 import { outcomeOf, outcomeCounts, variantNote } from "@/lib/outcome";
 
@@ -15,7 +15,7 @@ export async function GET() {
     const p = getProblem(id);
     if (p) return p.title;
     const s = stepOf(id);
-    return s ? `Step H${s.k} of ${getProblem(s.parent)?.title ?? s.parent}` : id;
+    return s ? `Step H${s.k} of ${getProblem(s.parent)?.title ?? s.parent}` : settledEntry(id)?.title ?? id;
   };
   return NextResponse.json(
     {

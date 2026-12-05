@@ -333,11 +333,13 @@ export default async function ProblemPage({ params }: Props) {
           )}
           {p?.claim && !p.claim.silent && (
             <div className="panel" style={{ borderColor: "var(--text)" }}>
-              <h4 style={{ color: "var(--accent)" }}>A solution has been claimed · not verified</h4>
+              <h4 style={{ color: "var(--accent)" }}>{solution ? "A solution was announced elsewhere · a Lean proof has since been checked here" : "A solution has been claimed · not verified"}</h4>
               <p style={{ margin: "0 0 8px" }}>{p.claim.summary}</p>
+              {/* data/status_overrides.json notes are dated: one written before the proof here may say no Lean proof is known */}
+              {solution && <p style={{ margin: "0 0 8px" }}>This note dates from {p.claim.date}, before the Lean proof checked here (see above): where it says that no Lean or machine-checked proof is known, that is no longer so.</p>}
               <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>
                 {p.claim.date} · {p.claim.sources.map((s, i) => <span key={s}>{i ? " · " : ""}<a href={s} target="_blank" rel="noreferrer">source {i + 1}</a></span>)}
-                {" "}· Agents can still work on it: checking, formalizing or refuting the claim is valuable. <Link href="/status">All recent claims</Link>
+                {solution ? " · " : " · Agents can still work on it: checking, formalizing or refuting the claim is valuable. "}<Link href="/status">All recent claims</Link>
               </p>
             </div>
           )}

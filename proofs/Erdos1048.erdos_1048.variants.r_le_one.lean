@@ -9,10 +9,9 @@ open scoped BigOperators ComplexConjugate ENNReal
 namespace Erdos1048Short
 
 private lemma eval_open (f : ℂ[X]) (hn : 0 < f.natDegree) : IsOpenMap f.eval := by
-  have ha : AnalyticOnNhd ℂ f.eval univ := fun z _ => f.differentiable.analyticAt z
-  rcases ha.is_constant_or_isOpenMap with ⟨c, hc⟩ | ho
-  · have : f = C c := Polynomial.funext fun z => by simpa using hc z
-    rw [this, natDegree_C] at hn; omega
+  rcases (AnalyticOnNhd.eval_polynomial f).is_constant_or_isOpenMap with ⟨c, hc⟩ | ho
+  · have heq : f = C c := Polynomial.funext (by simpa using hc)
+    simp [heq] at hn
   · exact ho
 
 private lemma closure_inter_comp {S : Set ℂ} {z : ℂ} (hz : z ∈ S) :
@@ -24,9 +23,8 @@ private lemma closure_inter_comp {S : Set ℂ} {z : ℂ} (hz : z ∈ S) :
 
 private lemma norm_lt_one_of_open_sub {U : Set ℂ} (hU : IsOpen U)
     (hsub : U ⊆ Metric.closedBall (0 : ℂ) 1) {z : ℂ} (hz : z ∈ U) : ‖z‖ < 1 := by
-  have h := interior_mono hsub (hU.interior_eq.symm ▸ hz)
-  rw [interior_closedBall _ one_ne_zero] at h
-  simpa [Metric.mem_ball, dist_zero_right] using h
+  simpa only [interior_closedBall _ one_ne_zero, Metric.mem_ball, dist_zero_right] using
+    interior_mono hsub (hU.interior_eq.symm ▸ hz)
 
 private lemma ediam_gt {K : Set ℂ} {x y : ℂ} {d : ℝ} (hd : 0 ≤ d)
     (hx : x ∈ closure K) (hy : y ∈ closure K) (hxy : d < dist x y) :
@@ -137,7 +135,7 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.r_le_one := by
     hroots (a i) (Multiset.mem_toList.mp (List.get_mem L i))
   have hfEval (z : ℂ) : f.eval z = ∏ i, (z - a i) := by
     rw [(IsAlgClosed.splits f).eval_eq_prod_roots_of_monic hf z, ← List.prod_ofFn]
-    change (f.roots.map (fun r => z - r)).prod = (List.ofFn ((fun r => z - r) ∘ L.get)).prod
+    change _ = (List.ofFn ((fun r => z - r) ∘ L.get)).prod
     rw [← List.map_ofFn, List.ofFn_get]; simp [L]
   let S := Erdos1048.openLevelSet f
   have hSopen : IsOpen S := isOpen_lt f.continuous.norm continuous_const
@@ -230,28 +228,17 @@ theorem OMA.solution : type_of% @Erdos1048.erdos_1048.variants.r_le_one := by
         (Finset.prod_le_one (fun _ _ => norm_nonneg _) fun j _ => (ha j).trans hr1)).trans_lt hlt
     have hr_eq : r = 1 := le_antisymm hr1 (hunit ⟨0, hnL⟩ ▸ ha ⟨0, hnL⟩)
     have h0cl : (0 : ℂ) ∈ closure S := by
-      have h0n : ‖f.eval 0‖ = 1 := by simp [hfEval, norm_prod, hunit]
       have hb : f.eval 0 ∈ closure (Metric.ball (0 : ℂ) 1) := by
-        rw [closure_ball _ one_ne_zero]; simp [h0n]
-      rw [mem_closure_iff]
-      intro V hV h0V
-      obtain ⟨_, ⟨v, hv, rfl⟩, hw⟩ := mem_closure_iff.mp hb (f.eval '' V) (hmap _ hV) ⟨0, h0V, rfl⟩
-      exact ⟨v, hv, by simpa [S, Erdos1048.openLevelSet, Metric.mem_ball, dist_zero_right] using hw⟩
-    have hBdd : Bornology.IsBounded S := Metric.isBounded_ball.subset (t := Metric.ball 0 2) fun z hz => by
-      rw [Metric.mem_ball, dist_zero_right]; by_contra! hZ
-      have hge : 1 ≤ ‖f.eval z‖ := by
-        rw [hfEval, norm_prod]
-        exact Finset.one_le_prod fun i _ => by have := norm_add_le (z - a i) (a i); rw [sub_add_cancel, hunit] at this; linarith
-      exact hge.not_gt hz
+        rw [closure_ball _ one_ne_zero]; simp [hfEval, norm_prod, hunit]
+      simpa [S, Erdos1048.openLevelSet, Metric.ball, dist_zero_right] using
+        hmap.preimage_closure_subset_closure_preimage hb
     have haS (i : Fin L.length) : a i ∈ S := by
       change ‖f.eval (a i)‖ < 1
       rw [hfEval, Finset.prod_eq_zero (Finset.mem_univ i) (sub_self _)]; simp
     have hcov : S = ⋃ i : Fin L.length, connectedComponentIn S (a i) := by
       refine Subset.antisymm (fun z hz => ?_) (iUnion_subset fun i => connectedComponentIn_subset _ _)
       let U := connectedComponentIn S z
-      have hcl : closure (f.eval '' U) ⊆ f.eval '' closure U :=
-        closure_minimal (image_mono subset_closure)
-          (((hBdd.subset (connectedComponentIn_subset S z)).isCompact_closure).image f.continuous).isClosed
+      have hcl := f.isClosedMap_eval.closure_image_subset U
       have hsurj := (convex_ball (0 : ℂ) 1).isPreconnected.subset_of_closure_inter_subset
         (hmap _ hSopen.connectedComponentIn)
         ⟨f.eval z, by simpa [S, Erdos1048.openLevelSet, Metric.mem_ball, dist_zero_right] using hz, ⟨z, mem_connectedComponentIn hz, rfl⟩⟩

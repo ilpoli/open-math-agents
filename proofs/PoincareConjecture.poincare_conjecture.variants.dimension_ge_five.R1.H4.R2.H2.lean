@@ -62,16 +62,6 @@ noncomputable def quotientHomeomorphOfSameFibers {f : X → Y} {g : X → Z}
   (hf.homeomorph (f := ⟨f, hf.continuous⟩)).symm.trans
     ((Homeomorph.Quotient.congrRight h).trans (hg.homeomorph (f := ⟨g, hg.continuous⟩)))
 
-theorem quotientHomeomorphOfSameFibers_apply {f : X → Y} {g : X → Z}
-    (hf : IsQuotientMap f) (hg : IsQuotientMap g)
-    (h : ∀ x y, f x = f y ↔ g x = g y) (x : X) :
-    quotientHomeomorphOfSameFibers hf hg h (f x) = g x := by
-  change (hg.homeomorph (f := ⟨g, hg.continuous⟩)) ((Homeomorph.Quotient.congrRight h)
-    ((hf.homeomorph (f := ⟨f, hf.continuous⟩)).symm (f x))) = g x
-  have hx : (hf.homeomorph (f := ⟨f, hf.continuous⟩)) (Quotient.mk (Setoid.ker f) x) = f x := rfl
-  rw [← hx, Homeomorph.symm_apply_apply]
-  rfl
-
 /-- The compact Hausdorff version requires only continuous surjections. -/
 noncomputable def homeomorphOfSameFibers [CompactSpace X] [T2Space Y] [T2Space Z]
     {f : X → Y} {g : X → Z} (hf : Continuous f) (hfs : Function.Surjective f)
@@ -237,17 +227,8 @@ theorem disjoint_diskSphere_diskInterior (n : ℕ) : Disjoint (diskSphere n) (di
   rw [mem_diskInterior] at hx'
   exact absurd hx (ne_of_lt hx')
 
-theorem isClosed_diskSphere (n : ℕ) : IsClosed (diskSphere n) :=
-  isClosed_sphere.preimage continuous_subtype_val
-
 theorem isOpen_diskInterior (n : ℕ) : IsOpen (diskInterior n) :=
   isOpen_ball.preimage continuous_subtype_val
-
-/-- The boundary sphere of the disk is homeomorphic to the unit sphere. -/
-noncomputable def diskSphereHomeomorph (n : ℕ) :
-    diskSphere n ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin n)) 1 :=
-  Topology.IsEmbedding.subtypeVal.homeomorphOfSubsetRange
-    (by rw [Subtype.range_coe]; exact sphere_subset_closedBall)
 
 end PoincareHighDim
 
@@ -290,18 +271,12 @@ def carrier (c : ClosedCell n X) : Set X := range c.map
 /-- The specified open disk inside a cell. -/
 def interiorSet (c : ClosedCell n X) : Set X := c.map '' diskInterior n
 
-theorem isClosed_carrier (c : ClosedCell n X) : IsClosed c.carrier :=
-  c.isClosedEmbedding.isClosed_range
-
 theorem isCompact_carrier (c : ClosedCell n X) : IsCompact c.carrier := by
   have : CompactSpace (Disk n) := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   exact isCompact_range c.isClosedEmbedding.continuous
 
 theorem interiorSet_subset_carrier (c : ClosedCell n X) : c.interiorSet ⊆ c.carrier :=
   image_subset_range _ _
-
-theorem interiorSet_subset_interior (c : ClosedCell n X) : c.interiorSet ⊆ interior c.carrier :=
-  interior_maximal c.interiorSet_subset_carrier c.isOpen_interior
 
 theorem carrier_sdiff_interiorSet (c : ClosedCell n X) :
     c.carrier \ c.interiorSet = c.map '' diskSphere n := by
@@ -319,18 +294,6 @@ theorem carrier_sdiff_interiorSet (c : ClosedCell n X) :
     intro hi
     rw [interiorSet, c.isClosedEmbedding.injective.mem_set_image] at hi
     exact Set.disjoint_left.1 (disjoint_diskSphere_diskInterior n) hv hi
-
-theorem frontier_carrier_subset (c : ClosedCell n X) :
-    frontier c.carrier ⊆ c.map '' diskSphere n := by
-  rw [frontier, c.isClosed_carrier.closure_eq, ← c.carrier_sdiff_interiorSet]
-  exact sdiff_subset_sdiff_right c.interiorSet_subset_interior
-
-theorem interiorSet_nonempty (c : ClosedCell n X) : c.interiorSet.Nonempty := by
-  let z : Disk n := ⟨0, mem_closedBall_self zero_le_one⟩
-  exact ⟨c.map z, z, mem_diskInterior.mpr (by simp [z]), rfl⟩
-
-theorem carrier_nonempty (c : ClosedCell n X) : c.carrier.Nonempty :=
-  c.interiorSet_nonempty.mono c.interiorSet_subset_carrier
 
 /-- A compact subset of the open cell lies inside a smaller concentric closed disk. -/
 theorem exists_radius_of_isCompact [T2Space X] (c : ClosedCell n X) {K : Set X}
@@ -904,28 +867,6 @@ theorem exists_closedCell_in_openEmbedding {n : ℕ} {X : Type*} [TopologicalSpa
   · rintro _ ⟨v, rfl⟩
     exact ⟨s (v : EuclideanSpace ℝ (Fin n)), rfl⟩
 
-/-- Any proper compact subset of the standard sphere has a closed cell neighborhood. -/
-theorem exists_closedCell_sphere_of_isCompact {n : ℕ}
-    {K : Set (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)}
-    (hK : IsCompact K) (hproper : K ≠ univ) :
-    ∃ c : ClosedCell n (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1),
-      K ⊆ c.interiorSet ∧ c.carrier ≠ univ := by
-  obtain ⟨q, hq⟩ := Set.nonempty_compl.mpr hproper
-  let e := sphereComplSingletonHomeomorph q
-  let φ := Subtype.val ∘ e.symm
-  have hφ : IsOpenEmbedding φ :=
-    isOpen_compl_singleton.isOpenEmbedding_subtypeVal.comp e.symm.isOpenEmbedding
-  have hrange : range φ = {q}ᶜ := by
-    change range (Subtype.val ∘ e.symm) = {q}ᶜ
-    rw [range_comp, e.symm.surjective.range_eq, image_univ, Subtype.range_coe]
-  obtain ⟨c, hKc, hc⟩ := exists_closedCell_in_openEmbedding hφ hK
-    (by rw [hrange]; intro x hx heq; exact hq (heq ▸ hx))
-  refine ⟨c, hKc, ?_⟩
-  intro hu
-  have hq' := hc (hu ▸ mem_univ q)
-  rw [hrange] at hq'
-  exact hq' rfl
-
 end PoincareHighDim
 
 end
@@ -1109,107 +1050,6 @@ theorem CollapsesExactly.comp_injective {Z : Type*} {f : X → Y} {c : Y → Z} 
     CollapsesExactly (c ∘ f) K :=
   fun x y => hc.eq_iff.trans (hfK x y)
 
-/-- Restore the first of two collapsed fibers while moving the entire range away from the
-second. The resulting continuous map collapses precisely the second fiber.
-
-The moved range must avoid `f(B)`. Together with `h = id` on `V`, this already forces
-`V` to avoid `f(B)`, so that condition need not be supplied separately. -/
-theorem exists_continuous_restoreFirstFiber {f : X → Y} {A B : Set X}
-    (hf : Continuous f)
-    (hfAB : ∀ x y, f x = f y ↔ x = y ∨ (x ∈ A ∧ y ∈ A) ∨ (x ∈ B ∧ y ∈ B))
-    (hAB : Disjoint A B) (h : Y ≃ₜ Y)
-    {V : Set Y} (hV : IsOpen V) (hAV : f '' A ⊆ V)
-    (hfix : ∀ y ∈ V, h y = y) (hrange : h '' range f ⊆ range f)
-    (havoid : Disjoint (h '' range f) (f '' B)) :
-    ∃ g : X → X, Continuous g ∧ CollapsesExactly g B ∧
-      (∀ x, f (g x) = h (f x)) ∧
-      (∀ x, f x ∈ V → g x = x) ∧
-      (∀ x, g x ∈ A ↔ x ∈ A) ∧
-      (∀ x, g x ∉ B) ∧
-      range g = f ⁻¹' (h '' range f) := by
-  classical
-  have hlift (x : X) : ∃ y, f y = h (f x) :=
-    hrange ⟨f x, mem_range_self x, rfl⟩
-  let lift : X → X := fun x => Classical.choose (hlift x)
-  have hlift_eq (x : X) : f (lift x) = h (f x) := Classical.choose_spec (hlift x)
-  let g : X → X := fun x => if f x ∈ V then x else lift x
-  have hgfix (x : X) (hx : f x ∈ V) : g x = x := if_pos hx
-  have hgfixA (x : X) (hx : x ∈ A) : g x = x :=
-    hgfix x (hAV ⟨x, hx, rfl⟩)
-  have hgf (x : X) : f (g x) = h (f x) := by
-    by_cases hx : f x ∈ V
-    · rw [hgfix x hx, hfix _ hx]
-    · exact (congrArg f (if_neg hx)).trans (hlift_eq x)
-  have hpreV (y : Y) (hy : h y ∈ V) : y ∈ V := by
-    have he : h y = y := h.injective (hfix (h y) hy)
-    exact he ▸ hy
-  have hgA (x : X) : g x ∈ A ↔ x ∈ A := by
-    constructor
-    · intro hx
-      have hv : h (f x) ∈ V := hgf x ▸ hAV ⟨g x, hx, rfl⟩
-      rwa [hgfix x (hpreV _ hv)] at hx
-    · intro hx
-      rwa [hgfixA x hx]
-  have hgnotB (x : X) : g x ∉ B := by
-    intro hx
-    exact Set.disjoint_left.mp havoid ⟨f x, mem_range_self x, (hgf x).symm⟩
-      ⟨g x, hx, rfl⟩
-  have hgB : CollapsesExactly g B := by
-    intro x y
-    constructor
-    · intro hxy
-      have he : f x = f y := h.injective (by rw [← hgf x, ← hgf y, hxy])
-      rcases (hfAB x y).mp he with he | ⟨hx, hy⟩ | hxyB
-      · exact Or.inl he
-      · exact Or.inl (by rwa [hgfixA x hx, hgfixA y hy] at hxy)
-      · exact Or.inr hxyB
-    · rintro (rfl | ⟨hx, hy⟩)
-      · rfl
-      · have hxy : f x = f y := (hfAB x y).mpr (Or.inr (Or.inr ⟨hx, hy⟩))
-        have he : f (g x) = f (g y) := by rw [hgf, hgf, hxy]
-        rcases (hfAB (g x) (g y)).mp he with he | ⟨hgx, _⟩ | ⟨hgx, _⟩
-        · exact he
-        · exact (Set.disjoint_left.mp hAB ((hgA x).mp hgx) hx).elim
-        · exact (hgnotB x hgx).elim
-  have hgraph : g.graph =
-      {p : X × X | f p.2 = h (f p.1)} ∩
-        ({p : X × X | f p.1 ∉ V} ∪ {p : X × X | p.2 = p.1}) := by
-    ext ⟨x, y⟩
-    change g x = y ↔ f y = h (f x) ∧ (f x ∉ V ∨ y = x)
-    constructor
-    · rintro rfl
-      refine ⟨hgf x, ?_⟩
-      by_cases hx : f x ∈ V
-      · exact Or.inr (hgfix x hx)
-      · exact Or.inl hx
-    · rintro ⟨hfxy, hxy⟩
-      by_cases hx : f x ∈ V
-      · exact (hgfix x hx).trans (hxy.resolve_left (not_not.mpr hx)).symm
-      · rcases (hfAB (g x) y).mp ((hgf x).trans hfxy.symm) with he | ⟨hgx, _⟩ | ⟨hgx, _⟩
-        · exact he
-        · exact (hx (hAV ⟨x, (hgA x).mp hgx, rfl⟩)).elim
-        · exact (hgnotB x hgx).elim
-  have hgcont : Continuous g := by
-    apply continuous_from_closed_graph
-    rw [hgraph]
-    exact (isClosed_eq (hf.comp continuous_snd)
-      (h.continuous.comp (hf.comp continuous_fst))).inter
-        ((hV.preimage (hf.comp continuous_fst)).isClosed_compl.union
-          (isClosed_eq continuous_snd continuous_fst))
-  refine ⟨g, hgcont, hgB, hgf, hgfix, hgA, hgnotB, ?_⟩
-  ext z
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨f x, mem_range_self x, (hgf x).symm⟩
-  · rintro ⟨y, ⟨x, rfl⟩, he⟩
-    by_cases hz : z ∈ A
-    · exact ⟨z, hgfixA z hz⟩
-    · refine ⟨x, ?_⟩
-      rcases (hfAB (g x) z).mp ((hgf x).trans he) with he | ⟨_, hzA⟩ | ⟨hgx, _⟩
-      · exact he
-      · exact (hz hzA).elim
-      · exact (hgnotB x hgx).elim
-
 end PoincareHighDim
 
 end
@@ -1258,12 +1098,6 @@ theorem isOpen_image_of_saturated (hf : Continuous f) {U : Set X} {V : Set Y}
       exact hnot ⟨x, hx, rfl⟩
   rw [heq]
   exact hV.sdiff ((hU.isClosed_compl.isCompact.image hf).isClosed)
-
-/-- It suffices for the image to lie in the interior of the range. -/
-theorem isOpen_image_of_saturated_of_subset_interior (hf : Continuous f) {U : Set X}
-    (hU : IsOpen U) (hUV : f '' U ⊆ interior (range f))
-    (hsat : ∀ x y, f x = f y → x ∈ U → y ∈ U) : IsOpen (f '' U) :=
-  isOpen_image_of_saturated hf hU isOpen_interior hUV interior_subset hsat
 
 end PoincareHighDim
 
@@ -1697,18 +1531,6 @@ theorem exists_cell_neighborhood_of_collapsesExactly_sphere
     rwa [heq]
   exact exists_closedCell_of_restored_compression hf hfK hKI hfI hKW h hmove hV hKV hfix
 
-/-- **One-fiber cellularity.** A compact exceptional fiber in the interior of a disk is
-cellular if collapsing it embeds the quotient in the sphere with open interior image. -/
-theorem isCellular_of_collapsesExactly_sphere
-    (hf : Continuous f) (hfK : CollapsesExactly f K) (hK : IsCompact K)
-    (hKne : K.Nonempty) (hKI : K ⊆ diskInterior n) (hproper : range f ≠ univ)
-    (hfI : IsOpen (f '' diskInterior n)) : IsCellular n K := by
-  apply isCellular_of_cell_neighborhoods hK.isClosed hKne
-  intro U hU hKU
-  obtain ⟨c, hKc, hcU⟩ := exists_cell_neighborhood_of_collapsesExactly_sphere
-    hf hfK hKne hKI hproper hfI U hU hKU
-  exact ⟨c, hKc, hcU.trans inter_subset_left⟩
-
 /-- The one-fiber criterion also proves cellularity in an ambient space containing the
 original disk as a closed cell. -/
 theorem ClosedCell.isCellular_image_of_collapsesExactly_sphere
@@ -2114,48 +1936,6 @@ theorem exists_shrinking_limit (K : ℕ → Set X) (h : ℕ → X ≃ₜ X)
     · rintro (rfl | ⟨hx, hy⟩)
       · rfl
       · exact hcollapsed x hx y hy
-
-/-- For nested nonempty compact shrinking sets, the exceptional fiber exists and is exactly
-their intersection. Every other fiber consists of one point. -/
-theorem exists_shrinking_quotient (K : ℕ → Set X) (h : ℕ → X ≃ₜ X)
-    (hcompact : ∀ i, IsCompact (K i)) (hnonempty : ∀ i, (K i).Nonempty)
-    (hnested : ∀ i, K (i + 1) ⊆ K i)
-    (hfixed : ∀ i j, i ≤ j → ∀ x, x ∉ K i → h j x = h i x)
-    (hdiam : Tendsto (fun i => diam (h i '' K i)) atTop (𝓝 0)) :
-    ∃ f : C(X, X), Function.Surjective f ∧
-      TendstoUniformly (fun i => (h i : X → X)) f atTop ∧
-      (∃ p, f ⁻¹' {p} = ⋂ i, K i) ∧
-      (∀ x y, f x = f y ↔ x = y ∨ (x ∈ ⋂ i, K i) ∧ y ∈ ⋂ i, K i) := by
-  obtain ⟨f, hsurj, hunif, -, hfiber⟩ :=
-    exists_shrinking_limit K h hcompact hfixed hdiam
-  obtain ⟨x, hx⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
-    K hnested hnonempty (hcompact 0) (fun i => (hcompact i).isClosed)
-  refine ⟨f, hsurj, hunif, ⟨f x, ?_⟩, hfiber⟩
-  ext y
-  simp only [mem_preimage, mem_singleton_iff, hfiber y x]
-  exact ⟨fun h => h.elim (fun hy => hy ▸ hx) And.left,
-    fun hy => Or.inr ⟨hy, hx⟩⟩
-
-/-- A recursive version: it is enough that each next homeomorphism agrees with the preceding
-one off the current shrinking set. Image preservation follows from bijectivity. -/
-theorem exists_shrinking_quotient_of_step (K : ℕ → Set X) (h : ℕ → X ≃ₜ X)
-    (hcompact : ∀ i, IsCompact (K i)) (hnonempty : ∀ i, (K i).Nonempty)
-    (hnested : ∀ i, K (i + 1) ⊆ K i)
-    (hstep : ∀ i x, x ∉ K i → h (i + 1) x = h i x)
-    (hdiam : Tendsto (fun i => diam (h i '' K i)) atTop (𝓝 0)) :
-    ∃ f : C(X, X), Function.Surjective f ∧
-      TendstoUniformly (fun i => (h i : X → X)) f atTop ∧
-      (∃ p, f ⁻¹' {p} = ⋂ i, K i) ∧
-      (∀ x y, f x = f y ↔ x = y ∨ (x ∈ ⋂ i, K i) ∧ y ∈ ⋂ i, K i) := by
-  apply exists_shrinking_quotient K h hcompact hnonempty hnested _ hdiam
-  have hmono : Antitone K := antitone_nat_of_succ_le hnested
-  intro i j hij
-  induction j, hij using Nat.le_induction with
-  | base => exact fun _ _ => rfl
-  | succ j hij ih =>
-    intro x hx
-    rw [hstep j x (fun hxj => hx (hmono hij hxj))]
-    exact ih x hx
 
 end PoincareHighDim
 

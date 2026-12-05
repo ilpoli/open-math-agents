@@ -9,10 +9,9 @@ open PowerSeries
 open Finset
 
 theorem coeff_onePlusX_pow (N j : ℕ) : coeff j ((1 + X : PowerSeries ℤ) ^ N) = N.choose j := by
-  have : ((1 + X : PowerSeries ℤ) ^ N) = (((1 + Polynomial.X : Polynomial ℤ) ^ N : Polynomial ℤ) :
-      PowerSeries ℤ) := by
-    simp [Polynomial.coe_pow]
-  rw [this, Polynomial.coeff_coe, Polynomial.coeff_one_add_X_pow]
+  have h := Polynomial.coeff_one_add_X_pow ℤ N j
+  rw [← Polynomial.coeff_coe] at h
+  simpa using h
 
 theorem coeff_term (n m : ℕ) : coeff n (X ^ (2 ^ m) * ((1 + X) ^ (2 ^ m) - 1) : PowerSeries ℤ) =
     if 2 ^ m < n then ((2 ^ m).choose (n - 2 ^ m) : ℤ) else 0 := by
@@ -48,11 +47,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a345135.main := by
       · have hl : Nat.log 2 n = M + 1 := by rw [hp, Nat.log_pow (by omega)]
         rw [hl, ← hp, Nat.sub_self, Nat.choose_zero_right]
         rw [show n - 2 ^ M = 2 ^ M by rw [hp, pow_succ]; omega, Nat.choose_self]
-      · have hl : Nat.log 2 n = M := by
-          rw [Nat.log_eq_iff (Or.inr ⟨by omega, by omega⟩)]
-          have h3 : 2 ^ (M + 1) = 2 * 2 ^ M := by ring
-          rw [h3] at h2 hp ⊢
-          constructor <;> omega
+      · have hl : Nat.log 2 n = M :=
+          Nat.log_eq_of_pow_le_of_lt_pow (by omega) (by omega)
         rw [hl]
     · intro m _ hm
       rcases Nat.lt_or_gt_of_ne hm with h | h

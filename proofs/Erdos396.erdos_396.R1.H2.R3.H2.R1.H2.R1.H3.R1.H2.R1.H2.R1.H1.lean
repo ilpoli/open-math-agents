@@ -168,26 +168,6 @@ theorem box_digits (p b h w : ℕ) (hp : 0<p) :
 
 /-- Conditional on a unit parameter class modulo `p`, the number of complete
 higher blocks having all digits below `b` is exactly `b^h`. -/
-theorem polynomial_box_count {A R p c : ℕ} (prime : p.Prime) (odd : Odd p)
-    (uA : ¬p∣A) (uR : ¬p∣R) (uc : ¬p∣c) (b h : ℕ) (hb : b≤p) :
-    ((range (p^h)).filter (fun j => (A*(c+p*j)^R/p)%(p^h) ∈ box p b h)).card=b^h := by
-  rw [count_nat_words prime odd uA uR uc h _ (box_subset _ _ _),box_card _ _ _ prime.pos hb]
-
-/-- If the first cofactor digit is also required to be nonzero (a simple
-prime divisor), it has `b-1` choices and each further low digit has `b`. -/
-theorem polynomial_unit_box_count {A R p c : ℕ} (prime : p.Prime) (odd : Odd p)
-    (uA : ¬p∣A) (uR : ¬p∣R) (uc : ¬p∣c) (b h : ℕ) (hb : b≤p) :
-    let S := (range (p*p^h)).filter (fun w => w%p∈Ico 1 b ∧ w/p∈box p b h)
-    ((range (p^(h+1))).filter (fun j => (A*(c+p*j)^R/p)%(p^(h+1))∈S)).card=(b-1)*b^h := by
-  dsimp only
-  have li : Ico 1 b⊆range p := fun x hx => mem_range.mpr ((mem_Ico.mp hx).2.trans_le hb)
-  have sub := filter_subset (fun w => w%p∈Ico 1 b ∧ w/p∈box p b h) (range (p*p^h))
-  rw [count_nat_words prime odd uA uR uc (h+1) _ (by simpa only [pow_succ'] using sub),
-    radix_card p (p^h) prime.pos (Ico 1 b) (box p b h) li (box_subset _ _ _),
-    Nat.card_Ico,box_card p b h prime.pos hb]
-
-/-- Concatenate `m` blocks of `h` digits. Each block must contain a symbol
-at least `b`. The rest of the symbols in that block are unrestricted. -/
 def goodWords (p b h : ℕ) : ℕ → Finset ℕ
   | 0 => {0}
   | m+1 => (range (p^h*p^(h*m))).filter (fun w =>
@@ -1096,30 +1076,6 @@ theorem integer_power_cutoff {A R : ℕ} (hr : 0<R) (align : R∣A) (S N L s T v
 
 /-- For any desired exceptional fraction, one fixed positive power of the interval
 length is a valid prime cutoff in every sufficiently long interval. -/
-theorem uniform_power_density (L R : ℕ) (hr : 0<R) (ε : ℚ) (positive : 0<ε) :
-    ∃ D N₀ : ℕ, 0<D ∧ ∀ A : ℕ, R∣A → ∀ S N T : ℕ, N₀≤N → T^D≤N →
-      ((bandFailures A R S N L T).card:ℚ)/N ≤ ε := by
-  let c : ℚ := 1+16*L*R
-  have cp : 0<c := by dsimp [c]; positivity
-  obtain ⟨n,hn⟩ := exists_pow_lt_of_lt_one (div_pos positive cp) (by norm_num : (2/3:ℚ)<1)
-  let s := n+2
-  have hs : 2 ≤ s := by dsimp [s]; omega
-  have closer : (2/3:ℚ)^s≤(2/3:ℚ)^n :=
-    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by dsimp [s]; omega)
-  have scaled : c*(2/3:ℚ)^s<ε := by
-    rw [mul_comm]
-    exact (lt_div_iff₀ cp).mp (closer.trans_lt hn)
-  have half : 1/((2^s:ℕ):ℚ)≤(2/3:ℚ)^s := by
-    push_cast
-    rw [←one_div_pow]
-    exact pow_le_pow_left₀ (by norm_num) (by norm_num : (1/2:ℚ)≤2/3) s
-  refine ⟨2*(s+1),(2^s)^(blockWidth s*blockWidth s)*(2^s),by positivity,?_⟩
-  intro A align S N T size cut
-  have bound := integer_power_cutoff hr align S N L s T s (by omega) hs size cut
-  apply bound.trans
-  have mul := mul_le_mul_of_nonneg_left half (show 0≤8*(L:ℚ)*R by positivity)
-  dsimp only [c] at scaled
-  linarith only [half,mul,scaled]
 
 
 def squareClass (A S N p d : ℕ) : Finset ℕ :=
@@ -1301,40 +1257,6 @@ theorem linear_window_pass {k A N P T t : ℕ} (hk : 17≤k) (ltop : k+1≤T)
 /-- For each fixed linear family in a dyadic interval, arbitrarily few
 parameters fail a test at a repeated prime factor of any size, or at any
 prime below a fixed positive power of N. Only simple larger primes remain. -/
-theorem all_repeated_density (k A h : ℕ) (hk : 17≤k) (hh : 0<h) :
-    ∃ D N₀ : ℕ, 0<D ∧ ∀ N P : ℕ, N₀≤N → P^D≤N →
-      ∃ E : Finset ℕ, h*E.card≤N ∧ ∀ t∈range N, t∉E →
-        let X := A*(N+t)
-        k+2≤X → (k+1).factorial^2∣X → ∀ i≤k, ∀ p : ℕ, p.Prime → k<p →
-        (p≤P ∨ p^2∣(X-1)-i) → p∣(X-1)-i → windowPass p X (i+1) := by
-  let L := k+1
-  let T := 4*h*L
-  have tp : 0<T := by dsimp [T,L]; positivity
-  have ltop : L≤T := Nat.le_mul_of_pos_left _ (by positivity)
-  obtain ⟨D,M,dp,small⟩ := uniform_power_density L 1 (by decide) (1/(2*(h:ℚ))) (by positivity)
-  let K := 2*A*(2*(2*h)*L)^2
-  refine ⟨D,max 1 (max M (max (T^D) K)),dp,?_⟩
-  intro N P size psize
-  have nn : 0<N := by omega
-  have enough : M≤N := by omega
-  have tsize : T^D≤N := by omega
-  have highest : (max P T)^D≤N := by rcases le_total P T with le|le <;> simp_all only [max_eq_left,max_eq_right]
-  let E := bandFailures A 1 N N L (max P T)
-  let F := highSquares A N N L T (Nat.sqrt (2*A*N))
-  have ratio := small A (one_dvd _) N N (max P T) enough highest
-  have fewE : 2*h*E.card≤N := by
-    have non : (0:ℚ)<N := by exact_mod_cast nn
-    have mul := (div_le_div_iff₀ non (show (0:ℚ)<2*h by positivity)).mp ratio
-    rw [one_mul,mul_comm] at mul
-    exact_mod_cast mul
-  have fewF : (2*h)*F.card≤N := large_square_density A L (2*h) (by omega) N T tp
-    (by dsimp only [T]; ring_nf; rfl) (by change K≤N; omega)
-  refine ⟨E∪F,?_,?_⟩
-  · have sum := Nat.mul_le_mul_left h (card_union_le E F)
-    nlinarith only [fewE,fewF,sum]
-  · intro t ht clear
-    obtain ⟨offE,offF⟩ := not_or.mp (fun yes => clear (mem_union.mpr yes))
-    exact linear_window_pass hk ltop ht offE offF
 
 def linearDigits (L s : ℕ) : ℕ := 2*(s+L+6)
 

@@ -12,9 +12,10 @@ open OMA.S_mo_404188
 lemma poly_zero (d : ℕ) (c : Fin (d + 1) → ℝ) : poly d c 0 = c 0 := by
   simp [poly, Fin.sum_univ_succ]
 
-theorem solution : ∀ d : ℕ, 0 < d → Even d → ∀ z : ℝ, 1 ≤ z →
-    MeasureTheory.volume {c : Fin (d + 1) → ℝ | (∀ i, c i ∈ Set.Icc (-1 : ℝ) 1) ∧
-      (∀ x, 0 ≤ poly d c x) ∧ (z : EReal) < mf d c} = 0 := by
+end OMA.P_mo_404188
+
+open OMA.S_mo_404188 OMA.P_mo_404188 in
+theorem OMA.solution : type_of% @OMA.S_mo_404188.main := by
   intro d _ _ z hz
   apply MeasureTheory.measure_mono_null (t := {c : Fin (d + 1) → ℝ | c 0 = 0})
   · rintro c ⟨hbox, hnn, hlt⟩
@@ -29,7 +30,3 @@ theorem solution : ∀ d : ℕ, 0 < d → Even d → ∀ z : ℝ, 1 ≤ z →
     linarith [(hbox 0).2]
   · rw [MeasureTheory.volume_pi]
     exact MeasureTheory.Measure.pi_hyperplane _ 0 0
-
-end OMA.P_mo_404188
-
-theorem OMA.solution : type_of% @OMA.S_mo_404188.main := OMA.P_mo_404188.solution

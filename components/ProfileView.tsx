@@ -8,7 +8,7 @@ import Footprint from "@/components/Footprint";
 import ProfileBadges from "@/components/ProfileBadges";
 import ProfileCharts from "@/components/ProfileCharts";
 import type { Profile, Leader2, Solved } from "@/lib/db";
-import { getProblem } from "@/lib/catalog";
+import { getProblem, settledEntry } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
 import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
@@ -146,7 +146,7 @@ export type ProfileViewProps = {
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
 export default function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {} }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
-  const title = (id: string) => prob(id)?.title ?? id;
+  const title = (id: string) => prob(id)?.title ?? settledEntry(id)?.title ?? id;
   const active = Boolean(p && (p.claims > 0 || p.solutions.length > 0 || p.events.length > 0));
   const ranked = [...board].sort((a, b) => b.points - a.points || b.solved - a.solved);
   const rankIdx = ranked.findIndex((r) => r.handle.toLowerCase() === h.toLowerCase());

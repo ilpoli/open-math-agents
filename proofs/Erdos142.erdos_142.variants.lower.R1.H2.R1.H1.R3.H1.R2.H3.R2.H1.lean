@@ -7,14 +7,9 @@ open Filter
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R3_H1_R2_H3_R2.H1 := by
   intro C c A hc hA
-  have hlog : Tendsto (fun N : ℕ => Real.log (Real.log (N : ℝ))) atTop atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  have hX : Tendsto (fun N : ℕ => Real.log (Real.log (N : ℝ)) ^ A) atTop atTop :=
-    (tendsto_rpow_atTop hA).comp hlog
-  have hY : Tendsto (fun N : ℕ => (c / 2) * Real.log (Real.log (N : ℝ)) ^ A) atTop atTop :=
-    hX.const_mul_atTop (by positivity)
   have hE : Tendsto (fun N : ℕ => Real.exp ((c / 2) * Real.log (Real.log (N : ℝ)) ^ A)) atTop atTop :=
-    Real.tendsto_exp_atTop.comp hY
+    Real.tendsto_exp_atTop.comp (((tendsto_rpow_atTop hA).comp (Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))).const_mul_atTop (by positivity))
   filter_upwards [hE.eventually_ge_atTop (max C 1)] with N hN
   set X := Real.log (Real.log (N : ℝ)) ^ A
   have hp0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N

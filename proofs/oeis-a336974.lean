@@ -47,12 +47,12 @@ def d0 (r u : ℕ) : ℤ := if u % r = 0 then 1 else 0
 /-- u / r on the multiples of r, 0 elsewhere. -/
 def d1 (r u : ℕ) : ℤ := if u % r = 0 then ((u / r : ℕ) : ℤ) else 0
 
-theorem g0 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (d0 r) * (1 - X ^ r) = 1 := by
+theorem g0 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4 := by norm_num) : mk (d0 r) * (1 - X ^ r) = 1 := by
   ext u
   rw [mul_sub, mul_one, map_sub, coeff_mul_X_pow', coeff_mk, coeff_mk, coeff_one]
   rcases hr with rfl | rfl | rfl <;> (unfold d0; split_ifs <;> omega)
 
-theorem g1 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (d1 r) * (1 - X ^ r) ^ 2 = X ^ r := by
+theorem g1 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4 := by norm_num) : mk (d1 r) * (1 - X ^ r) ^ 2 = X ^ r := by
   have h2 : (C (2 : ℤ) : PowerSeries ℤ) = 2 := map_ofNat C 2
   have e : mk (d1 r) * (1 - X ^ r) ^ 2 =
       mk (d1 r) - C 2 * (mk (d1 r) * X ^ r) + mk (d1 r) * X ^ (2 * r) := by
@@ -91,21 +91,7 @@ theorem coeff_P (m : ℕ) : coeff m P = ∑ y ∈ prodSet m, (2 + 2 * ((y.2 / 3 
     simp only [map_add, coeff_C_mul, coeff_triple, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun u _ => ?_))
     unfold d0 d1
-    by_cases h1 : u % 3 = 0
-    · by_cases h2 : (s - u) % 4 = 0
-      · by_cases h3 : (m - s) % 2 = 0
-        · simp only [if_pos h1, if_pos h2, if_pos h3, if_pos (show u % 3 = 0 ∧ (s - u) % 4 = 0 ∧
-            (m - s) % 2 = 0 from ⟨h1, h2, h3⟩)]
-          ring
-        · simp only [if_pos h1, if_pos h2, if_neg h3, if_neg (show ¬(u % 3 = 0 ∧ (s - u) % 4 = 0 ∧
-            (m - s) % 2 = 0) from fun h => h3 h.2.2)]
-          ring
-      · simp only [if_pos h1, if_neg h2, if_neg (show ¬(u % 3 = 0 ∧ (s - u) % 4 = 0 ∧
-          (m - s) % 2 = 0) from fun h => h2 h.2.1)]
-        ring
-    · simp only [if_neg h1, if_neg (show ¬(u % 3 = 0 ∧ (s - u) % 4 = 0 ∧
-        (m - s) % 2 = 0) from fun h => h1 h.1)]
-      ring
+    split_ifs <;> simp_all <;> ring
   rw [hT, prodSet, Finset.sum_filter, Finset.sum_product]
   refine Finset.sum_congr rfl (fun s hs => ?_)
   dsimp only
@@ -176,7 +162,7 @@ theorem hP : P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 4) ^ 2 * (1 - X ^ 2) ^ 2) =
       2 * ((mk (d0 3) * (1 - X ^ 3)) * (mk (d0 4) * (1 - X ^ 4)) * (mk (d1 2) * (1 - X ^ 2) ^ 2) *
         ((1 - X ^ 3) * (1 - X ^ 4))) := by
     unfold P; rw [h2, h3]; ring
-  rw [e, g0 3 (by norm_num), g0 4 (by norm_num), g0 2 (by norm_num), g1 3 (by norm_num), g1 4 (by norm_num), g1 2 (by norm_num)]
+  rw [e, g0 3 , g0 4 , g0 2 , g1 3 , g1 4 , g1 2 ]
   ring
 
 /-- Barker's g.f. with the denominator cleared. -/
@@ -204,14 +190,11 @@ theorem recurrence (n : ℕ) (hn : 15 < n) :
   have h4 : (C (4 : ℤ) : PowerSeries ℤ) = 4 := map_ofNat C 4
   have h5 : (C (5 : ℤ) : PowerSeries ℤ) = 5 := map_ofNat C 5
   have h7 : (C (7 : ℤ) : PowerSeries ℤ) = 7 := map_ofNat C 7
-  have c2 : (C (2 : ℤ) : PowerSeries ℤ) = 2 := map_ofNat C 2
-  have c4 : (C (4 : ℤ) : PowerSeries ℤ) = 4 := map_ofNat C 4
-  have c5 : (C (5 : ℤ) : PowerSeries ℤ) = 5 := map_ofNat C 5
   have hD : A * ((1 - X) ^ 4 * (1 + X) ^ 3 * (1 + X ^ 2) ^ 2 * (1 + X + X ^ 2) ^ 2) =
       A + A * X ^ 1 - C 2 * (A * X ^ 3) - C 4 * (A * X ^ 4) - C 2 * (A * X ^ 5) + A * X ^ 6 +
         C 5 * (A * X ^ 7) + C 5 * (A * X ^ 8) + A * X ^ 9 - C 2 * (A * X ^ 10) -
         C 4 * (A * X ^ 11) - C 2 * (A * X ^ 12) + A * X ^ 14 + A * X ^ 15 := by
-    rw [c2, c4, c5]; ring
+    rw [h2, h4, h5]; ring
   have hN : (X ^ 3 * (2 + 2 * X + 4 * X ^ 2 + 4 * X ^ 3 + 7 * X ^ 4 + 5 * X ^ 5 + 5 * X ^ 6) : PowerSeries ℤ) = X ^ 3 * C 2 + X ^ 4 * C 2 + X ^ 5 * C 4 + X ^ 6 * C 4 + X ^ 7 * C 7 + X ^ 8 * C 5 + X ^ 9 * C 5 := by
     rw [h2, h4, h5, h7]; ring
   have h := congrArg (coeff n) ((hD.symm.trans gf).trans hN)

@@ -4,7 +4,6 @@ import Mathlib
 -- Step oeis-a236102.R1.H3: hypothesis H3 of reduction oeis-a236102.R1
 -- Credit: @Raimo33
 
-namespace RaimoPart
 
 def gen : ℕ → ℕ → ℕ → List (Multiset ℕ)
   | 0, _, n => if n = 0 then [0] else []
@@ -24,7 +23,7 @@ lemma mem_gen : ∀ f b n s, n ≤ f →
             simp [gen, zero_iff]
   | succ f ih =>
     intro b n s hn
-    rcases Nat.eq_zero_or_pos n with rfl | hpos
+    rcases n.eq_zero_or_pos with rfl | hpos
     · simp [gen, zero_iff]
     simp only [gen, hpos.ne', if_false, List.mem_flatMap, List.mem_map, List.mem_range'_1]
     constructor
@@ -43,7 +42,6 @@ lemma mem_gen : ∀ f b n s, n ≤ f →
       refine ⟨k, by omega, s.erase k, (ih k _ _ (by omega)).2 ⟨fun i hi => ⟨(h1 i (Multiset.mem_of_mem_erase hi)).1, hmax i (Multiset.mem_of_mem_erase hi)⟩, by omega⟩, Multiset.cons_erase hk⟩
 
 lemma card_eq (n : ℕ) : Fintype.card (Nat.Partition n) = (gen n n n).toFinset.card := by
-  classical
   rw [← Finset.card_univ, ← Finset.card_image_of_injective _ (fun p q h => Nat.Partition.ext h)]
   congr 1
   ext s
@@ -52,9 +50,7 @@ lemma card_eq (n : ℕ) : Fintype.card (Nat.Partition n) = (gen n n n).toFinset.
   rintro ⟨p, rfl⟩
   exact ⟨fun i hi => ⟨p.parts_pos hi, p.parts_sum ▸ Multiset.le_sum_of_mem hi⟩, p.parts_sum⟩
 
-end RaimoPart
-
+open OMA.R_oeis_a236102_R1 in
 theorem OMA.solution : OMA.R_oeis_a236102_R1.H3 := by
-  unfold OMA.R_oeis_a236102_R1.H3
-  simp only [RaimoPart.card_eq]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+  simp only [H3, card_eq]
+  decide +kernel

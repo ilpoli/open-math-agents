@@ -100,11 +100,7 @@ lemma hall_cond (n m : ℕ) (lo hi : Fin m → ℕ)
       have hU' : (U \ Icc x y).card + (Icc x y).card = U.card := card_sdiff_add_card_eq_card hIccU
       omega
 
-theorem solution_main : ∀ (n m : ℕ) (lo hi : Fin m → ℕ),
-    (∀ b, 1 ≤ lo b ∧ hi b ≤ n) →
-    (¬ ∃ f : Fin m → ℕ, Function.Injective f ∧ ∀ b, f b ∈ Finset.Icc (lo b) (hi b)) →
-    ∃ x y : ℕ, (Finset.Icc x y ∩ Finset.Icc 1 n).card <
-      (Finset.univ.filter (fun b => Finset.Icc (lo b) (hi b) ⊆ Finset.Icc x y)).card := by
+theorem solution_main : type_of% @OMA.S_mo_127176.main := by
   intro n m lo hi _ hno
   by_contra hcon
   push Not at hcon

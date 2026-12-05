@@ -48,14 +48,14 @@ theorem key (G : ℚ⟦X⟧)
   have d114 : derivative ℚ (114 : ℚ⟦X⟧) = 0 := dnum 114
   have d120 : derivative ℚ (120 : ℚ⟦X⟧) = 0 := dnum 120
   have d168 : derivative ℚ (168 : ℚ⟦X⟧) = 0 := dnum 168
-  have hp0 : (1 * (X * X) + 2 * (X * X * X * X) + 1 * (X * X * X * X * X * X) : ℚ⟦X⟧) + (-1 + 4 * X + 3 * (X * X) - 16 * (X * X * X) - 5 * (X * X * X * X) - 5 * (X * X * X * X * X * X) + 16 * (X * X * X * X * X * X * X) + 3 * (X * X * X * X * X * X * X * X) - 4 * (X * X * X * X * X * X * X * X * X) - 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G + (1 * (X * X) - 4 * (X * X * X) - 6 * (X * X * X * X) + 24 * (X * X * X * X * X) + 19 * (X * X * X * X * X * X) - 24 * (X * X * X * X * X * X * X) - 6 * (X * X * X * X * X * X * X * X) + 4 * (X * X * X * X * X * X * X * X * X) + 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * G = 0 := by linear_combination hP
-  have hL1 : derivative ℚ ((1 * (X * X) + 2 * (X * X * X * X) + 1 * (X * X * X * X * X * X) : ℚ⟦X⟧) + (-1 + 4 * X + 3 * (X * X) - 16 * (X * X * X) - 5 * (X * X * X * X) - 5 * (X * X * X * X * X * X) + 16 * (X * X * X * X * X * X * X) + 3 * (X * X * X * X * X * X * X * X) - 4 * (X * X * X * X * X * X * X * X * X) - 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G + (1 * (X * X) - 4 * (X * X * X) - 6 * (X * X * X * X) + 24 * (X * X * X * X * X) + 19 * (X * X * X * X * X * X) - 24 * (X * X * X * X * X * X * X) - 6 * (X * X * X * X * X * X * X * X) + 4 * (X * X * X * X * X * X * X * X * X) + 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * G) =
+  have hp0 : (X ^2 + 2 * X ^4 + X ^6 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^2 - 16 * X ^3 - 5 * X ^4 - 5 * X ^6 + 16 * X ^7 + 3 * X ^8 - 4 * X ^9 - X ^10 : ℚ⟦X⟧) * G + (X ^2 - 4 * X ^3 - 6 * X ^4 + 24 * X ^5 + 19 * X ^6 - 24 * X ^7 - 6 * X ^8 + 4 * X ^9 + X ^10 : ℚ⟦X⟧) * G * G = 0 := by linear_combination hP
+  have hL1 : derivative ℚ ((X ^2 + 2 * X ^4 + X ^6 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^2 - 16 * X ^3 - 5 * X ^4 - 5 * X ^6 + 16 * X ^7 + 3 * X ^8 - 4 * X ^9 - X ^10 : ℚ⟦X⟧) * G + (X ^2 - 4 * X ^3 - 6 * X ^4 + 24 * X ^5 + 19 * X ^6 - 24 * X ^7 - 6 * X ^8 + 4 * X ^9 + X ^10 : ℚ⟦X⟧) * G * G) =
       (2 * X + 8 * X ^ 3 + 6 * X ^ 5 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^ 2 - 16 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 6 + 16 * X ^ 7 + 3 * X ^ 8 - 4 * X ^ 9 - X ^ 10 : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * X ^ 2 - 20 * X ^ 3 - 30 * X ^ 5 + 112 * X ^ 6 + 24 * X ^ 7 - 36 * X ^ 8 - 10 * X ^ 9 : ℚ⟦X⟧) * G + (2 * X ^ 2 - 8 * X ^ 3 - 12 * X ^ 4 + 48 * X ^ 5 + 38 * X ^ 6 - 48 * X ^ 7 - 12 * X ^ 8 + 8 * X ^ 9 + 2 * X ^ 10 : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * X ^ 2 - 24 * X ^ 3 + 120 * X ^ 4 + 114 * X ^ 5 - 168 * X ^ 6 - 48 * X ^ 7 + 36 * X ^ 8 + 10 * X ^ 9 : ℚ⟦X⟧) * G ^ 2 := by
     simp [Derivation.leibniz, d2, d3, d4, d5, d6, d16, d19, d24]
     ring
   have hd1 : (2 * X + 8 * X ^ 3 + 6 * X ^ 5 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^ 2 - 16 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 6 + 16 * X ^ 7 + 3 * X ^ 8 - 4 * X ^ 9 - X ^ 10 : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * X ^ 2 - 20 * X ^ 3 - 30 * X ^ 5 + 112 * X ^ 6 + 24 * X ^ 7 - 36 * X ^ 8 - 10 * X ^ 9 : ℚ⟦X⟧) * G + (2 * X ^ 2 - 8 * X ^ 3 - 12 * X ^ 4 + 48 * X ^ 5 + 38 * X ^ 6 - 48 * X ^ 7 - 12 * X ^ 8 + 8 * X ^ 9 + 2 * X ^ 10 : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * X ^ 2 - 24 * X ^ 3 + 120 * X ^ 4 + 114 * X ^ 5 - 168 * X ^ 6 - 48 * X ^ 7 + 36 * X ^ 8 + 10 * X ^ 9 : ℚ⟦X⟧) * G ^ 2 = 0 := by rw [← hL1, hp0, map_zero]
-  have hp1 : (2 * X + 8 * (X * X * X) + 6 * (X * X * X * X * X) : ℚ⟦X⟧) + (-1 + 4 * X + 3 * (X * X) - 16 * (X * X * X) - 5 * (X * X * X * X) - 5 * (X * X * X * X * X * X) + 16 * (X * X * X * X * X * X * X) + 3 * (X * X * X * X * X * X * X * X) - 4 * (X * X * X * X * X * X * X * X * X) - 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * (X * X) - 20 * (X * X * X) - 30 * (X * X * X * X * X) + 112 * (X * X * X * X * X * X) + 24 * (X * X * X * X * X * X * X) - 36 * (X * X * X * X * X * X * X * X) - 10 * (X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G + (2 * (X * X) - 8 * (X * X * X) - 12 * (X * X * X * X) + 48 * (X * X * X * X * X) + 38 * (X * X * X * X * X * X) - 48 * (X * X * X * X * X * X * X) - 12 * (X * X * X * X * X * X * X * X) + 8 * (X * X * X * X * X * X * X * X * X) + 2 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * (X * X) - 24 * (X * X * X) + 120 * (X * X * X * X) + 114 * (X * X * X * X * X) - 168 * (X * X * X * X * X * X) - 48 * (X * X * X * X * X * X * X) + 36 * (X * X * X * X * X * X * X * X) + 10 * (X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * G = 0 := by linear_combination hd1
-  have hL2 : derivative ℚ ((2 * X + 8 * (X * X * X) + 6 * (X * X * X * X * X) : ℚ⟦X⟧) + (-1 + 4 * X + 3 * (X * X) - 16 * (X * X * X) - 5 * (X * X * X * X) - 5 * (X * X * X * X * X * X) + 16 * (X * X * X * X * X * X * X) + 3 * (X * X * X * X * X * X * X * X) - 4 * (X * X * X * X * X * X * X * X * X) - 1 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * (X * X) - 20 * (X * X * X) - 30 * (X * X * X * X * X) + 112 * (X * X * X * X * X * X) + 24 * (X * X * X * X * X * X * X) - 36 * (X * X * X * X * X * X * X * X) - 10 * (X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G + (2 * (X * X) - 8 * (X * X * X) - 12 * (X * X * X * X) + 48 * (X * X * X * X * X) + 38 * (X * X * X * X * X * X) - 48 * (X * X * X * X * X * X * X) - 12 * (X * X * X * X * X * X * X * X) + 8 * (X * X * X * X * X * X * X * X * X) + 2 * (X * X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * (X * X) - 24 * (X * X * X) + 120 * (X * X * X * X) + 114 * (X * X * X * X * X) - 168 * (X * X * X * X * X * X) - 48 * (X * X * X * X * X * X * X) + 36 * (X * X * X * X * X * X * X * X) + 10 * (X * X * X * X * X * X * X * X * X) : ℚ⟦X⟧) * G * G) =
+  have hp1 : (2 * X + 8 * X ^3 + 6 * X ^5 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^2 - 16 * X ^3 - 5 * X ^4 - 5 * X ^6 + 16 * X ^7 + 3 * X ^8 - 4 * X ^9 - X ^10 : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * X ^2 - 20 * X ^3 - 30 * X ^5 + 112 * X ^6 + 24 * X ^7 - 36 * X ^8 - 10 * X ^9 : ℚ⟦X⟧) * G + (2 * X ^2 - 8 * X ^3 - 12 * X ^4 + 48 * X ^5 + 38 * X ^6 - 48 * X ^7 - 12 * X ^8 + 8 * X ^9 + 2 * X ^10 : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * X ^2 - 24 * X ^3 + 120 * X ^4 + 114 * X ^5 - 168 * X ^6 - 48 * X ^7 + 36 * X ^8 + 10 * X ^9 : ℚ⟦X⟧) * G * G = 0 := by linear_combination hd1
+  have hL2 : derivative ℚ ((2 * X + 8 * X ^3 + 6 * X ^5 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^2 - 16 * X ^3 - 5 * X ^4 - 5 * X ^6 + 16 * X ^7 + 3 * X ^8 - 4 * X ^9 - X ^10 : ℚ⟦X⟧) * (derivative ℚ G) + (4 + 6 * X - 48 * X ^2 - 20 * X ^3 - 30 * X ^5 + 112 * X ^6 + 24 * X ^7 - 36 * X ^8 - 10 * X ^9 : ℚ⟦X⟧) * G + (2 * X ^2 - 8 * X ^3 - 12 * X ^4 + 48 * X ^5 + 38 * X ^6 - 48 * X ^7 - 12 * X ^8 + 8 * X ^9 + 2 * X ^10 : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 * X - 12 * X ^2 - 24 * X ^3 + 120 * X ^4 + 114 * X ^5 - 168 * X ^6 - 48 * X ^7 + 36 * X ^8 + 10 * X ^9 : ℚ⟦X⟧) * G * G) =
       (2 + 24 * X ^ 2 + 30 * X ^ 4 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^ 2 - 16 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 6 + 16 * X ^ 7 + 3 * X ^ 8 - 4 * X ^ 9 - X ^ 10 : ℚ⟦X⟧) * (derivative ℚ (derivative ℚ G)) + (8 + 12 * X - 96 * X ^ 2 - 40 * X ^ 3 - 60 * X ^ 5 + 224 * X ^ 6 + 48 * X ^ 7 - 72 * X ^ 8 - 20 * X ^ 9 : ℚ⟦X⟧) * (derivative ℚ G) + (2 * X ^ 2 - 8 * X ^ 3 - 12 * X ^ 4 + 48 * X ^ 5 + 38 * X ^ 6 - 48 * X ^ 7 - 12 * X ^ 8 + 8 * X ^ 9 + 2 * X ^ 10 : ℚ⟦X⟧) * (derivative ℚ G) ^ 2 + (6 - 96 * X - 60 * X ^ 2 - 150 * X ^ 4 + 672 * X ^ 5 + 168 * X ^ 6 - 288 * X ^ 7 - 90 * X ^ 8 : ℚ⟦X⟧) * G + (2 * X ^ 2 - 8 * X ^ 3 - 12 * X ^ 4 + 48 * X ^ 5 + 38 * X ^ 6 - 48 * X ^ 7 - 12 * X ^ 8 + 8 * X ^ 9 + 2 * X ^ 10 : ℚ⟦X⟧) * G * (derivative ℚ (derivative ℚ G)) + (8 * X - 48 * X ^ 2 - 96 * X ^ 3 + 480 * X ^ 4 + 456 * X ^ 5 - 672 * X ^ 6 - 192 * X ^ 7 + 144 * X ^ 8 + 40 * X ^ 9 : ℚ⟦X⟧) * G * (derivative ℚ G) + (2 - 24 * X - 72 * X ^ 2 + 480 * X ^ 3 + 570 * X ^ 4 - 1008 * X ^ 5 - 336 * X ^ 6 + 288 * X ^ 7 + 90 * X ^ 8 : ℚ⟦X⟧) * G ^ 2 := by
     simp [Derivation.leibniz, d2, d3, d4, d5, d6, d8, d10, d12, d16, d20, d24, d30, d36, d38, d48, d112, d114, d120, d168]
     ring
@@ -130,21 +130,21 @@ set_option maxHeartbeats 4000000 in
 theorem relE0 (G : ℚ⟦X⟧)
     (hP : (X ^ 2 + 2 * X ^ 4 + X ^ 6 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^ 2 - 16 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 6 + 16 * X ^ 7 + 3 * X ^ 8 - 4 * X ^ 9 - X ^ 10 : ℚ⟦X⟧) * G + (X ^ 2 - 4 * X ^ 3 - 6 * X ^ 4 + 24 * X ^ 5 + 19 * X ^ 6 - 24 * X ^ 7 - 6 * X ^ 8 + 4 * X ^ 9 + X ^ 10 : ℚ⟦X⟧) * G ^ 2 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) :
-    (-450) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-360) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      7560 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 420 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-21750) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-4700) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      8700 * coeff (0 + 1 + 1 + 1 + 1) G + 60 * coeff (0 + 1 + 1 + 1) G +
-      (-270) * coeff (0 + 1 + 1) G + (-80) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      963 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 160 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-3360) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-9504) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-3525) * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 11064 * coeff (0 + 1 + 1 + 1 + 1) G +
-      1620 * coeff (0 + 1 + 1 + 1) G + (-1580) * coeff (0 + 1 + 1) G +
-      (-137) * coeff (0 + 1) G + 14 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      244 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-812) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-1776) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 2430 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      2352 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + (-1248) * coeff (0 + 1 + 1 + 1 + 1) G +
-      (-756) * coeff (0 + 1 + 1 + 1) G + 42 * coeff (0 + 1 + 1) G = 0 := by
-  have h := congrArg (coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    (-450) * coeff 10 G + (-360) * coeff 9 G +
+      7560 * coeff 8 G + 420 * coeff 7 G +
+      (-21750) * coeff 6 G + (-4700) * coeff 5 G +
+      8700 * coeff 4 G + 60 * coeff 3 G +
+      (-270) * coeff 2 G + (-80) * coeff 10 G +
+      963 * coeff 9 G + 160 * coeff 8 G +
+      (-3360) * coeff 7 G + (-9504) * coeff 6 G +
+      (-3525) * coeff 5 G + 11064 * coeff 4 G +
+      1620 * coeff 3 G + (-1580) * coeff 2 G +
+      (-137) * coeff 1 G + 14 * coeff 10 G +
+      244 * coeff 9 G + (-812) * coeff 8 G +
+      (-1776) * coeff 7 G + 2430 * coeff 6 G +
+      2352 * coeff 5 G + (-1248) * coeff 4 G +
+      (-756) * coeff 3 G + 42 * coeff 2 G = 0 := by
+  have h := congrArg (coeff 10) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
   push_cast at h
@@ -155,22 +155,22 @@ set_option maxHeartbeats 4000000 in
 theorem relE1 (G : ℚ⟦X⟧)
     (hP : (X ^ 2 + 2 * X ^ 4 + X ^ 6 : ℚ⟦X⟧) + (-1 + 4 * X + 3 * X ^ 2 - 16 * X ^ 3 - 5 * X ^ 4 - 5 * X ^ 6 + 16 * X ^ 7 + 3 * X ^ 8 - 4 * X ^ 9 - X ^ 10 : ℚ⟦X⟧) * G + (X ^ 2 - 4 * X ^ 3 - 6 * X ^ 4 + 24 * X ^ 5 + 19 * X ^ 6 - 24 * X ^ 7 - 6 * X ^ 8 + 4 * X ^ 9 + X ^ 10 : ℚ⟦X⟧) * G ^ 2 = 0)
     (h0 : constantCoeff G = (0 : ℚ)) :
-    (-550) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-450) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      9720 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 560 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-30450) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-7050) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      14500 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 120 * coeff (0 + 1 + 1 + 1 + 1) G +
-      (-810) * coeff (0 + 1 + 1 + 1) G + (-10) * coeff (0 + 1 + 1) G +
-      (-88) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 1070 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      180 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-3840) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-11088) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-4230) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      13830 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 2160 * coeff (0 + 1 + 1 + 1 + 1) G +
-      (-2370) * coeff (0 + 1 + 1 + 1) G + (-274) * coeff (0 + 1 + 1) G +
-      22 * coeff (0 + 1) G + 14 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      244 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-812) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-1776) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 2430 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      2352 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-1248) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      (-756) * coeff (0 + 1 + 1 + 1 + 1) G + 42 * coeff (0 + 1 + 1 + 1) G = 0 := by
-  have h := congrArg (coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    (-550) * coeff 11 G + (-450) * coeff 10 G +
+      9720 * coeff 9 G + 560 * coeff 8 G +
+      (-30450) * coeff 7 G + (-7050) * coeff 6 G +
+      14500 * coeff 5 G + 120 * coeff 4 G +
+      (-810) * coeff 3 G + (-10) * coeff 2 G +
+      (-88) * coeff 11 G + 1070 * coeff 10 G +
+      180 * coeff 9 G + (-3840) * coeff 8 G +
+      (-11088) * coeff 7 G + (-4230) * coeff 6 G +
+      13830 * coeff 5 G + 2160 * coeff 4 G +
+      (-2370) * coeff 3 G + (-274) * coeff 2 G +
+      22 * coeff 1 G + 14 * coeff 11 G +
+      244 * coeff 10 G + (-812) * coeff 9 G +
+      (-1776) * coeff 8 G + 2430 * coeff 7 G +
+      2352 * coeff 6 G + (-1248) * coeff 5 G +
+      (-756) * coeff 4 G + 42 * coeff 3 G = 0 := by
+  have h := congrArg (coeff 11) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
   push_cast at h
@@ -182,17 +182,17 @@ set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a134424.main := by
   intro T G hT hG n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := ⟨n - 10, by omega⟩
-  have e1 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 1 = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e2 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 2 = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e3 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 3 = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e4 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 4 = m + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e5 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 5 = m + 1 + 1 + 1 + 1 + 1 := rfl
-  have e6 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 6 = m + 1 + 1 + 1 + 1 := rfl
-  have e7 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 7 = m + 1 + 1 + 1 := rfl
-  have e8 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 8 = m + 1 + 1 := rfl
-  have e9 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 9 = m + 1 := rfl
-  have e10 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 10 = m := rfl
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 10 := ⟨n - 10, by omega⟩
+  have e1 : m + 10 - 1 = m + 9 := rfl
+  have e2 : m + 10 - 2 = m + 8 := rfl
+  have e3 : m + 10 - 3 = m + 7 := rfl
+  have e4 : m + 10 - 4 = m + 6 := rfl
+  have e5 : m + 10 - 5 = m + 5 := rfl
+  have e6 : m + 10 - 6 = m + 4 := rfl
+  have e7 : m + 10 - 7 = m + 3 := rfl
+  have e8 : m + 10 - 8 = m + 2 := rfl
+  have e9 : m + 10 - 9 = m + 1 := rfl
+  have e10 : m + 10 - 10 = m := rfl
   rw [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10]
   have kn2 : PowerSeries.constantCoeff (2 : PowerSeries ℚ) = 2 := A134424Aux.cnum 2
   have kn5 : PowerSeries.constantCoeff (5 : PowerSeries ℚ) = 5 := A134424Aux.cnum 5

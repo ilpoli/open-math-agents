@@ -36,25 +36,14 @@ lemma stepG (j k : ℕ) (hk : k < 9) : G j k + D j k = G (j + (k+1)/9) ((k+1)%9)
   interval_cases k <;> simp [G, D] <;> ring
 
 lemma G_sq (j k : ℕ) (hk : k < 9) : IsSquare (G j k) ↔ (k = 0 ∨ k = 3) := by
-  interval_cases k
-  · simp only [true_or, iff_true]
-    exact ⟨3*j+1, by simp [G]; ring⟩
-  · simp
-    exact not_sq (3*j+1) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp
-    exact not_sq (3*j+1) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp only [or_true, iff_true]
-    exact ⟨3*j+2, by simp [G]; ring⟩
-  · simp
-    exact not_sq (3*j+2) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp
-    exact not_sq (3*j+2) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp
-    exact not_sq (3*j+3) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp
-    exact not_sq (3*j+3) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
-  · simp
-    exact not_sq (3*j+3) _ (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
+  have sq0 : IsSquare (G j 0) := ⟨3*j+1, by simp [G]; ring⟩
+  have sq3 : IsSquare (G j 3) := ⟨3*j+2, by simp [G]; ring⟩
+  have h := not_sq (3*j+1+k/3) (G j k)
+  interval_cases k <;> simp at h ⊢ <;>
+    first
+    | exact sq0
+    | exact sq3
+    | exact h (by simp [G] <;> nlinarith) (by simp [G] <;> nlinarith)
 
 lemma stepD (j k : ℕ) (hk : k < 9) :
     D j k + (if IsSquare (G (j + (k+1)/9) ((k+1)%9)) then 1 else 0)

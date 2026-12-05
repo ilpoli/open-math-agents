@@ -98,31 +98,20 @@ private theorem rolleGain {f : ℝ → ℝ} {m : ℕ} (hf : Continuous f) (hflat
 private theorem iterLinear (g : ℝ → ℝ) (hg : ContDiff ℝ ∞ g) (c : ℝ) (n : ℕ) :
     iteratedDeriv (n + 1) (fun x => (x - c) * g x) =
       fun x => (x - c) * iteratedDeriv (n + 1) g x + ((n : ℝ) + 1) * iteratedDeriv n g x := by
+  have hd (k : ℕ) : Differentiable ℝ (iteratedDeriv k g) :=
+    (iterSmooth hg k).differentiable (by simp)
   induction n with
   | zero =>
     funext x
-    have h : HasDerivAt g (deriv g x) x :=
-      ((contDiff_infty_iff_deriv.mp hg).1 x).hasDerivAt
-    have hd := (((hasDerivAt_id x).sub_const c).mul h).deriv
-    change deriv (fun y => (y - c) * g y) x = 1*g x + (x - c)*deriv g x at hd
-    simpa [iteratedDeriv_succ, iteratedDeriv_zero, add_comm] using hd
+    simp only [iteratedDeriv_succ, iteratedDeriv_zero]
+    rw [deriv_fun_mul (by fun_prop) (hg.differentiable (by simp) x)]
+    simp [add_comm]
   | succ n ih =>
     rw [iteratedDeriv_succ, ih]
     funext x
-    have h₁ : HasDerivAt (iteratedDeriv (n + 1) g) (iteratedDeriv (n + 1 + 1) g x) x := by
-      rw [iteratedDeriv_succ (n := n + 1)]
-      exact ((contDiff_infty_iff_deriv.mp (iterSmooth hg (n + 1))).1 x).hasDerivAt
-    have h₂ : HasDerivAt (iteratedDeriv n g) (iteratedDeriv (n + 1) g x) x := by
-      rw [iteratedDeriv_succ]
-      exact ((contDiff_infty_iff_deriv.mp (iterSmooth hg n)).1 x).hasDerivAt
-    have hdr := ((((hasDerivAt_id x).sub_const c).mul h₁).add
-      (h₂.const_mul ((n : ℝ) + 1))).deriv
-    change deriv (fun y => (y - c) * iteratedDeriv (n + 1) g y +
-      ((n : ℝ) + 1) * iteratedDeriv n g y) x =
-      1 * iteratedDeriv (n + 1) g x + (x - c) * iteratedDeriv (n + 1 + 1) g x +
-        ((n : ℝ) + 1) * iteratedDeriv (n + 1) g x at hdr
-    rw [hdr]
-    simp only [Nat.cast_succ]
+    rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_fun_mul (by fun_prop) (hd _ x),
+      deriv_const_mul_field, deriv_sub_const, deriv_id'']
+    simp only [one_mul, ← iteratedDeriv_succ, Nat.cast_succ]
     ring
 
 private theorem linearGain {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) (hflat : Flat g)
@@ -245,12 +234,8 @@ private theorem interiorCritical {f : ℝ → ℝ} (hf : Differentiable ℝ f) {
   obtain ⟨x, hx, hm⟩ := (isCompact_Icc (a := a) (b := c)).exists_isMaxOn
     ⟨b, hab.le, hbc.le⟩ (hf.continuous.pow 2).continuousOn
   have hb : H b ≤ H x := hm (show b ∈ Icc a c from ⟨hab.le, hbc.le⟩)
-  have hHa : H a < H b := by
-    have hh := pow_lt_pow_left₀ ha (abs_nonneg (f a)) (by norm_num : 2 ≠ 0)
-    simpa only [H, sq_abs] using hh
-  have hHc : H c < H b := by
-    have hh := pow_lt_pow_left₀ hc (abs_nonneg (f c)) (by norm_num : 2 ≠ 0)
-    simpa only [H, sq_abs] using hh
+  have hHa : H a < H b := sq_lt_sq.mpr ha
+  have hHc : H c < H b := sq_lt_sq.mpr hc
   have hinner : x ∈ Ioo a c := ⟨hx.1.lt_of_ne (fun h => hHa.not_ge (h ▸ hb)),
     hx.2.lt_of_ne (fun h => hHc.not_ge (h ▸ hb))⟩
   have hn : f x ≠ 0 := by

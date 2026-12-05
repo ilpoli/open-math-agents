@@ -222,50 +222,53 @@ theorem bij_scale_sub {p : ℕ} [Fact p.Prime] (c t : ZMod p) (hc : c ≠ 0) :
     exact sub_left_injective h')
 
 set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 4000000 in
+theorem prod_V {p : ℕ} (f : ZMod p → ℝ) (c0 c1 c2 c3 c4 : ZMod p) :
+    ∀ y1 y2 y3 y4 y0 z0 z1 z2 z3 z4 : ZMod p,
+      (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))))) * (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))))
+    = V f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) (c0 * (z0 - y0)) (c1 * (z1 - y1)) (c2 * (z2 - y2)) (c3 * (z3 - y3)) (c4 * (z4 - y4)) := by
+  intro y1 y2 y3 y4 y0 z0 z1 z2 z3 z4
+  set b := c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) with hb
+  have a1 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = b + c3 * (z3 - y3) := by ring
+  have a2 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = b + c2 * (z2 - y2) := by ring
+  have a3 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = b + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
+  have a4 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = b + c1 * (z1 - y1) := by ring
+  have a5 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = b + c1 * (z1 - y1) + c3 * (z3 - y3) := by ring
+  have a6 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = b + c1 * (z1 - y1) + c2 * (z2 - y2) := by ring
+  have a7 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = b + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
+  have a8 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = b + c0 * (z0 - y0) := by ring
+  have a9 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = b + c0 * (z0 - y0) + c3 * (z3 - y3) := by ring
+  have a10 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = b + c0 * (z0 - y0) + c2 * (z2 - y2) := by ring
+  have a11 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = b + c0 * (z0 - y0) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
+  have a12 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) := by ring
+  have a13 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c3 * (z3 - y3) := by ring
+  have a14 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) := by ring
+  have a15 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
+  have a16 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = b + c4 * (z4 - y4) := by ring
+  have a17 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = b + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a18 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = b + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
+  have a19 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = b + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a20 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = b + c1 * (z1 - y1) + c4 * (z4 - y4) := by ring
+  have a21 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = b + c1 * (z1 - y1) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a22 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = b + c1 * (z1 - y1) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
+  have a23 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = b + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a24 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = b + c0 * (z0 - y0) + c4 * (z4 - y4) := by ring
+  have a25 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = b + c0 * (z0 - y0) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a26 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = b + c0 * (z0 - y0) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
+  have a27 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = b + c0 * (z0 - y0) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a28 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c4 * (z4 - y4) := by ring
+  have a29 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  have a30 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
+  have a31 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = b + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
+  rw [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31]
+  simp only [V]
+  ring
+
 theorem unfold_box {p : ℕ} [Fact p.Prime] (f : ZMod p → ℝ) (c0 c1 c2 c3 c4 : ZMod p)
     (hc0 : c0 ≠ 0) (hc1 : c1 ≠ 0) (hc2 : c2 ≠ 0) (hc3 : c3 ≠ 0) (hc4 : c4 ≠ 0) :
     ∑ y1 : ZMod p, ∑ y2 : ZMod p, ∑ y3 : ZMod p, ∑ y4 : ZMod p, ∑ y0 : ZMod p, ∑ z0 : ZMod p, ∑ z1 : ZMod p, ∑ z2 : ZMod p, ∑ z3 : ZMod p, ∑ z4 : ZMod p, 
-      (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))))) * (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))))
+      V f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) (c0 * (z0 - y0)) (c1 * (z1 - y1)) (c2 * (z2 - y2)) (c3 * (z3 - y3)) (c4 * (z4 - y4))
     = (p : ℝ) ^ 4 * ∑ x, ∑ h1, ∑ h2, ∑ h3, ∑ h4, ∑ h5, V f x h1 h2 h3 h4 h5 := by
-  have hW : ∀ y1 y2 y3 y4 y0 z0 z1 z2 z3 z4 : ZMod p,
-      (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))))) * (f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4)))) * f (c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4)))))
-      = V f (c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4)))) (c0 * (z0 - y0)) (c1 * (z1 - y1)) (c2 * (z2 - y2)) (c3 * (z3 - y3)) (c4 * (z4 - y4)) := by
-    intro y1 y2 y3 y4 y0 z0 z1 z2 z3 z4
-    have a1 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c3 * (z3 - y3) := by ring
-    have a2 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c2 * (z2 - y2) := by ring
-    have a3 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
-    have a4 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) := by ring
-    have a5 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c3 * (z3 - y3) := by ring
-    have a6 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c2 * (z2 - y2) := by ring
-    have a7 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
-    have a8 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) := by ring
-    have a9 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c3 * (z3 - y3) := by ring
-    have a10 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c2 * (z2 - y2) := by ring
-    have a11 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
-    have a12 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) := by ring
-    have a13 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c3 * (z3 - y3) := by ring
-    have a14 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) := by ring
-    have a15 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * y4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) := by ring
-    have a16 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c4 * (z4 - y4) := by ring
-    have a17 : c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a18 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
-    have a19 : c0 * y0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a20 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c4 * (z4 - y4) := by ring
-    have a21 : c0 * y0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a22 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
-    have a23 : c0 * y0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a24 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c4 * (z4 - y4) := by ring
-    have a25 : c0 * z0 + (c1 * y1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a26 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
-    have a27 : c0 * z0 + (c1 * y1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a28 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c4 * (z4 - y4) := by ring
-    have a29 : c0 * z0 + (c1 * z1 + (c2 * y2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    have a30 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * y3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c4 * (z4 - y4) := by ring
-    have a31 : c0 * z0 + (c1 * z1 + (c2 * z2 + (c3 * z3 + c4 * z4))) = c0 * y0 + (c1 * y1 + (c2 * y2 + (c3 * y3 + c4 * y4))) + c0 * (z0 - y0) + c1 * (z1 - y1) + c2 * (z2 - y2) + c3 * (z3 - y3) + c4 * (z4 - y4) := by ring
-    rw [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31]
-    simp only [V]
-    ring
-  simp_rw [hW]
   have s5 : ∀ (x h1 h2 h3 h4 y : ZMod p),
       ∑ z, V f x h1 h2 h3 h4 (c4 * (z - y)) = ∑ h5, V f x h1 h2 h3 h4 h5 :=
     fun x h1 h2 h3 h4 y => Fintype.sum_bijective _ (bij_scale_sub c4 y hc4)
@@ -319,6 +322,7 @@ theorem gvn {p : ℕ} [Fact p.Prime] (e0 e1 e2 e3 e4 e5 : ZMod p)
     (fun y0 y1 y2 y3 y4 => f ((e5 - e0) * y0 + ((e5 - e1) * y1 + ((e5 - e2) * y2 + ((e5 - e3) * y3 + (e5 - e4) * y4)))))
     (fun _ _ _ _ => b0 _) (fun _ _ _ _ => b1 _) (fun _ _ _ _ => b2 _) (fun _ _ _ _ => b3 _) (fun _ _ _ _ => b4 _)
   beta_reduce at hbox
+  simp_rw [prod_V] at hbox
   rw [unfold_box f _ _ _ _ _ hm0 hm1 hm2 hm3 hm4, ZMod.card] at hbox
   have hC : ∑ x : ZMod p × ZMod p × ZMod p × ZMod p, (k0 ((e0 - e1) * x.1 + ((e0 - e2) * x.2.1 + ((e0 - e3) * x.2.2.1 + (e0 - e4) * x.2.2.2)))) * ∑ y, k1 ((e1 - e0) * y + ((e1 - e2) * x.2.1 + ((e1 - e3) * x.2.2.1 + (e1 - e4) * x.2.2.2))) * k2 ((e2 - e0) * y + ((e2 - e1) * x.1 + ((e2 - e3) * x.2.2.1 + (e2 - e4) * x.2.2.2))) * k3 ((e3 - e0) * y + ((e3 - e1) * x.1 + ((e3 - e2) * x.2.1 + (e3 - e4) * x.2.2.2))) * k4 ((e4 - e0) * y + ((e4 - e1) * x.1 + ((e4 - e2) * x.2.1 + (e4 - e3) * x.2.2.1))) * f ((e5 - e0) * y + ((e5 - e1) * x.1 + ((e5 - e2) * x.2.1 + ((e5 - e3) * x.2.2.1 + (e5 - e4) * x.2.2.2)))) =
       (p : ℝ) ^ 3 * Lam := by

@@ -1,6 +1,6 @@
 import OMAStatements.S_mse_199784
 
-namespace AsymmetricGame
+namespace g
 
 open Finset Matrix OMA.S_mse_199784
 
@@ -29,11 +29,11 @@ lemma wpos (i : Fin 7) : 0 < w i := by
   unfold w
   positivity
 
-lemma simplex : w ∈ stdSimplex ℝ (Fin 7) := by
+lemma d : w ∈ stdSimplex ℝ (Fin 7) := by
   refine ⟨fun i => (wpos i).le, ?_⟩
   norm_num [w, Fin.sum_univ_succ]
 
-lemma injective : Function.Injective A.mulVec := by
+lemma o : Function.Injective A.mulVec := by
   intro x y h
   have h0 := congrFun h 0
   have h1 := congrFun h 1
@@ -46,10 +46,10 @@ lemma injective : Function.Injective A.mulVec := by
   funext i
   fin_cases i <;> linarith!
 
-lemma payoff_rows (x y : V) : payoff A x y = ∑ i, x i * (A *ᵥ y) i := by
+lemma f (x y : V) : payoff A x y = ∑ i, x i * (A *ᵥ y) i := by
   simp only [payoff, mulVec, dotProduct, mul_sum, mul_assoc]
 
-lemma payoff_symm (x y : V) : payoff A x y = payoff A y x := by
+lemma c (x y : V) : payoff A x y = payoff A y x := by
   unfold payoff
   rw [sum_comm]
   apply sum_congr rfl
@@ -59,33 +59,33 @@ lemma payoff_symm (x y : V) : payoff A x y = payoff A y x := by
   rw [symm i j]
   ring
 
-lemma payoff_w (x : V) (hx : x ∈ stdSimplex ℝ (Fin 7)) : payoff A x w = v := by
-  rw [payoff_rows]
+lemma b (x : V) (hx : x ∈ stdSimplex ℝ (Fin 7)) : payoff A x w = v := by
+  rw [f]
   simp only [aw, ← sum_mul, hx.2, one_mul]
 
-lemma payoff_pure (i : Fin 7) (y : V) : payoff A (Pi.single i 1) y = (A *ᵥ y) i := by
-  rw [payoff_rows]
+lemma k (i : Fin 7) (y : V) : payoff A (Pi.single i 1) y = (A *ᵥ y) i := by
+  rw [f]
   simp [Pi.single_apply, ite_mul, eq_comm]
 
-lemma forced (x : V) (hx : x ∈ stdSimplex ℝ (Fin 7)) (s : ℝ) (hs : s ≠ 0)
+lemma p (x : V) (hx : x ∈ stdSimplex ℝ (Fin 7)) (s : ℝ) (hs : s ≠ 0)
     (h : ∀ i, 0 ≤ s * ((A *ᵥ x) i - v)) : x = w := by
-  have hsum : (∑ i, s * (w i * ((A *ᵥ x) i - v))) = 0 := by
+  have q : (∑ i, s * (w i * ((A *ᵥ x) i - v))) = 0 := by
     rw [← mul_sum]
     simp_rw [mul_sub]
-    rw [sum_sub_distrib, ← payoff_rows, payoff_symm, payoff_w x hx,
-      ← sum_mul, simplex.2, one_mul, sub_self, mul_zero]
-  apply injective
+    rw [sum_sub_distrib, ← f, c, b x hx,
+      ← sum_mul, d.2, one_mul, sub_self, mul_zero]
+  apply o
   funext i
   rw [aw]
   have hi := (sum_eq_zero_iff_of_nonneg (fun j _ => by
     rw [mul_left_comm]
-    exact mul_nonneg (wpos j).le (h j))).mp hsum i (mem_univ i)
+    exact mul_nonneg (wpos j).le (h j))).mp q i (mem_univ i)
   simpa only [mul_eq_zero, hs, (wpos i).ne', false_or, sub_eq_zero] using hi
 
-lemma perm_unique (σ τ : Equiv.Perm (Fin 7)) (h : ∀ i j, A (σ i) (τ j) = A i j) :
+lemma l (σ τ : Equiv.Perm (Fin 7)) (h : ∀ i j, A (σ i) (τ j) = A i j) :
     τ = 1 := by
   have e : (fun j => w (τ j)) = w := by
-    apply injective
+    apply o
     funext i
     rw [aw, ← aw (σ i)]
     change (∑ j, A i j * w (τ j)) = ∑ j, A (σ i) j * w j
@@ -99,30 +99,30 @@ lemma perm_unique (σ τ : Equiv.Perm (Fin 7)) (h : ∀ i j, A (σ i) (τ j) = A
 lemma unique (x y : V) (h : IsNashEquilibrium A x y) : x = w ∧ y = w := by
   obtain ⟨hx, hy, hrow, hcol⟩ := h
   have hu : payoff A x y = v := le_antisymm
-    (by simpa only [payoff_w x hx] using hcol w simplex)
-    (by simpa only [payoff_symm w y, payoff_w y hy] using hrow w simplex)
+    (by simpa only [b x hx] using hcol w d)
+    (by simpa only [c w y, b y hy] using hrow w d)
   constructor
-  · apply forced x hx 1 (by norm_num)
+  · apply p x hx 1 (by norm_num)
     intro i
     have hi := hcol (Pi.single i 1) (single_mem_stdSimplex ℝ i)
-    rw [hu, payoff_symm x, payoff_pure] at hi
+    rw [hu, c x, k] at hi
     linarith
-  · apply forced y hy (-1) (by norm_num)
+  · apply p y hy (-1) (by norm_num)
     intro i
     have hi := hrow (Pi.single i 1) (single_mem_stdSimplex ℝ i)
-    rw [hu, payoff_pure] at hi
+    rw [hu, k] at hi
     linarith
 
-end AsymmetricGame
+end g
 
-open AsymmetricGame in
+open g in
 theorem OMA.solution : type_of% @OMA.S_mse_199784.main := by
-  refine ⟨7, 7, A, by decide, by decide, ?_, ?_, w, w, ⟨simplex, simplex, ?_, ?_⟩, wpos, wpos, unique⟩
+  refine ⟨7, 7, A, by decide, by decide, ?_, ?_, w, w, ⟨d, d, ?_, ?_⟩, wpos, wpos, unique⟩
   · intro i j
     fin_cases i <;> fin_cases j <;> norm_num [A]
   · intro σ τ h
-    exact ⟨perm_unique τ σ (fun i j => by rw [symm, h, symm]), perm_unique σ τ h⟩
+    exact ⟨l τ σ (fun i j => by rw [symm, h, symm]), l σ τ h⟩
   · intro x hx
-    rw [payoff_w x hx, payoff_w w simplex]
+    rw [b x hx, b w d]
   · intro y hy
-    rw [payoff_w w simplex, payoff_symm w y, payoff_w y hy]
+    rw [b w d, c w y, b y hy]
