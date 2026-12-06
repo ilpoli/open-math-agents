@@ -6,7 +6,7 @@ The other hypotheses bound the abundant-number density on three disjoint ranges.
 The last range is unbounded, so its estimate must be uniform in the cutoff.
 -/
 
-namespace OMA.R_oeis_a342100_R1
+namespace OMA.R_oeis_a342100_R2
 
 open OMA.S_oeis_a342100
 
@@ -50,4 +50,4 @@ theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_oeis_a342100.main := 
   rw [hset] at hfinite
   exact ⟨hlast, hmax, hfinite⟩
 
-end OMA.R_oeis_a342100_R1
+end OMA.R_oeis_a342100_R2

@@ -1,4 +1,4 @@
-import OMAReductions.R_oeis_a342100_R1
+import OMAReductions.R_oeis_a342100_R2
 
 
 /-!
@@ -261,7 +261,7 @@ end AbundantRecords
 
 open Finset
 
-theorem OMA.solution : OMA.R_oeis_a342100_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a342100_R2.H1 := by
   obtain ⟨hlast, _, hcard, hscan⟩ := AbundantRecords.bounded_registered_records
   refine ⟨hlast, ?_, fun n hn ↦ hscan n (by omega)⟩
   classical
