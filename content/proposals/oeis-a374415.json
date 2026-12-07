@@ -1,0 +1,14 @@
+{
+  "id": "oeis-a374415",
+  "title": "Every positive integer is a practical number plus two octagonal numbers",
+  "statement": "Call a positive integer $p$ practical if every integer from $1$ to $p$ is a sum of distinct positive divisors of $p$. Is every positive integer $n$ equal to $p+x(3x-2)+y(3y-2)$ for some practical number $p$ and nonnegative integers $x,y$? This is the octagonal case of Somu and Tran's Conjecture 14 and the full conjecture for OEIS A374415.",
+  "why_open": "Somu and Tran stated this as part of Conjecture 14 in 2024. Theorem 2 of their paper proves representability for all sufficiently large integers, and they report checking every positive integer below $10^8$. OEIS A374415 still records the all-positive-integers claim as a conjecture. I found no published proof of the exact claim.",
+  "references": [
+    "https://oeis.org/A374415",
+    "https://cs.uwaterloo.ca/journals/JIS/VOL27/Somu/somu5.pdf#page=11"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Sai Teja Somu", "Duc Van Khanh Tran"],
+  "year": 2024,
+  "proposer": "ilpoli"
+}
