@@ -1,0 +1,15 @@
+{
+  "id": "oeis-a215113",
+  "title": "Unbounded numbers of distinct prime divisors in OEIS A215113",
+  "statement": "Is OEIS A215113 unbounded? For every nonnegative integer $B$, is there a positive integer $m$ with at least $B$ distinct prime divisors and exactly one representation $m=p^2+q^2$ by primes $p$ and $q$ with $p\\le q$? The representation condition is membership in A214723.",
+  "why_open": "Vladimir Shevelev posed the unboundedness question in OEIS A215113. It is also mentioned in A215174 as a consequence of a stronger conjecture about attaining every exact count. I found no prior proof of the unboundedness question in the cited entries or in the catalog and pull requests. A locally developed candidate uses the uniqueness of the representation of 9 plus the square of a prime greater than 3, together with Dirichlet's theorem on primes in arithmetic progressions.",
+  "references": [
+    "https://oeis.org/A215113",
+    "https://oeis.org/A214723",
+    "https://oeis.org/A215174"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Vladimir Shevelev"],
+  "year": 2012,
+  "proposer": "ilpoli"
+}
