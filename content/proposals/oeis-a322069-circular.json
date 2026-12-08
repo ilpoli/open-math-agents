@@ -1,0 +1,14 @@
+{
+  "id": "oeis-a322069-circular",
+  "title": "Sun's circular reciprocal-product conjecture",
+  "statement": "For every integer $n>6$, is there a permutation $(g_1,\\ldots,g_n)$ of $1,\\ldots,n$ with $\\sum_{i=1}^{n}1/(g_i g_{i+1})=1$, where $g_{n+1}=g_1$, whose undirected cycle differs from $(1,2,\\ldots,n)$? Circular orders are identified up to rotation and reversal. This is Conjecture 2 in OEIS A322069.",
+  "why_open": "Zhi-Wei Sun recorded the circular claim as Conjecture 2 in 2018. The entry records verification through n = 11 and continues to list the exact claim as a conjecture. Guo-Niu Han's 2020 paper proves Conjecture 1, the version for paths. A locally checked candidate for Conjecture 2 is ready for the separate statement and proof submissions.",
+  "references": [
+    "https://oeis.org/A322069",
+    "https://www.aimsciences.org/article/doi/10.3934/era.2020009"
+  ],
+  "fields": ["Combinatorics", "Number Theory"],
+  "authors": ["Zhi-Wei Sun"],
+  "year": 2018,
+  "proposer": "ilpoli"
+}
