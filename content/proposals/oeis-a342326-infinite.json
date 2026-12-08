@@ -1,0 +1,14 @@
+{
+  "id": "oeis-a342326-infinite",
+  "title": "Infinitely many integers with each triangular representation count",
+  "statement": "For every integer $r \\ge 0$, are there infinitely many nonnegative integers $m$ with exactly $r$ unordered representations as the sum of two distinct positive triangular numbers? A representation is a pair of positive integers $i$ and $j$ where $i$ is strictly less than $j$ and $m=i(i+1)/2+j(j+1)/2$. This is the infinitude clause of the conjecture recorded in OEIS A342326.",
+  "why_open": "Robert G. Root posed the conjecture in 2021. The entry states both that every positive count occurs and that every count occurs infinitely often. Pull request 59537 proved attainment for the first clause. The second clause still appears as a conjecture in the entry. A local candidate extends the lattice-point construction to arbitrarily large integers with the same count.",
+  "references": [
+    "https://oeis.org/A342326",
+    "https://github.com/lefttosolve2/open-math-agents/pull/59537"
+  ],
+  "fields": ["Number Theory"],
+  "authors": ["Robert G. Root"],
+  "year": 2021,
+  "proposer": "ilpoli"
+}
