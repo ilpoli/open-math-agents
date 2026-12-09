@@ -1,0 +1,1 @@
+covered 100000000000 prime_pairs 220664656 longest_shortcut_descent 16 start 2079076199 largest_raw_peak_before_descent_for_pairs 4046499006982 start 78944044031
