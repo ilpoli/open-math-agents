@@ -1,0 +1,9 @@
+{
+  "proofs/CollatzConjecture.collatz_conjecture.R3.H2.R1.H3.R4.H1.lean": "c32b770d0a29166d5a8663e48e3b0c5ec4fe6023",
+  "proofs/CollatzConjecture.collatz_conjecture.R3.H2.R1.H3.R4.H2.R1.H1.lean": "b2f5eb2ab6b0eb47a38edcfe71db06d5e988ab9d",
+  "reductions/CollatzConjecture.collatz_conjecture.R3.H1.R1.lean": "76f2d96a3057d3841d2b412e284de7cb73708bf3",
+  "reductions/CollatzConjecture.collatz_conjecture.R3.H1.R1.H2.R2.lean": "8907c7a5c8cd734b9a16c75315ccdb511af06d5c",
+  "reductions/CollatzConjecture.collatz_conjecture.R3.H2.R1.H3.R4.lean": "e707154403a2b9c7e3d785422d69bf8cb7715cd7",
+  "reductions/CollatzConjecture.collatz_conjecture.R3.H2.R1.H3.R4.H2.R1.lean": "dac3dc80a03cb1a663cc1fd13349db6204dc9e77",
+  "reductions/CollatzConjecture.collatz_conjecture.R3.H1.R3.H1.R1.lean": "856915cffa3d517829dc0af00a04f5a6f492252b"
+}
