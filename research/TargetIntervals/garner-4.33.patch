@@ -1,0 +1,42 @@
+--- a/Reloj.lean
++++ b/Reloj.lean
+@@ -72,5 +72,5 @@
+   induction h generalizing z with
+   | zero => rfl
+-  | succ h ih => simp only [promedio, ih, paso_reloj]
++  | succ h ih => simp only [promedio]; rw [ih (paso_reloj z false), ih (paso_reloj z true)]; rfl
+ 
+ theorem sin_progreso (h : ℕ) (z : Estado × ℕ) :
+@@ -81,11 +81,11 @@
+     rcases z with ⟨z,j⟩
+     cases z with
+-    | fusion => simp [promedio_fuera, RestoGao.interior, racha_cadena]
++    | fusion => rw [promedio_fuera (h+1) (j+1) (.fusion,j) (by rfl)]; rfl
+     | vivo k c =>
+       cases k with
+-      | zero => simp [promedio_fuera, RestoGao.interior, racha_cadena]
++      | zero => rw [promedio_fuera (h+1) (j+1) (.vivo 0 c,j) (by rfl)]; rfl
+       | succ k =>
+         cases k with
+-        | zero => simp [promedio_fuera, RestoGao.interior, racha_cadena]
++        | zero => rw [promedio_fuera (h+1) (j+1) (.vivo 1 c,j) (by rfl)]; rfl
+         | succ k =>
+           by_cases hc : c%2=0
+--- a/Lagartijas.lean
++++ b/Lagartijas.lean
+@@ -792,5 +792,5 @@
+   have h2 : (s.2 && decide (tamano (paso s.1.1 b)≤U))=true := by
+     have := (Bool.and_eq_true_iff.mp h).2
+-    simpa [paso_hueco,paso_ensayo] using this
++    exact this
+   simpa using (Bool.and_eq_true_iff.mp h2).2
+ 
+--- a/Tejonas.lean
++++ b/Tejonas.lean
+@@ -652,5 +652,5 @@
+   have hpeq : ((Finset.range N).filter (fun n => n%2^t ∈ S)).card≤
+       (((Finset.range N).filter (fun n => n%2^t ∈ S)).filter (fun n => 4^t≤n)).card+4^t := by
+-    have hsplit := Finset.filter_card_add_filter_neg_card_eq_card
++    have hsplit := Finset.card_filter_add_card_filter_not
+       (s:=(Finset.range N).filter (fun n => n%2^t ∈ S)) (fun n => 4^t≤n)
+     have hsmall : (((Finset.range N).filter (fun n => n%2^t ∈ S)).filter (fun n => ¬4^t≤n)).card≤4^t := by
