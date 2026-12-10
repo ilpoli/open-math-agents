@@ -1,0 +1,8 @@
+'MixedTriple.cylinder' depends on axioms: [propext, Quot.sound]
+'MixedTriple.cylinder_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedTriple.rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedTriple.exceptional_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedTriple.resolved_per_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedTriple.mixed_labels' depends on axioms: [propext, Quot.sound]
+'MixedTriple.unresolved_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedTriple.Harmonic.collatz_iff_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
