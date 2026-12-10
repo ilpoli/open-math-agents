@@ -111,30 +111,52 @@ def EndpointDensity : Prop :=
   ∀ a : ℕ, ¬3∣a → ∃ D N : ℕ, 0<D ∧ ∀ X≥N, X≤D*(ancestors a X).card
 
 set_option maxHeartbeats 1500000 in
+/-- A single bad target with positive odd predecessor density forces a
+positive *lower* density of post-descent exceptions, at every large cutoff. -/
+theorem positive_exceptions {a D N V : ℕ} (ha : ¬Visits a 1)
+    (hN : ∀ X≥N, X≤D*(ancestors a X).card) (hpow : 12*D≤2^V) :
+    ∃ Z₀, ∀ Z≥Z₀, Z ≤ 8*D*V*(exceptions Z).card := by
+  let base := N+4*D*(1+V*cutoff a V)+4
+  refine ⟨3*base+1,?_⟩
+  intro Z hZ
+  let X := (Z-1)/3
+  have hxbase : base≤X := by dsimp [X]; omega
+  have hX : N≤X := by dsimp [base] at hxbase; omega
+  have hlin : 4*D*(1+V*cutoff a V)≤X := by dsimp [base] at hxbase; omega
+  have hX3 : 3≤X := by dsimp [base] at hxbase; omega
+  have hsize : 3*X+1≤Z ∧ Z≤4*X := by dsimp [X] at *; omega
+  have hdiv := Nat.div_mul_le_self (3*X) (2^V)
+  have htail0 := Nat.mul_le_mul_left (3*X/2^V) hpow
+  have htail : 4*D*(3*X/2^V) ≤ X := by nlinarith only [hdiv,htail0]
+  have sub : exceptions (3*X+1) ⊆ exceptions Z := by
+    intro n hn
+    obtain ⟨h,prop⟩ := mem_filter.mp hn
+    exact mem_filter.mpr ⟨mem_range.mpr ((mem_range.mp h).trans_le hsize.1),prop⟩
+  have hcount := (hN X hX).trans (Nat.mul_le_mul_left D (transport ha X V))
+  have hmul := Nat.mul_le_mul_left (8*D*V) (card_le_card sub)
+  nlinarith only [Nat.mul_le_mul_left 4 hcount,htail,hlin,hsize.2,hmul]
+
 private theorem unit_converges (ep : EndpointDensity)
     (post : OMA.R_CollatzConjecture_collatz_conjecture_R3_H1_R1_H2_R2.H2)
     {a : ℕ} (hu : ¬3∣a) : Visits a 1 := by
   by_contra ha
-  obtain ⟨D,N,hD,hN⟩ := ep a hu
+  obtain ⟨D,N,_,hN⟩ := ep a hu
   let V := 12*D
-  have hV : 0<V := by dsimp [V]; omega
   have hpow : 12*D≤2^V := (nat_lt_two_pow V).le
-  obtain ⟨M,hM⟩ := post (16*D*V) (by positivity)
-  let X := N+M+4*D*(1+V*cutoff a V)+1
-  have hX : N≤X := by dsimp [X]; omega
-  have hXM : M≤3*X+1 := by dsimp [X]; omega
-  have hlin : 4*D*(1+V*cutoff a V)<X := by dsimp [X]; omega
-  have hE : 16*D*V*(exceptions (3*X+1)).card ≤ 3*X+1 := by
-    refine le_trans (Nat.mul_le_mul_left _ (card_le_card ?_)) (hM _ hXM)
+  obtain ⟨Z₀,lower⟩ := positive_exceptions ha hN hpow
+  let K := 8*D*V
+  obtain ⟨M,upper⟩ := post (K+1) (by omega)
+  let Z := Z₀+M+1
+  have L : Z≤K*(exceptions Z).card := lower Z (by dsimp [Z]; omega)
+  have U : (K+1)*(exceptions Z).card ≤ Z := by
+    refine le_trans (Nat.mul_le_mul_left _ (card_le_card ?_)) (upper Z (by dsimp [Z]; omega))
     intro u hu
     exact mem_filter.mpr (mem_filter.mp hu)
-  have he : 4*D*V*(exceptions (3*X+1)).card ≤ X := by
-    nlinarith only [hE]
-  have hdiv := Nat.div_mul_le_self (3*X) (2^V)
-  have htail0 := Nat.mul_le_mul_left (3*X/2^V) hpow
-  have htail : 4*D*(3*X/2^V) ≤ X := by nlinarith only [hdiv,htail0]
-  have hcount := (hN X hX).trans (Nat.mul_le_mul_left D (transport ha X V))
-  nlinarith only [Nat.mul_le_mul_left 4 hcount,htail,hlin,he]
+  rw [Nat.add_mul,one_mul] at U
+  have hz : (exceptions Z).card=0 := by omega
+  rw [hz,Nat.mul_zero] at L
+  dsimp [Z] at L
+  omega
 
 /-- The difficult post-Korec leaf alone is equivalent to the original conjecture,
 given fixed-target positive density. The forward implication does not use Korec. -/
@@ -202,6 +224,7 @@ theorem of_clocked_endpoint (δ : ℕ → ℝ) (clock : ℕ → ℕ → ℕ) (si
   exact_mod_cast hresult
 
 #print axioms transport
+#print axioms positive_exceptions
 #print axioms post_descent_iff
 #print axioms of_clocked_endpoint
 end
