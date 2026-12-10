@@ -1,0 +1,9 @@
+# Two-branch Collatz reachability
+
+For the odd-part maps of 3x+1 and 3x+3, Loops.lean proves that for every g at least 4 there is a loop from 1 to 1 of length L between g and 7g. If its edges remove E factors of two in total, then 2^E <= 16 times 3^L. Growing from an odd x chooses the edge with exactly one halving. On the way down the other edge has at least two halvings. The shifted potentials x+3 and x-3 telescope on these two segments. The short paths at 1 and 3 finish the construction.
+
+For every h <= 2^k there is a loop of exactly h edges whose multiplier satisfies 2^E / 3^h <= 4 times (2^k)^64. Its affine lift gives a legal forward path from 1+2^E times 2t to 1+3^h times 2t. Lowering a path at this center shows that every h-step predecessor of the latter target is at least as large as the target. Together the results show that exponentially costly expansion along the trivial loop is avoidable in the two-branch graph, although strict descent needs more steps.
+
+Lean 4.33.1 checks Loops.lean against OMAStatements.S_mo_507809. All four printed axiom reports contain only propext, Classical.choice and Quot.sound. The theorem does not prove that every odd number belongs to a layer. The ordinary Collatz map has a single odd successor of 1, so the alternative growth move in this proof is specific to the two-branch graph.
+
+Residues.cpp independently computes exact minimum costs over all inverse words for each residue up to depth 16. The last row is 12,544 remaining classes among 43,046,721 after allowing all contracting prefixes. Paths.cpp retains a bounded subset of competing witnesses for a deeper sufficient search. Its remaining classes need not be obstructions. Compile each with a C++17 compiler. Reproduce with arguments 16 and '23 10' respectively. The computational counts are separate from the Lean proofs.
