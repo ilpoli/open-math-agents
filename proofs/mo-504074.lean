@@ -8,8 +8,12 @@ In (Z/729)[X] modulo X^4 + 81 and 9 X^2, take 3 X, X^2 - 9,
 and X^2 + 9. To detect their product, the linear functional
 [X] - 81 [X^5] annihilates both relations and all their multiples.
 
-Source: https://mathoverflow.net/questions/504074
-Credit: @ilpoli
+The construction is the p = 3 case of Example 3.5 in Hochster, Jeffries, KC and
+Singh, On an ideal membership problem (https://arxiv.org/abs/2610.10200).
+Their third element is 6 X. The factor 2 is a unit modulo 729.
+
+Question: https://mathoverflow.net/questions/504074
+Lean formalization: @ilpoli
 -/
 
 open OMA.S_mo_504074
