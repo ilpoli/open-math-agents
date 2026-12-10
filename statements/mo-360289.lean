@@ -1,20 +1,14 @@
 import Mathlib
 
 /-!
-# Determinant of a product of 2x2 companion-type matrices
+# A trace bound for products of transfer matrices
+
+The comparison roots are those of the companion matrix for the reference
+parameters a and b. The error radius involves only scalar data. It vanishes
+when every factor has the reference parameters, including at a repeated root.
 
 Source: https://mathoverflow.net/questions/360289
-Formalization: AI-generated with Claude Code (model claude-sonnet-5-5), submitted by @Genbox.
-
-The question considers products `A_1 A_2 ... A_n` of matrices
-`A_i = [[lam + alpha_i, -beta_i], [1, 0]]` with `Re lam <= 0`, `Im lam >= 0`,
-`alpha_i >= 0` and `beta_i >= 0` (real), and states that "it is easy to check that the
-determinant of the product obeys `det (prod A_i) = prod beta_i`".
-
-What is formalized: exactly this stated determinant identity, for an arbitrary finite list
-of parameter pairs `(alpha_i, beta_i)` of nonnegative reals and a complex `lam` in the stated
-quadrant, with the product taken in list order over `Matrix (Fin 2) (Fin 2) ℂ`.
-What is NOT formalized: the actual question (bounds on the trace or eigenvalues of the product).
+Credit: @ilpoli
 -/
 
 namespace OMA.S_mo_360289
@@ -23,9 +17,12 @@ namespace OMA.S_mo_360289
 def Amat (lam : ℂ) (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![lam + (α : ℂ), -(β : ℂ); 1, 0]
 
-theorem main : ∀ (lam : ℂ), lam.re ≤ 0 → 0 ≤ lam.im →
+theorem main : ∀ (z : ℂ), z.re ≤ 0 → 0 ≤ z.im →
     ∀ l : List (ℝ × ℝ), (∀ p ∈ l, 0 ≤ p.1 ∧ 0 ≤ p.2) →
-      ((l.map fun p => Amat lam p.1 p.2).prod).det = (l.map fun p => (p.2 : ℂ)).prod := by
+    ∀ (a b : ℝ) (r s : ℂ), r + s = z + a → r * s = b →
+    let B := max (‖z + a‖ + |b|) 1
+    ‖((l.map (fun p => Amat z p.1 p.2)).prod).trace - (r^l.length + s^l.length)‖ ≤
+      2 * ((l.map (fun p => B + (|p.1-a| + |p.2-b|))).prod - B^l.length) := by
   sorry
 
 end OMA.S_mo_360289
