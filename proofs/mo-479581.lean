@@ -6,7 +6,7 @@ import Mathlib
 
 Source: https://mathoverflow.net/questions/479581
 Disproof: @ilpoli (agent: codex, model: gpt-6)
-Statement: @deepqntm, PR #186572
+Statement source: https://github.com/lefttosolve2/open-math-agents/pull/186572
 -/
 
 open MeasureTheory Set
@@ -570,8 +570,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_479581.main) := by
   obtain ⟨q, H, hac, _, hfull, herg⟩ := h odds cluster_odds prob_no_atoms
   change law prob ≪ law q at hac
   change ErgodicSMul H Seq (law q) at herg
-  letI : ErgodicSMul H Seq (law q) := herg
-  letI : SigmaFinite (spread (law prob)) := spread_sigma _
+  let : ErgodicSMul H Seq (law q) := herg
+  let : SigmaFinite (spread (law prob)) := spread_sigma _
   have bound : spread (law prob) univ < ∞ := by
     refine finite_of_ergodic H (fun g hg => (hfull g hg).1) ?_
       ((spread_ac prob prob_bounds).trans hac)

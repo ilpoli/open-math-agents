@@ -8,7 +8,7 @@ import Mathlib.Probability.ProductMeasure
 
 MathOverflow question 479581
 https://mathoverflow.net/questions/479581
-Credit: @deepqntm
+Statement credit: author of https://github.com/lefttosolve2/open-math-agents/pull/186572
 -/
 
 namespace OMA.S_mo_479581
